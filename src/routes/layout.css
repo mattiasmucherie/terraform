@@ -1,3 +1,19 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+:root {
+	--tm-bg: #0d0a08;
+	--tm-surface: #1a1108;
+	--tm-border: #2a1f14;
+	--tm-red: #c1440e;
+	--tm-orange: #e07b39;
+	--tm-green: #4a9c6d;
+	--tm-text: #f0e6d3;
+	--tm-muted: #9a8878;
+}
+
+body {
+	background-color: var(--tm-bg);
+	color: var(--tm-text);
+}
