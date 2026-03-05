@@ -1,0 +1,68 @@
+import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { db } from '$lib/server/db';
+import { room, roomMember } from '$lib/server/db/schema';
+import { user } from '$lib/server/db/auth.schema';
+import { eq, and } from 'drizzle-orm';
+
+export const load: PageServerLoad = async (event) => {
+	const userId = event.locals.user!.id;
+	const roomId = event.params.id;
+
+	const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+	if (!foundRoom) error(404, 'Room not found');
+
+	const membership = await db
+		.select()
+		.from(roomMember)
+		.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
+
+	if (membership.length === 0) error(403, 'Not a member');
+
+	const members = await db
+		.select({
+			userId: roomMember.userId,
+			joinedAt: roomMember.joinedAt,
+			name: user.name,
+			email: user.email,
+		})
+		.from(roomMember)
+		.innerJoin(user, eq(roomMember.userId, user.id))
+		.where(eq(roomMember.roomId, roomId));
+
+	return {
+		room: foundRoom,
+		members,
+		isOwner: foundRoom.ownerId === userId,
+	};
+};
+
+export const actions: Actions = {
+	invite: async (event) => {
+		const userId = event.locals.user!.id;
+		const roomId = event.params.id;
+
+		const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+		if (!foundRoom) error(404, 'Room not found');
+		if (foundRoom.ownerId !== userId) error(403, 'Only the owner can invite');
+
+		const data = await event.request.formData();
+		const email = (data.get('email') as string | null)?.trim().toLowerCase() ?? '';
+
+		if (!email) return fail(400, { message: 'Email required' });
+
+		const [invitee] = await db.select().from(user).where(eq(user.email, email));
+		if (!invitee) return fail(400, { message: 'No account for that email' });
+
+		const existing = await db
+			.select()
+			.from(roomMember)
+			.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, invitee.id)));
+
+		if (existing.length > 0) return fail(400, { message: 'Already a member' });
+
+		await db.insert(roomMember).values({ roomId, userId: invitee.id });
+
+		return { success: true };
+	}
+};
