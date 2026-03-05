@@ -12,86 +12,34 @@
 </script>
 
 <div class="page-nav">
-	<a href="/dashboard" style="color: var(--tm-muted); font-size: 0.8rem; text-decoration: none; letter-spacing: 0.05em;">
-		← ROOMS
-	</a>
-	<a href="/rooms/{data.room.id}/games" style="color: var(--tm-orange); font-size: 0.8rem; text-decoration: none; letter-spacing: 0.05em; font-family: Orbitron, sans-serif; margin-left: auto;">
-		LOG GAME →
-	</a>
+	<a href="/dashboard" class="back-link">← ROOMS</a>
+	<a href="/rooms/{data.room.id}/games" class="action-link">LOG GAME →</a>
 </div>
 
-<h1 class="page-title" style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;">
-	{data.room.name.toUpperCase()}
-</h1>
+<h1 class="page-title">{data.room.name.toUpperCase()}</h1>
 
 <!-- Members -->
 <div class="section">
-	<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
-		MEMBERS
-	</h2>
+	<h2 class="section-heading">MEMBERS</h2>
 	{#if data.games.length > 0}
-		<!-- Compact avatar row -->
-		<div style="display: flex; gap: 0.375rem; flex-wrap: wrap;">
+		<div class="avatar-row">
 			{#each data.members as member}
-				<div title="{member.name}" style="
-					width: 2rem;
-					height: 2rem;
-					border-radius: 50%;
-					background: var(--tm-surface);
-					border: 1px solid var(--tm-border);
-					color: var(--tm-muted);
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					font-family: Orbitron, sans-serif;
-					font-size: 0.7rem;
-					font-weight: 700;
-					flex-shrink: 0;
-				">
+				<div class="avatar-compact" title="{member.name}">
 					{member.name[0].toUpperCase()}
 				</div>
 			{/each}
 		</div>
 	{:else}
-		<div style="display: grid; gap: 0.5rem;">
+		<div class="member-list">
 			{#each data.members as member}
-				<div style="
-					display: flex;
-					align-items: center;
-					gap: 0.75rem;
-					background: var(--tm-surface);
-					border: 1px solid var(--tm-border);
-					padding: 0.75rem 1rem;
-				">
-					<div style="
-						width: 2rem;
-						height: 2rem;
-						border-radius: 50%;
-						background: var(--tm-orange);
-						color: #000;
-						display: flex;
-						align-items: center;
-						justify-content: center;
-						font-family: Orbitron, sans-serif;
-						font-size: 0.75rem;
-						font-weight: 700;
-						flex-shrink: 0;
-					">
-						{member.name[0].toUpperCase()}
-					</div>
-					<div style="flex: 1; min-width: 0;">
-						<div style="color: var(--tm-text); font-size: 0.875rem;">{member.name}</div>
-						<div style="color: var(--tm-muted); font-size: 0.75rem;">{member.email}</div>
+				<div class="member-row">
+					<div class="avatar">{member.name[0].toUpperCase()}</div>
+					<div class="member-info">
+						<div class="member-name">{member.name}</div>
+						<div class="member-email">{member.email}</div>
 					</div>
 					{#if member.userId === data.room.ownerId}
-						<span style="
-							color: var(--tm-orange);
-							font-family: Orbitron, sans-serif;
-							font-size: 0.65rem;
-							letter-spacing: 0.1em;
-							border: 1px solid var(--tm-orange);
-							padding: 0.1rem 0.4rem;
-						">OWNER</span>
+						<span class="owner-badge">OWNER</span>
 					{/if}
 				</div>
 			{/each}
@@ -102,30 +50,19 @@
 <!-- Game history -->
 {#if data.games.length > 0}
 <div class="section">
-	<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
-		HISTORY
-	</h2>
-	<div style="display: grid; gap: 0.75rem;">
+	<h2 class="section-heading">HISTORY</h2>
+	<div class="history-grid">
 		{#each data.games as g}
-			<div style="
-				background: var(--tm-surface);
-				border: 1px solid var(--tm-border);
-				padding: 1rem;
-			">
-				<div style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.05em; margin-bottom: 0.75rem;">
+			<div class="history-card">
+				<div class="history-date">
 					{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
 				</div>
-				<div style="display: grid; gap: 0.375rem;">
+				<div class="scores-grid">
 					{#each g.scores as score, i}
-						<div style="display: flex; align-items: center; gap: 0.75rem;">
-							<span style="
-								color: {i === 0 ? 'var(--tm-orange)' : 'var(--tm-muted)'};
-								font-family: Orbitron, sans-serif;
-								font-size: 0.7rem;
-								width: 1.5rem;
-							">{i + 1}.</span>
-							<span style="color: var(--tm-text); font-size: 0.875rem; flex: 1;">{score.name}</span>
-							<span style="color: var(--tm-text); font-size: 0.875rem; font-weight: 600;">{score.points}</span>
+						<div class="score-row">
+							<span class="rank" class:winner={i === 0}>{i + 1}.</span>
+							<span class="score-name">{score.name}</span>
+							<span class="score-pts">{score.points}</span>
 						</div>
 					{/each}
 				</div>
@@ -138,9 +75,7 @@
 <!-- Invite form (owner only) -->
 {#if data.isOwner}
 	<div>
-		<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
-			INVITE
-		</h2>
+		<h2 class="section-heading">INVITE</h2>
 		<form method="post" action="?/invite" use:enhance class="invite-form">
 			<input
 				name="email"
@@ -148,37 +83,15 @@
 				placeholder="player@email.com"
 				bind:value={emailInput}
 				required
-				style="
-					background: var(--tm-surface);
-					border: 1px solid var(--tm-border);
-					color: var(--tm-text);
-					padding: 0.5rem 0.75rem;
-					font-size: 0.875rem;
-					outline: none;
-					flex: 1;
-				"
+				class="invite-input"
 			/>
-			<button
-				type="submit"
-				style="
-					background: var(--tm-orange);
-					color: #000;
-					font-family: Orbitron, sans-serif;
-					font-size: 0.75rem;
-					letter-spacing: 0.1em;
-					padding: 0.5rem 1.25rem;
-					border: none;
-					cursor: pointer;
-				"
-			>
-				INVITE
-			</button>
+			<button type="submit" class="invite-btn">INVITE</button>
 		</form>
 		{#if form?.message}
-			<p style="color: #f87171; font-size: 0.875rem; margin-top: 0.5rem;">{form.message}</p>
+			<p class="error-msg">{form.message}</p>
 		{/if}
 		{#if form?.success}
-			<p style="color: #4ade80; font-size: 0.875rem; margin-top: 0.5rem;">Invite sent.</p>
+			<p class="success-msg">Invite sent.</p>
 		{/if}
 	</div>
 {/if}
@@ -190,14 +103,155 @@
 		gap: 0.75rem;
 		margin-bottom: 0.5rem;
 	}
+	.action-link {
+		color: var(--tm-orange);
+		font-size: 0.8rem;
+		text-decoration: none;
+		letter-spacing: 0.05em;
+		font-family: Orbitron, sans-serif;
+		margin-left: auto;
+	}
 	.page-title {
+		font-family: Orbitron, sans-serif;
+		color: var(--tm-text);
+		font-size: 1.5rem;
+		letter-spacing: 0.05em;
 		margin-bottom: 2rem;
 	}
 	.section {
 		margin-bottom: 2rem;
 	}
+	.avatar-row {
+		display: flex;
+		gap: 0.375rem;
+		flex-wrap: wrap;
+	}
+	.avatar-compact {
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-muted);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: Orbitron, sans-serif;
+		font-size: 0.7rem;
+		font-weight: 700;
+		flex-shrink: 0;
+	}
+	.member-list {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.member-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		padding: 0.75rem 1rem;
+	}
+	.avatar {
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--tm-orange);
+		color: #000;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-family: Orbitron, sans-serif;
+		font-size: 0.75rem;
+		font-weight: 700;
+		flex-shrink: 0;
+	}
+	.member-info {
+		flex: 1;
+		min-width: 0;
+	}
+	.member-name {
+		color: var(--tm-text);
+		font-size: 0.875rem;
+	}
+	.member-email {
+		color: var(--tm-muted);
+		font-size: 0.75rem;
+	}
+	.owner-badge {
+		color: var(--tm-orange);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.1em;
+		border: 1px solid var(--tm-orange);
+		padding: 0.1rem 0.4rem;
+	}
+	.history-grid {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.history-card {
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		padding: 1rem;
+	}
+	.history-date {
+		color: var(--tm-muted);
+		font-size: 0.75rem;
+		letter-spacing: 0.05em;
+		margin-bottom: 0.75rem;
+	}
+	.scores-grid {
+		display: grid;
+		gap: 0.375rem;
+	}
+	.score-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.rank {
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.7rem;
+		width: 1.5rem;
+	}
+	.rank.winner {
+		color: var(--tm-orange);
+	}
+	.score-name {
+		color: var(--tm-text);
+		font-size: 0.875rem;
+		flex: 1;
+	}
+	.score-pts {
+		color: var(--tm-text);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
 	.invite-form {
 		display: flex;
 		gap: 0.5rem;
+	}
+	.invite-input {
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-text);
+		padding: 0.5rem 0.75rem;
+		font-size: 0.875rem;
+		outline: none;
+		flex: 1;
+	}
+	.invite-btn {
+		background: var(--tm-orange);
+		color: #000;
+		font-family: Orbitron, sans-serif;
+		font-size: 0.75rem;
+		letter-spacing: 0.1em;
+		padding: 0.5rem 1.25rem;
+	}
+	.error-msg, .success-msg {
+		margin-top: 0.5rem;
 	}
 </style>
