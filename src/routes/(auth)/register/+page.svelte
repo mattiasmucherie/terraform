@@ -5,11 +5,11 @@
 	let { form }: { form: ActionData } = $props();
 </script>
 
-<h1 style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.25rem; letter-spacing: 0.05em;" class="mb-6">CREATE ACCOUNT</h1>
+<h1 class="auth-title" style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.25rem; letter-spacing: 0.05em;">CREATE ACCOUNT</h1>
 
-<form method="post" use:enhance class="space-y-4">
+<form method="post" use:enhance class="form">
 	<div>
-		<label for="name" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;" class="block mb-1">NAME</label>
+		<label for="name" class="label" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;">NAME</label>
 		<input
 			id="name"
 			type="text"
@@ -17,11 +17,10 @@
 			required
 			autocomplete="name"
 			style="background: var(--tm-bg); border-color: var(--tm-border); color: var(--tm-text);"
-			class="block w-full rounded-md sm:text-sm focus:border-[#e07b39] focus:ring-[#e07b39]"
 		/>
 	</div>
 	<div>
-		<label for="email" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;" class="block mb-1">EMAIL</label>
+		<label for="email" class="label" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;">EMAIL</label>
 		<input
 			id="email"
 			type="email"
@@ -29,11 +28,10 @@
 			required
 			autocomplete="email"
 			style="background: var(--tm-bg); border-color: var(--tm-border); color: var(--tm-text);"
-			class="block w-full rounded-md sm:text-sm focus:border-[#e07b39] focus:ring-[#e07b39]"
 		/>
 	</div>
 	<div>
-		<label for="password" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;" class="block mb-1">PASSWORD</label>
+		<label for="password" class="label" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;">PASSWORD</label>
 		<input
 			id="password"
 			type="password"
@@ -41,11 +39,10 @@
 			required
 			autocomplete="new-password"
 			style="background: var(--tm-bg); border-color: var(--tm-border); color: var(--tm-text);"
-			class="block w-full rounded-md sm:text-sm focus:border-[#e07b39] focus:ring-[#e07b39]"
 		/>
 	</div>
 	<div>
-		<label for="confirm" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;" class="block mb-1">CONFIRM PASSWORD</label>
+		<label for="confirm" class="label" style="color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.1em;">CONFIRM PASSWORD</label>
 		<input
 			id="confirm"
 			type="password"
@@ -53,23 +50,55 @@
 			required
 			autocomplete="new-password"
 			style="background: var(--tm-bg); border-color: var(--tm-border); color: var(--tm-text);"
-			class="block w-full rounded-md sm:text-sm focus:border-[#e07b39] focus:ring-[#e07b39]"
 		/>
 	</div>
 
 	{#if form?.message}
-		<p style="color: var(--tm-red);" class="text-sm">{form.message}</p>
+		<p style="color: var(--tm-red); font-size: 0.875rem;">{form.message}</p>
 	{/if}
 
 	<button
 		type="submit"
+		class="submit-btn"
 		style="background: var(--tm-red); color: var(--tm-text); font-family: Orbitron, sans-serif; font-size: 0.75rem; letter-spacing: 0.1em;"
-		class="w-full flex justify-center py-2 px-4 rounded-md hover:bg-[#e07b39] transition-colors"
 	>
 		CREATE ACCOUNT
 	</button>
 </form>
 
-<p style="color: var(--tm-muted);" class="mt-4 text-sm text-center">
-	Have an account? <a href="/login" style="color: var(--tm-orange);" class="hover:underline">Sign in</a>
+<p class="footer-text" style="color: var(--tm-muted);">
+	Have an account? <a href="/login" class="link" style="color: var(--tm-orange);">Sign in</a>
 </p>
+
+<style>
+	.auth-title {
+		margin-bottom: 1.5rem;
+	}
+	.form {
+		display: grid;
+		gap: 1rem;
+	}
+	.label {
+		display: block;
+		margin-bottom: 0.25rem;
+	}
+	.submit-btn {
+		width: 100%;
+		display: flex;
+		justify-content: center;
+		padding: 0.5rem 1rem;
+		border-radius: 0.375rem;
+		transition: background-color 0.15s;
+	}
+	.submit-btn:hover {
+		background: var(--tm-orange) !important;
+	}
+	.footer-text {
+		margin-top: 1rem;
+		font-size: 0.875rem;
+		text-align: center;
+	}
+	.link:hover {
+		text-decoration: underline;
+	}
+</style>

@@ -5,7 +5,7 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-<div class="mb-2">
+<div class="page-nav">
 	<a
 		href="/rooms/{data.room.id}"
 		style="color: var(--tm-muted); font-size: 0.8rem; text-decoration: none; letter-spacing: 0.05em;"
@@ -14,10 +14,7 @@
 	</a>
 </div>
 
-<h1
-	style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;"
-	class="mb-8"
->
+<h1 class="page-title" style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;">
 	LOG GAME
 </h1>
 
@@ -70,3 +67,12 @@
 		SUBMIT
 	</button>
 </form>
+
+<style>
+	.page-nav {
+		margin-bottom: 0.5rem;
+	}
+	.page-title {
+		margin-bottom: 2rem;
+	}
+</style>

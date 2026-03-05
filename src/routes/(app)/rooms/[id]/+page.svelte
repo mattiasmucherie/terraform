@@ -11,7 +11,7 @@
 	});
 </script>
 
-<div class="mb-2" style="display: flex; align-items: center; gap: 0.75rem;">
+<div class="page-nav">
 	<a href="/dashboard" style="color: var(--tm-muted); font-size: 0.8rem; text-decoration: none; letter-spacing: 0.05em;">
 		← ROOMS
 	</a>
@@ -20,12 +20,12 @@
 	</a>
 </div>
 
-<h1 style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;" class="mb-8">
+<h1 class="page-title" style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;">
 	{data.room.name.toUpperCase()}
 </h1>
 
 <!-- Members -->
-<div class="mb-8">
+<div class="section">
 	<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
 		MEMBERS
 	</h2>
@@ -101,7 +101,7 @@
 
 <!-- Game history -->
 {#if data.games.length > 0}
-<div class="mb-8">
+<div class="section">
 	<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
 		HISTORY
 	</h2>
@@ -141,7 +141,7 @@
 		<h2 style="font-family: Orbitron, sans-serif; color: var(--tm-muted); font-size: 0.75rem; letter-spacing: 0.15em; margin-bottom: 0.75rem;">
 			INVITE
 		</h2>
-		<form method="post" action="?/invite" use:enhance class="flex gap-2">
+		<form method="post" action="?/invite" use:enhance class="invite-form">
 			<input
 				name="email"
 				type="email"
@@ -182,3 +182,22 @@
 		{/if}
 	</div>
 {/if}
+
+<style>
+	.page-nav {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.5rem;
+	}
+	.page-title {
+		margin-bottom: 2rem;
+	}
+	.section {
+		margin-bottom: 2rem;
+	}
+	.invite-form {
+		display: flex;
+		gap: 0.5rem;
+	}
+</style>

@@ -33,52 +33,45 @@
 
 <!-- Nav -->
 <nav
-	class="fixed top-0 z-10 flex w-full items-center justify-between px-8 py-4"
+	class="nav"
 	style="background: rgba(13,10,8,0.85); backdrop-filter: blur(8px); border-bottom: 1px solid #2a1f14;"
 >
 	<span
 		style="font-family: Orbitron, sans-serif; color: #e07b39; font-size: 1.1rem; letter-spacing: 0.1em;"
 		>TERRAFORM</span
 	>
-	<a
-		href="/login"
-		style="color: #9a8878; font-size: 0.875rem;"
-		class="transition-colors hover:text-[#f0e6d3]">Sign in</a
-	>
+	<a href="/login" class="nav-link" style="color: #9a8878; font-size: 0.875rem;">Sign in</a>
 </nav>
 
 <!-- Hero -->
-<section
-	class="flex min-h-screen flex-col items-center justify-center px-6 text-center"
-	style="background: #0d0a08;"
->
+<section class="hero" style="background: #0d0a08;">
 	<p
+		class="gen-label"
 		style="color: #c1440e; font-size: 0.75rem; letter-spacing: 0.25em; font-family: Orbitron, sans-serif;"
-		class="mb-4"
 	>
 		GENERATION 1
 	</p>
 	<h1
+		class="hero-title"
 		style="font-family: Orbitron, sans-serif; color: #f0e6d3; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.15; max-width: 800px;"
-		class="mb-6"
 	>
 		Track your conquest<br />of <span style="color: #c1440e;">Mars</span>
 	</h1>
-	<p style="color: #9a8878; font-size: 1.125rem; max-width: 480px;" class="mb-10">
+	<p class="hero-sub" style="color: #9a8878; font-size: 1.125rem; max-width: 480px;">
 		Log games, record scores, and watch the red planet turn green — one session at a time.
 	</p>
-	<div class="flex flex-wrap justify-center gap-4">
+	<div class="cta">
 		<a
 			href="/register"
+			class="btn-primary"
 			style="background: #c1440e; color: #f0e6d3; font-family: Orbitron, sans-serif; font-size: 0.8rem; letter-spacing: 0.1em; padding: 0.875rem 2rem; border-radius: 4px;"
-			class="transition-colors hover:bg-[#e07b39]"
 		>
 			GET STARTED
 		</a>
 		<a
 			href="/login"
+			class="btn-secondary"
 			style="color: #9a8878; font-size: 0.875rem; padding: 0.875rem 1.5rem; border: 1px solid #2a1f14; border-radius: 4px;"
-			class="transition-colors hover:border-[#e07b39] hover:text-[#f0e6d3]"
 		>
 			Sign in
 		</a>
@@ -86,17 +79,17 @@
 </section>
 
 <!-- Features strip -->
-<section style="background: #0d0a08; border-top: 1px solid #2a1f14;" class="px-6 py-20">
-	<div class="mx-auto grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-3">
+<section class="features" style="background: #0d0a08; border-top: 1px solid #2a1f14;">
+	<div class="features-grid">
 		{#each features as f}
 			<div
+				class="feature-card"
 				style="background: #1a1108; border: 1px solid #2a1f14; border-radius: 6px;"
-				class="p-8 text-center"
 			>
-				<div style="color: {f.accent}; font-size: 2rem;" class="mb-3">{f.icon}</div>
+				<div class="feature-icon" style="color: {f.accent}; font-size: 2rem;">{f.icon}</div>
 				<h3
+					class="feature-title"
 					style="font-family: Orbitron, sans-serif; color: #f0e6d3; font-size: 0.85rem; letter-spacing: 0.1em;"
-					class="mb-2"
 				>
 					{f.title}
 				</h3>
@@ -108,8 +101,96 @@
 
 <!-- Footer -->
 <footer
+	class="footer"
 	style="background: #0d0a08; border-top: 1px solid #2a1f14; color: #9a8878; font-size: 0.75rem;"
-	class="py-8 text-center"
 >
 	Terraform Tracker - 2026
 </footer>
+
+<style>
+	.nav {
+		position: fixed;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		width: 100%;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1rem 2rem;
+	}
+	.nav-link {
+		transition: color 0.15s;
+		text-decoration: none;
+	}
+	.nav-link:hover {
+		color: #f0e6d3;
+	}
+	.hero {
+		display: flex;
+		min-height: 100vh;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 0 1.5rem;
+		text-align: center;
+	}
+	.gen-label {
+		margin-bottom: 1rem;
+	}
+	.hero-title {
+		margin-bottom: 1.5rem;
+	}
+	.hero-sub {
+		margin-bottom: 2.5rem;
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+	.btn-primary {
+		transition: background-color 0.15s;
+		text-decoration: none;
+	}
+	.btn-primary:hover {
+		background: #e07b39 !important;
+	}
+	.btn-secondary {
+		transition: color 0.15s, border-color 0.15s;
+		text-decoration: none;
+	}
+	.btn-secondary:hover {
+		border-color: #e07b39 !important;
+		color: #f0e6d3 !important;
+	}
+	.features {
+		padding: 5rem 1.5rem;
+	}
+	.features-grid {
+		margin: 0 auto;
+		display: grid;
+		max-width: 56rem;
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+	@media (min-width: 640px) {
+		.features-grid {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.feature-card {
+		padding: 2rem;
+		text-align: center;
+	}
+	.feature-icon {
+		margin-bottom: 0.75rem;
+	}
+	.feature-title {
+		margin-bottom: 0.5rem;
+	}
+	.footer {
+		padding: 2rem 0;
+		text-align: center;
+	}
+</style>

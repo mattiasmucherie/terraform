@@ -5,12 +5,12 @@
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
 
-<h1 style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;" class="mb-8">
+<h1 class="page-title" style="font-family: Orbitron, sans-serif; color: var(--tm-text); font-size: 1.5rem; letter-spacing: 0.05em;">
 	YOUR ROOMS
 </h1>
 
 <!-- Create room form -->
-<form method="post" action="?/createRoom" use:enhance class="flex gap-2 mb-8">
+<form method="post" action="?/createRoom" use:enhance class="create-form">
 	<input
 		name="name"
 		type="text"
@@ -78,3 +78,14 @@
 		{/each}
 	</div>
 {/if}
+
+<style>
+	.page-title {
+		margin-bottom: 2rem;
+	}
+	.create-form {
+		display: flex;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+</style>
