@@ -1,9 +1,9 @@
-import { error, fail } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { room, roomMember } from '$lib/server/db/schema';
+import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 
 export const load: PageServerLoad = async (event) => {
 	const userId = event.locals.user!.id;
@@ -30,9 +30,30 @@ export const load: PageServerLoad = async (event) => {
 		.innerJoin(user, eq(roomMember.userId, user.id))
 		.where(eq(roomMember.roomId, roomId));
 
+	const games = await db
+		.select()
+		.from(game)
+		.where(eq(game.roomId, roomId))
+		.orderBy(desc(game.playedAt));
+
+	const allScores = games.length > 0
+		? await db
+			.select({ gameId: gameScore.gameId, userId: gameScore.userId, points: gameScore.points, name: user.name })
+			.from(gameScore)
+			.innerJoin(user, eq(gameScore.userId, user.id))
+		: [];
+
+	const gamesWithScores = games.map((g) => ({
+		...g,
+		scores: allScores
+			.filter((s) => s.gameId === g.id)
+			.sort((a, b) => b.points - a.points),
+	}));
+
 	return {
 		room: foundRoom,
 		members,
+		games: gamesWithScores,
 		isOwner: foundRoom.ownerId === userId,
 	};
 };
@@ -64,5 +85,38 @@ export const actions: Actions = {
 		await db.insert(roomMember).values({ roomId, userId: invitee.id });
 
 		return { success: true };
-	}
+	},
+
+	logGame: async (event) => {
+		const userId = event.locals.user!.id;
+		const roomId = event.params.id;
+
+		const membership = await db
+			.select()
+			.from(roomMember)
+			.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
+		if (membership.length === 0) error(403, 'Not a member');
+
+		const data = await event.request.formData();
+
+		const members = await db
+			.select({ userId: roomMember.userId })
+			.from(roomMember)
+			.where(eq(roomMember.roomId, roomId));
+
+		const gameId = crypto.randomUUID();
+
+		db.transaction((tx) => {
+			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
+			tx.insert(gameScore).values(
+				members.map((m) => ({
+					gameId,
+					userId: m.userId,
+					points: parseInt((data.get(`points_${m.userId}`) as string) ?? '0', 10) || 0,
+				}))
+			).run();
+		});
+
+		redirect(303, `/rooms/${roomId}`);
+	},
 };

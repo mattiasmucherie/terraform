@@ -30,6 +30,20 @@ export const roomMember = sqliteTable('room_member', {
 		.notNull(),
 }, (table) => [primaryKey({ columns: [table.roomId, table.userId] })]);
 
+export const game = sqliteTable('game', {
+	id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+	roomId: text('room_id').notNull().references(() => room.id, { onDelete: 'cascade' }),
+	playedAt: integer('played_at', { mode: 'timestamp_ms' })
+		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
+	createdBy: text('created_by').notNull().references(() => user.id),
+});
+
+export const gameScore = sqliteTable('game_score', {
+	gameId: text('game_id').notNull().references(() => game.id, { onDelete: 'cascade' }),
+	userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+	points: integer('points').notNull(),
+}, (table) => [primaryKey({ columns: [table.gameId, table.userId] })]);
+
 export const roomRelations = relations(room, ({ one, many }) => ({
 	owner: one(user, { fields: [room.ownerId], references: [user.id] }),
 	members: many(roomMember),
