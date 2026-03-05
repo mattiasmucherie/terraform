@@ -114,7 +114,7 @@
 			<p style="color: #f87171; font-size: 0.875rem; margin-top: 0.5rem;">{form.message}</p>
 		{/if}
 		{#if form?.success}
-			<p style="color: #4ade80; font-size: 0.875rem; margin-top: 0.5rem;">Member added.</p>
+			<p style="color: #4ade80; font-size: 0.875rem; margin-top: 0.5rem;">Invite sent.</p>
 		{/if}
 	</div>
 {/if}

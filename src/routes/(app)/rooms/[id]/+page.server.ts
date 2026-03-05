@@ -52,7 +52,7 @@ export const actions: Actions = {
 		if (!email) return fail(400, { message: 'Email required' });
 
 		const [invitee] = await db.select().from(user).where(eq(user.email, email));
-		if (!invitee) return fail(400, { message: 'No account for that email' });
+		if (!invitee) return { success: true };
 
 		const existing = await db
 			.select()
