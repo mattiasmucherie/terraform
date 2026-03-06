@@ -66,6 +66,9 @@
 							<span class="rank" class:winner={i === 0}>{i + 1}.</span>
 							<span class="score-name">{score.name}</span>
 							<span class="score-pts">{score.points}</span>
+							<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
+								{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
+							</span>
 						</div>
 					{/each}
 				</div>
@@ -251,6 +254,16 @@
 		font-size: 0.875rem;
 		font-weight: 600;
 	}
+	.score-elo {
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.05em;
+		min-width: 2.5rem;
+		text-align: right;
+	}
+	.score-elo.pos { color: var(--tm-orange); }
+	.score-elo.neg { color: #a04040; }
 	.invite-form {
 		display: flex;
 		gap: 0.5rem;

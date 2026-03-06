@@ -56,7 +56,7 @@ export const actions: Actions = {
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i] }))
+				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo }))
 			).run();
 			members.forEach((m, i) => {
 				tx.update(roomMember)

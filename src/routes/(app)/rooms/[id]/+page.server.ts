@@ -40,7 +40,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const allScores = games.length > 0
 		? await db
-			.select({ gameId: gameScore.gameId, userId: gameScore.userId, points: gameScore.points, name: user.name })
+			.select({ gameId: gameScore.gameId, userId: gameScore.userId, points: gameScore.points, eloDelta: gameScore.eloDelta, name: user.name })
 			.from(gameScore)
 			.innerJoin(user, eq(gameScore.userId, user.id))
 		: [];
@@ -116,7 +116,7 @@ export const actions: Actions = {
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i] }))
+				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo }))
 			).run();
 			members.forEach((m, i) => {
 				tx.update(roomMember)
