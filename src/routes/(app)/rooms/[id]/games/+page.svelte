@@ -1,19 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { PageData } from './$types';
+	import { resolve } from '$app/paths';
 
 	let { data }: { data: PageData } = $props();
 </script>
 
 <div class="page-nav">
-	<a href="/rooms/{data.room.id}" class="back-link">← {data.room.name.toUpperCase()}</a>
+	<a href={resolve(`/rooms/${data.room.id}`)} class="back-link">← {data.room.name.toUpperCase()}</a>
 </div>
 
 <h1 class="page-title">LOG GAME</h1>
 
 <form method="post" action="?/logGame" use:enhance>
 	<div class="member-list">
-		{#each data.members as member}
+		{#each data.members as member (member.userId)}
 			<div class="member-row">
 				<span class="member-name">{member.name}</span>
 				<input

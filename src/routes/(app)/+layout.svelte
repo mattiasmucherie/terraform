@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { LayoutServerData } from './$types';
+	import { resolve } from '$app/paths';
+	import type { Snippet } from 'svelte';
 
-	let { children, data }: { children: any; data: LayoutServerData } = $props();
+	let { children, data }: { children: Snippet<[]>; data: LayoutServerData } = $props();
 </script>
 
 <div class="shell">
 	<nav class="navbar">
-		<a href="/dashboard" class="brand">TERRAFORM</a>
+		<a href={resolve("/dashboard")} class="brand">TERRAFORM</a>
 		<div class="nav-right">
 			<span class="username">{data.user.name}</span>
 			<form method="post" action="/dashboard?/signOut" use:enhance>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+
 	const features = [
 		{
 			icon: '♟',
@@ -34,7 +36,7 @@
 <!-- Nav -->
 <nav class="nav">
 	<span class="nav-brand">TERRAFORM</span>
-	<a href="/login" class="nav-link">Sign in</a>
+	<a href={resolve("/login")} class="nav-link">Sign in</a>
 </nav>
 
 <!-- Hero -->
@@ -47,15 +49,15 @@
 		Log games, record scores, and watch the red planet turn green — one session at a time.
 	</p>
 	<div class="cta">
-		<a href="/register" class="btn-primary">GET STARTED</a>
-		<a href="/login" class="btn-secondary">Sign in</a>
+		<a href={resolve("/register")} class="btn-primary">GET STARTED</a>
+		<a href={resolve("/login")} class="btn-secondary">Sign in</a>
 	</div>
 </section>
 
 <!-- Features strip -->
 <section class="features">
 	<div class="features-grid">
-		{#each features as f}
+		{#each features as f (f.title)}
 			<div class="feature-card" style="--accent: {f.accent}">
 				<div class="feature-icon">{f.icon}</div>
 				<h3 class="feature-title">{f.title}</h3>
