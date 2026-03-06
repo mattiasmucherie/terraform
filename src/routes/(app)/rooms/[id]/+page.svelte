@@ -5,6 +5,7 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
+	let ranked = $derived([...data.members].sort((a, b) => b.elo - a.elo));
 	let emailInput = $state('');
 
 	$effect(() => {
@@ -22,32 +23,22 @@
 <!-- Members -->
 <div class="section">
 	<h2 class="section-heading">MEMBERS</h2>
-	{#if data.games.length > 0}
-		<div class="avatar-row">
-			{#each data.members as member (member.userId)}
-				<div class="avatar-compact-wrap" title="{member.name} — ELO {member.elo}">
-					<div class="avatar-compact">{member.name[0].toUpperCase()}</div>
-					<span class="avatar-elo">{member.elo}</span>
+	<ol class="leaderboard">
+		{#each ranked as member, i (member.userId)}
+			<li class="lb-row">
+				<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
+				<div class="avatar" class:leader={i === 0}>{member.name[0].toUpperCase()}</div>
+				<div class="member-info">
+					<div class="member-name">{member.name}</div>
+					<div class="member-email">{member.email}</div>
 				</div>
-			{/each}
-		</div>
-	{:else}
-		<div class="member-list">
-			{#each data.members as member (member.userId)}
-				<div class="member-row">
-					<div class="avatar">{member.name[0].toUpperCase()}</div>
-					<div class="member-info">
-						<div class="member-name">{member.name}</div>
-						<div class="member-email">{member.email}</div>
-					</div>
-					<span class="elo-badge">{member.elo}</span>
-					{#if member.userId === data.room.ownerId}
-						<span class="owner-badge">OWNER</span>
-					{/if}
-				</div>
-			{/each}
-		</div>
-	{/if}
+				{#if member.userId === data.room.ownerId}
+					<span class="owner-badge">OWNER</span>
+				{/if}
+				<span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
+			</li>
+		{/each}
+	</ol>
 </div>
 
 <!-- Game history -->
@@ -127,43 +118,14 @@
 	.section {
 		margin-bottom: 2rem;
 	}
-	.avatar-row {
-		display: flex;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-	.avatar-compact-wrap {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.2rem;
-	}
-	.avatar-elo {
-		color: var(--tm-muted);
-		font-family: Orbitron, sans-serif;
-		font-size: 0.55rem;
-		letter-spacing: 0.04em;
-	}
-	.avatar-compact {
-		width: 2rem;
-		height: 2rem;
-		border-radius: 50%;
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-muted);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-family: Orbitron, sans-serif;
-		font-size: 0.7rem;
-		font-weight: 700;
-		flex-shrink: 0;
-	}
-	.member-list {
+	.leaderboard {
 		display: grid;
 		gap: 0.5rem;
+		list-style: none;
+		padding: 0;
+		margin: 0;
 	}
-	.member-row {
+	.lb-row {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -171,12 +133,34 @@
 		border: 1px solid var(--tm-border);
 		padding: 0.75rem 1rem;
 	}
+	.lb-rank {
+		font-family: Orbitron, sans-serif;
+		font-size: 0.75rem;
+		color: var(--tm-muted);
+		width: 1.5rem;
+		flex-shrink: 0;
+	}
+	.lb-rank.leader {
+		color: var(--tm-orange);
+	}
+	.lb-elo {
+		font-family: Orbitron, sans-serif;
+		font-size: 0.75rem;
+		color: var(--tm-muted);
+		letter-spacing: 0.08em;
+		margin-left: auto;
+	}
+	.lb-elo.leader {
+		font-size: 1rem;
+		color: var(--tm-orange);
+	}
 	.avatar {
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		background: var(--tm-orange);
-		color: #000;
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-muted);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -184,6 +168,11 @@
 		font-size: 0.75rem;
 		font-weight: 700;
 		flex-shrink: 0;
+	}
+	.avatar.leader {
+		background: var(--tm-orange);
+		border-color: var(--tm-orange);
+		color: #000;
 	}
 	.member-info {
 		flex: 1;
@@ -196,12 +185,6 @@
 	.member-email {
 		color: var(--tm-muted);
 		font-size: 0.75rem;
-	}
-	.elo-badge {
-		color: var(--tm-muted);
-		font-family: Orbitron, sans-serif;
-		font-size: 0.65rem;
-		letter-spacing: 0.08em;
 	}
 	.owner-badge {
 		color: var(--tm-orange);
