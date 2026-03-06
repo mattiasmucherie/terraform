@@ -7,6 +7,7 @@
 
 	let ranked = $derived([...data.members].sort((a, b) => b.elo - a.elo));
 	let emailInput = $state('');
+	let deleteStep = $state(0);
 
 	$effect(() => {
 		if (form?.success) emailInput = '';
@@ -46,15 +47,15 @@
 <div class="section">
 	<h2 class="section-heading">HISTORY</h2>
 	<div class="history-grid">
-		{#each data.games as g (g.id)}
+		{#each data.games as g, i (g.id)}
 			<div class="history-card">
 				<div class="history-date">
 					{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
 				</div>
 				<div class="scores-grid">
-					{#each g.scores as score, i (score.userId)}
+					{#each g.scores as score, j (score.userId)}
 						<div class="score-row">
-							<span class="rank" class:winner={i === 0}>{i + 1}.</span>
+							<span class="rank" class:winner={j === 0}>{j + 1}.</span>
 							<span class="score-name">{score.name}</span>
 							<span class="score-pts">{score.points}</span>
 							<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
@@ -63,6 +64,27 @@
 						</div>
 					{/each}
 				</div>
+				{#if i === 0}
+					<div class="delete-area">
+						{#if deleteStep === 0}
+							<button class="delete-btn" onclick={() => deleteStep = 1}>DELETE</button>
+						{:else if deleteStep === 1}
+							<div class="confirm-row">
+								<span class="confirm-label">Undo last game?</span>
+								<button class="confirm-btn" onclick={() => deleteStep = 2}>CONFIRM</button>
+								<button class="cancel-btn" onclick={() => deleteStep = 0}>CANCEL</button>
+							</div>
+						{:else}
+							<div class="confirm-row">
+								<span class="confirm-label">ELO will be reset. Sure?</span>
+								<form method="post" action="?/deleteLatestGame" use:enhance={() => async ({ update }) => { await update(); deleteStep = 0; }}>
+									<button type="submit" class="confirm-btn">YES, DELETE</button>
+								</form>
+								<button class="cancel-btn" onclick={() => deleteStep = 0}>CANCEL</button>
+							</div>
+						{/if}
+					</div>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -247,6 +269,53 @@
 	}
 	.score-elo.pos { color: var(--tm-orange); }
 	.score-elo.neg { color: #a04040; }
+	.delete-area {
+		margin-top: 0.75rem;
+		display: flex;
+		justify-content: flex-end;
+	}
+	.delete-btn {
+		background: none;
+		border: none;
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.6rem;
+		letter-spacing: 0.1em;
+		cursor: pointer;
+		padding: 0.25rem 0;
+	}
+	.delete-btn:hover { color: #a04040; }
+	.confirm-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	.confirm-label {
+		color: var(--tm-muted);
+		font-size: 0.75rem;
+		flex: 1;
+	}
+	.confirm-btn {
+		background: var(--tm-orange);
+		color: #000;
+		border: none;
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.08em;
+		padding: 0.25rem 0.75rem;
+		cursor: pointer;
+	}
+	.cancel-btn {
+		background: none;
+		border: 1px solid var(--tm-border);
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.08em;
+		padding: 0.25rem 0.75rem;
+		cursor: pointer;
+	}
 	.invite-form {
 		display: flex;
 		gap: 0.5rem;

@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, sql } from 'drizzle-orm';
 import { elo } from '$lib/elo';
 
 export const load: PageServerLoad = async (event) => {
@@ -87,6 +87,43 @@ export const actions: Actions = {
 		await db.insert(roomMember).values({ roomId, userId: invitee.id });
 
 		return { success: true };
+	},
+
+	deleteLatestGame: async (event) => {
+		const userId = event.locals.user!.id;
+		const roomId = event.params.id;
+
+		const membership = await db
+			.select()
+			.from(roomMember)
+			.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
+		if (membership.length === 0) error(403, 'Not a member');
+
+		const [latestGame] = await db
+			.select()
+			.from(game)
+			.where(eq(game.roomId, roomId))
+			.orderBy(desc(game.playedAt))
+			.limit(1);
+
+		if (!latestGame) error(404, 'No game to delete');
+
+		const scores = await db
+			.select()
+			.from(gameScore)
+			.where(eq(gameScore.gameId, latestGame.id));
+
+		db.transaction((tx) => {
+			for (const s of scores) {
+				tx.update(roomMember)
+					.set({ elo: sql`${roomMember.elo} - ${s.eloDelta}` })
+					.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, s.userId)))
+					.run();
+			}
+			tx.delete(game).where(eq(game.id, latestGame.id)).run();
+		});
+
+		redirect(303, `/rooms/${roomId}`);
 	},
 
 	logGame: async (event) => {
