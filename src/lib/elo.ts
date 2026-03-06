@@ -15,7 +15,7 @@ export const elo = (players: number[], VP: number[]) => {
   }, 0);
   const scores = VP.map((v) => {
     const score = (v - minVP) / sumForScores;
-    return isNaN(score) ? 0.5 : score;
+    return isNaN(score) ? 1 / amountOfPlayers : score;
   });
 
   return players.map(
