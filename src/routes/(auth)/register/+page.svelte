@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { ActionData } from './$types';
+	import { resolve } from '$app/paths';
 
 	let { form }: { form: ActionData } = $props();
 </script>
@@ -33,7 +34,7 @@
 </form>
 
 <p class="footer-text">
-	Have an account? <a href="/login" class="link">Sign in</a>
+	Have an account? <a href={resolve("/login")} class="link">Sign in</a>
 </p>
 
 <style>
