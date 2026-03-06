@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { PageData, ActionData } from './$types';
+	import { resolve } from '$app/paths';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
@@ -12,8 +13,8 @@
 </script>
 
 <div class="page-nav">
-	<a href="/dashboard" class="back-link">← ROOMS</a>
-	<a href="/rooms/{data.room.id}/games" class="action-link">LOG GAME →</a>
+	<a href={resolve("/dashboard")} class="back-link">← ROOMS</a>
+	<a href={resolve(`/rooms/${data.room.id}/games`)} class="action-link">LOG GAME →</a>
 </div>
 
 <h1 class="page-title">{data.room.name.toUpperCase()}</h1>
@@ -23,21 +24,23 @@
 	<h2 class="section-heading">MEMBERS</h2>
 	{#if data.games.length > 0}
 		<div class="avatar-row">
-			{#each data.members as member}
-				<div class="avatar-compact" title="{member.name}">
-					{member.name[0].toUpperCase()}
+			{#each data.members as member (member.userId)}
+				<div class="avatar-compact-wrap" title="{member.name} — ELO {member.elo}">
+					<div class="avatar-compact">{member.name[0].toUpperCase()}</div>
+					<span class="avatar-elo">{member.elo}</span>
 				</div>
 			{/each}
 		</div>
 	{:else}
 		<div class="member-list">
-			{#each data.members as member}
+			{#each data.members as member (member.userId)}
 				<div class="member-row">
 					<div class="avatar">{member.name[0].toUpperCase()}</div>
 					<div class="member-info">
 						<div class="member-name">{member.name}</div>
 						<div class="member-email">{member.email}</div>
 					</div>
+					<span class="elo-badge">{member.elo}</span>
 					{#if member.userId === data.room.ownerId}
 						<span class="owner-badge">OWNER</span>
 					{/if}
@@ -52,13 +55,13 @@
 <div class="section">
 	<h2 class="section-heading">HISTORY</h2>
 	<div class="history-grid">
-		{#each data.games as g}
+		{#each data.games as g (g.id)}
 			<div class="history-card">
 				<div class="history-date">
 					{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
 				</div>
 				<div class="scores-grid">
-					{#each g.scores as score, i}
+					{#each g.scores as score, i (score.userId)}
 						<div class="score-row">
 							<span class="rank" class:winner={i === 0}>{i + 1}.</span>
 							<span class="score-name">{score.name}</span>
@@ -123,8 +126,20 @@
 	}
 	.avatar-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
+	}
+	.avatar-compact-wrap {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
+	}
+	.avatar-elo {
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.55rem;
+		letter-spacing: 0.04em;
 	}
 	.avatar-compact {
 		width: 2rem;
@@ -178,6 +193,12 @@
 	.member-email {
 		color: var(--tm-muted);
 		font-size: 0.75rem;
+	}
+	.elo-badge {
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.08em;
 	}
 	.owner-badge {
 		color: var(--tm-orange);

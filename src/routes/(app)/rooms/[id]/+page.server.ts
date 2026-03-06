@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
 import { eq, and, desc } from 'drizzle-orm';
+import { elo } from '$lib/elo';
 
 export const load: PageServerLoad = async (event) => {
 	const userId = event.locals.user!.id;
@@ -23,6 +24,7 @@ export const load: PageServerLoad = async (event) => {
 		.select({
 			userId: roomMember.userId,
 			joinedAt: roomMember.joinedAt,
+			elo: roomMember.elo,
 			name: user.name,
 			email: user.email,
 		})
@@ -100,21 +102,28 @@ export const actions: Actions = {
 		const data = await event.request.formData();
 
 		const members = await db
-			.select({ userId: roomMember.userId })
+			.select({ userId: roomMember.userId, elo: roomMember.elo })
 			.from(roomMember)
 			.where(eq(roomMember.roomId, roomId));
 
 		const gameId = crypto.randomUUID();
+		const currentElos = members.map((m) => m.elo);
+		const vps = members.map((m) =>
+			parseInt((data.get(`points_${m.userId}`) as string) ?? '0', 10) || 0
+		);
+		const newElos = elo(currentElos, vps);
 
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
 			tx.insert(gameScore).values(
-				members.map((m) => ({
-					gameId,
-					userId: m.userId,
-					points: parseInt((data.get(`points_${m.userId}`) as string) ?? '0', 10) || 0,
-				}))
+				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i] }))
 			).run();
+			members.forEach((m, i) => {
+				tx.update(roomMember)
+					.set({ elo: Math.round(newElos[i]) })
+					.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, m.userId)))
+					.run();
+			});
 		});
 
 		redirect(303, `/rooms/${roomId}`);
