@@ -7,10 +7,12 @@
 
 	let ranked = $derived([...data.members].sort((a, b) => b.elo - a.elo));
 	let emailInput = $state('');
+	let guestInput = $state('');
 	let deleteStep = $state(0);
 
 	$effect(() => {
 		if (form?.success) emailInput = '';
+		if (form?.guestSuccess) guestInput = '';
 	});
 </script>
 
@@ -25,16 +27,21 @@
 <div class="section">
 	<h2 class="section-heading">MEMBERS</h2>
 	<ol class="leaderboard">
-		{#each ranked as member, i (member.userId)}
+		{#each ranked as member, i (member.id)}
 			<li class="lb-row">
 				<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
-				<div class="avatar" class:leader={i === 0}>{member.name[0].toUpperCase()}</div>
+				<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
 				<div class="member-info">
-					<div class="member-name">{member.name}</div>
-					<div class="member-email">{member.email}</div>
+					<div class="member-name">{member.displayName}</div>
+					{#if member.email}
+						<div class="member-email">{member.email}</div>
+					{/if}
 				</div>
 				{#if member.userId === data.room.ownerId}
 					<span class="owner-badge">OWNER</span>
+				{/if}
+				{#if !member.userId}
+					<span class="guest-badge">GUEST</span>
 				{/if}
 				<span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
 			</li>
@@ -53,7 +60,7 @@
 					{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
 				</div>
 				<div class="scores-grid">
-					{#each g.scores as score, j (score.userId)}
+					{#each g.scores as score, j (score.memberId)}
 						<div class="score-row">
 							<span class="rank" class:winner={j === 0}>{j + 1}.</span>
 							<span class="score-name">{score.name}</span>
@@ -91,9 +98,9 @@
 </div>
 {/if}
 
-<!-- Invite form (owner only) -->
+<!-- Owner actions -->
 {#if data.isOwner}
-	<div>
+	<div class="section">
 		<h2 class="section-heading">INVITE</h2>
 		<form method="post" action="?/invite" use:enhance class="invite-form">
 			<input
@@ -111,6 +118,27 @@
 		{/if}
 		{#if form?.success}
 			<p class="success-msg">Invite sent.</p>
+		{/if}
+	</div>
+
+	<div class="section">
+		<h2 class="section-heading">ADD GUEST</h2>
+		<form method="post" action="?/addGuest" use:enhance class="invite-form">
+			<input
+				name="guestName"
+				type="text"
+				placeholder="Guest name"
+				bind:value={guestInput}
+				required
+				class="invite-input"
+			/>
+			<button type="submit" class="invite-btn">ADD</button>
+		</form>
+		{#if form?.guestMessage}
+			<p class="error-msg">{form.guestMessage}</p>
+		{/if}
+		{#if form?.guestSuccess}
+			<p class="success-msg">Guest added.</p>
 		{/if}
 	</div>
 {/if}
@@ -214,6 +242,14 @@
 		font-size: 0.65rem;
 		letter-spacing: 0.1em;
 		border: 1px solid var(--tm-orange);
+		padding: 0.1rem 0.4rem;
+	}
+	.guest-badge {
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.1em;
+		border: 1px solid var(--tm-border);
 		padding: 0.1rem 0.4rem;
 	}
 	.history-grid {

@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { relations, sql } from 'drizzle-orm';
 
 export const task = sqliteTable('task', {
@@ -23,13 +23,18 @@ export const room = sqliteTable('room', {
 });
 
 export const roomMember = sqliteTable('room_member', {
+	id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
 	roomId: text('room_id').notNull().references(() => room.id, { onDelete: 'cascade' }),
-	userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+	userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
+	guestName: text('guest_name'),
 	joinedAt: integer('joined_at', { mode: 'timestamp_ms' })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 		.notNull(),
 	elo: integer('elo').notNull().default(1000),
-}, (table) => [primaryKey({ columns: [table.roomId, table.userId] })]);
+}, (table) => [
+	uniqueIndex('room_member_room_user').on(table.roomId, table.userId).where(sql`${table.userId} IS NOT NULL`),
+	uniqueIndex('room_member_room_guest').on(table.roomId, table.guestName).where(sql`${table.guestName} IS NOT NULL`),
+]);
 
 export const game = sqliteTable('game', {
 	id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -41,10 +46,10 @@ export const game = sqliteTable('game', {
 
 export const gameScore = sqliteTable('game_score', {
 	gameId: text('game_id').notNull().references(() => game.id, { onDelete: 'cascade' }),
-	userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+	memberId: text('member_id').notNull().references(() => roomMember.id, { onDelete: 'cascade' }),
 	points: integer('points').notNull(),
 	eloDelta: integer('elo_delta').notNull().default(0),
-}, (table) => [primaryKey({ columns: [table.gameId, table.userId] })]);
+}, (table) => [primaryKey({ columns: [table.gameId, table.memberId] })]);
 
 export const roomRelations = relations(room, ({ one, many }) => ({
 	owner: one(user, { fields: [room.ownerId], references: [user.id] }),

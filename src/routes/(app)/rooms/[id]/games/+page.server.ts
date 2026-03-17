@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
 import { elo } from '$lib/elo';
 
 export const load: PageServerLoad = async (event) => {
@@ -20,12 +20,20 @@ export const load: PageServerLoad = async (event) => {
 	if (membership.length === 0) error(403, 'Not a member');
 
 	const members = await db
-		.select({ userId: roomMember.userId, name: user.name, email: user.email })
+		.select({
+			id: roomMember.id,
+			userId: roomMember.userId,
+			guestName: roomMember.guestName,
+			name: user.name,
+		})
 		.from(roomMember)
-		.innerJoin(user, eq(roomMember.userId, user.id))
+		.leftJoin(user, eq(roomMember.userId, user.id))
 		.where(eq(roomMember.roomId, roomId));
 
-	return { room: foundRoom, members };
+	return {
+		room: foundRoom,
+		members: members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?' })),
+	};
 };
 
 export const actions: Actions = {
@@ -40,28 +48,33 @@ export const actions: Actions = {
 		if (membership.length === 0) error(403, 'Not a member');
 
 		const data = await event.request.formData();
+		const selectedIds = data.getAll('selectedMembers') as string[];
+
+		if (selectedIds.length < 2) error(400, 'Need at least 2 players');
 
 		const members = await db
-			.select({ userId: roomMember.userId, elo: roomMember.elo })
+			.select({ id: roomMember.id, elo: roomMember.elo })
 			.from(roomMember)
-			.where(eq(roomMember.roomId, roomId));
+			.where(and(eq(roomMember.roomId, roomId), inArray(roomMember.id, selectedIds)));
+
+		if (members.length < 2) error(400, 'Need at least 2 players');
 
 		const gameId = crypto.randomUUID();
 		const currentElos = members.map((m) => m.elo);
 		const vps = members.map((m) =>
-			parseInt((data.get(`points_${m.userId}`) as string) ?? '0', 10) || 0
+			parseInt((data.get(`points_${m.id}`) as string) ?? '0', 10) || 0
 		);
 		const newElos = elo(currentElos, vps);
 
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, userId: m.userId, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo }))
+				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo }))
 			).run();
 			members.forEach((m, i) => {
 				tx.update(roomMember)
 					.set({ elo: Math.round(newElos[i]) })
-					.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, m.userId)))
+					.where(eq(roomMember.id, m.id))
 					.run();
 			});
 		});

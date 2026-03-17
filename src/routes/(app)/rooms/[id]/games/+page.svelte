@@ -4,6 +4,13 @@
 	import { resolve } from '$app/paths';
 
 	let { data }: { data: PageData } = $props();
+
+	let selected = $state<Record<string, boolean>>({});
+	$effect(() => {
+		for (const m of data.members) {
+			if (!(m.id in selected)) selected[m.id] = true;
+		}
+	});
 </script>
 
 <div class="page-nav">
@@ -14,16 +21,27 @@
 
 <form method="post" action="?/logGame" use:enhance>
 	<div class="member-list">
-		{#each data.members as member (member.userId)}
-			<div class="member-row">
-				<span class="member-name">{member.name}</span>
-				<input
-					type="number"
-					name="points_{member.userId}"
-					value="0"
-					min="0"
-					class="points-input"
-				/>
+		{#each data.members as member (member.id)}
+			<div class="member-row" class:inactive={!selected[member.id]}>
+				<label class="checkbox-label">
+					<input
+						type="checkbox"
+						name="selectedMembers"
+						value={member.id}
+						bind:checked={selected[member.id]}
+						class="member-checkbox"
+					/>
+				</label>
+				<span class="member-name">{member.displayName}</span>
+				{#if selected[member.id]}
+					<input
+						type="number"
+						name="points_{member.id}"
+						value="0"
+						min="0"
+						class="points-input"
+					/>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -53,6 +71,20 @@
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		padding: 0.75rem 1rem;
+	}
+	.member-row.inactive {
+		opacity: 0.4;
+	}
+	.checkbox-label {
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+	}
+	.member-checkbox {
+		accent-color: var(--tm-orange);
+		width: 1rem;
+		height: 1rem;
+		cursor: pointer;
 	}
 	.member-name {
 		color: var(--tm-text);
