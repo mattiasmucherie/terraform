@@ -7,6 +7,7 @@
 	let { data }: { data: PageData } = $props();
 
 	let selected = $state<Record<string, boolean>>({});
+	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 	$effect(() => {
 		for (const m of data.members) {
 			if (!(m.id in selected)) selected[m.id] = true;
@@ -33,6 +34,10 @@
 			<option>Vastitas Borealis</option>
 			<option>Arabia Terra</option>
 		</select>
+	</div>
+	<div class="map-row">
+		<label class="map-label" for="playedAt">DATE</label>
+		<input id="playedAt" name="playedAt" type="date" class="map-select" bind:value={playedAt} />
 	</div>
 	<div class="member-list">
 		{#each data.members as member (member.id)}

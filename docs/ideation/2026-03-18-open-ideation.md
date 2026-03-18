@@ -72,7 +72,7 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 **Downsides:** Allows future-dated games (minor; add server-side cap if needed).
 **Confidence:** 95%
 **Complexity:** Low
-**Status:** Unexplored
+**Status:** Explored — brainstormed 2026-03-18
 
 ### 7. Optimistic ELO Preview in Log Form
 **Description:** As players enter VP scores, compute and show projected ELO deltas (`+12 / -8`) per player in real-time. Client-side only — `elo.ts` is a pure function, already client-importable.
@@ -108,3 +108,4 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 ## Session Log
 - 2026-03-18: Initial ideation — 48 raw candidates, deduplicated to ~25, 7 survived
 - 2026-03-18: Brainstorming idea #2 (ELO History Snapshots)
+- 2026-03-18: Brainstorming idea #6 (Game Date Override on Log Form) — requirements doc written

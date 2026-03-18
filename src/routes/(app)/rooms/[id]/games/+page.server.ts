@@ -62,6 +62,9 @@ export const actions: Actions = {
 
 		const gameId = crypto.randomUUID();
 		const map = (data.get('map') as string | null)?.trim() || null;
+		const playedAtRaw = (data.get('playedAt') as string | null)?.trim();
+		const playedAtDate = playedAtRaw ? new Date(playedAtRaw) : new Date();
+		const playedAt = isNaN(playedAtDate.getTime()) ? new Date() : playedAtDate;
 		const currentElos = members.map((m) => m.elo);
 		const vps = members.map((m) =>
 			parseInt((data.get(`points_${m.id}`) as string) ?? '0', 10) || 0
@@ -73,7 +76,7 @@ export const actions: Actions = {
 		const newElos = elo(currentElos, vps);
 
 		db.transaction((tx) => {
-			tx.insert(game).values({ id: gameId, roomId, createdBy: userId, map }).run();
+			tx.insert(game).values({ id: gameId, roomId, createdBy: userId, map, playedAt }).run();
 			tx.insert(gameScore).values(
 				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
 			).run();
