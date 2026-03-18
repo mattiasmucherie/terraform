@@ -2,8 +2,11 @@
 	import { enhance } from '$app/forms';
 	import type { PageData, ActionData } from './$types';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import EloChart from '$lib/components/EloChart.svelte';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let copied = $state(false);
 
 	let ranked = $derived([...data.members].sort((a, b) => b.elo - a.elo));
 	let emailInput = $state('');
@@ -23,31 +26,46 @@
 
 <h1 class="page-title">{data.room.name.toUpperCase()}</h1>
 
-<!-- Members -->
+<!-- Share link -->
+<section class="share-section">
+	{#if data.room.shareToken}
+		{@const shareUrl = `${page.url.origin}/share/${data.room.shareToken}`}
+		<div class="share-row">
+			<input type="text" readonly value={shareUrl} class="share-input" />
+			<button class="share-copy-btn" onclick={() => { navigator.clipboard.writeText(shareUrl); copied = true; setTimeout(() => copied = false, 2000); }}>
+				{copied ? "COPIED" : "COPY"}
+			</button>
+		</div>
+	{:else}
+		<form method="post" action="?/generateShareLink" use:enhance>
+			<button type="submit" class="share-generate-btn">GENERATE SHARE LINK</button>
+		</form>
+	{/if}
+	<p class="share-note">Anyone with the link can view scores (read-only)</p>
+</section>
+
+<!-- Leaderboard -->
 <div class="section">
-	<h2 class="section-heading">MEMBERS</h2>
+	<h2 class="section-heading">LEADERBOARD</h2>
 	<ol class="leaderboard">
 		{#each ranked as member, i (member.id)}
 			<li class="lb-row">
 				<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
 				<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
-				<div class="member-info">
-					<div class="member-name">{member.displayName}</div>
-					{#if member.email}
-						<div class="member-email">{member.email}</div>
-					{/if}
-				</div>
-				{#if member.userId === data.room.ownerId}
-					<span class="owner-badge">OWNER</span>
-				{/if}
-				{#if !member.userId}
-					<span class="guest-badge">GUEST</span>
-				{/if}
+				<span class="lb-name">{member.displayName}</span>
 				<span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
 			</li>
 		{/each}
 	</ol>
 </div>
+
+<!-- ELO History -->
+{#if data.chartData.length > 0}
+<section class="section">
+	<h2 class="section-heading">ELO HISTORY</h2>
+	<EloChart chartData={data.chartData} />
+</section>
+{/if}
 
 <!-- Game history -->
 {#if data.games.length > 0}
@@ -74,9 +92,11 @@
 									<span class="score-corp">{score.corporation}</span>
 								{/if}
 							</span>
-							<span class="score-pts">{score.points}</span>
-							<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
-								{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
+							<span class="score-values">
+								<span class="score-pts">{score.points}</span>
+								<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
+									{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
+								</span>
 							</span>
 						</div>
 					{/each}
@@ -153,6 +173,27 @@
 	</div>
 {/if}
 
+<!-- Room members -->
+<div class="section">
+	<h2 class="section-heading">ROOM INFO</h2>
+	<ul class="info-list">
+		{#each data.members as member (member.id)}
+			<li class="info-row">
+				<span class="info-name">{member.displayName}</span>
+				{#if member.userId === data.room.ownerId}
+					<span class="info-tag owner">owner</span>
+				{/if}
+				{#if !member.userId}
+					<span class="info-tag guest">guest</span>
+				{/if}
+				{#if member.email}
+					<span class="info-email">{member.email}</span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+</div>
+
 <style>
 	.page-nav {
 		display: flex;
@@ -167,6 +208,8 @@
 		letter-spacing: 0.05em;
 		font-family: Orbitron, sans-serif;
 		margin-left: auto;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--tm-orange);
 	}
 	.page-title {
 		font-family: Orbitron, sans-serif;
@@ -188,10 +231,13 @@
 	.lb-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
-		padding: 0.75rem 1rem;
+		padding: 0.75rem 0.75rem;
+	}
+	@media (min-width: 640px) {
+		.lb-row { gap: 0.75rem; padding: 0.75rem 1rem; }
 	}
 	.lb-rank {
 		font-family: Orbitron, sans-serif;
@@ -234,33 +280,52 @@
 		border-color: var(--tm-orange);
 		color: #000;
 	}
-	.member-info {
-		flex: 1;
-		min-width: 0;
-	}
-	.member-name {
+	.lb-name {
 		color: var(--tm-text);
 		font-size: 0.875rem;
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
-	.member-email {
+	.info-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.25rem;
+	}
+	.info-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.25rem 0;
+		font-size: 0.8rem;
 		color: var(--tm-muted);
-		font-size: 0.75rem;
 	}
-	.owner-badge {
+	.info-name {
+		color: var(--tm-text);
+	}
+	.info-tag {
+		font-size: 0.6rem;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		padding: 0.05rem 0.3rem;
+		border-radius: 2px;
+	}
+	.info-tag.owner {
 		color: var(--tm-orange);
-		font-family: Orbitron, sans-serif;
-		font-size: 0.65rem;
-		letter-spacing: 0.1em;
 		border: 1px solid var(--tm-orange);
-		padding: 0.1rem 0.4rem;
 	}
-	.guest-badge {
+	.info-tag.guest {
 		color: var(--tm-muted);
-		font-family: Orbitron, sans-serif;
-		font-size: 0.65rem;
-		letter-spacing: 0.1em;
 		border: 1px solid var(--tm-border);
-		padding: 0.1rem 0.4rem;
+	}
+	.info-email {
+		color: var(--tm-muted);
+		font-size: 0.7rem;
+		margin-left: auto;
 	}
 	.history-grid {
 		display: grid;
@@ -269,7 +334,10 @@
 	.history-card {
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
-		padding: 1rem;
+		padding: 0.75rem;
+	}
+	@media (min-width: 640px) {
+		.history-card { padding: 1rem; }
 	}
 	.history-header {
 		display: flex;
@@ -296,38 +364,53 @@
 	.score-row {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
 	.rank {
 		color: var(--tm-muted);
 		font-family: Orbitron, sans-serif;
 		font-size: 0.7rem;
-		width: 1.5rem;
+		width: 1.25rem;
+		flex-shrink: 0;
 	}
 	.rank.winner {
 		color: var(--tm-orange);
 	}
 	.score-name {
 		color: var(--tm-text);
-		font-size: 0.875rem;
+		font-size: 0.8rem;
 		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.score-corp {
+		display: block;
 		color: var(--tm-muted);
-		font-size: 0.7rem;
-		margin-left: 0.25rem;
+		font-size: 0.65rem;
+	}
+	@media (min-width: 640px) {
+		.score-name { font-size: 0.875rem; white-space: normal; }
+		.score-corp { display: inline; margin-left: 0.25rem; }
+	}
+	.score-values {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		flex-shrink: 0;
 	}
 	.score-pts {
 		color: var(--tm-text);
-		font-size: 0.875rem;
+		font-size: 0.8rem;
 		font-weight: 600;
 	}
 	.score-elo {
 		color: var(--tm-muted);
 		font-family: Orbitron, sans-serif;
-		font-size: 0.65rem;
+		font-size: 0.6rem;
 		letter-spacing: 0.05em;
-		min-width: 2.5rem;
+		min-width: 2rem;
 		text-align: right;
 	}
 	.score-elo.pos { color: var(--tm-orange); }
@@ -379,6 +462,49 @@
 		padding: 0.25rem 0.75rem;
 		cursor: pointer;
 	}
+	.share-section {
+		margin-bottom: 2rem;
+	}
+	.share-row {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.share-input {
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-muted);
+		padding: 0.5rem 0.75rem;
+		font-size: 0.75rem;
+		flex: 1;
+		min-width: 0;
+	}
+	.share-copy-btn {
+		background: var(--tm-orange);
+		color: #000;
+		font-family: Orbitron, sans-serif;
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		padding: 0.5rem 1rem;
+		flex-shrink: 0;
+	}
+	.share-generate-btn {
+		background: none;
+		border: 1px solid var(--tm-border);
+		color: var(--tm-muted);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		padding: 0.5rem 1rem;
+	}
+	.share-generate-btn:hover {
+		border-color: var(--tm-orange);
+		color: var(--tm-orange);
+	}
+	.share-note {
+		color: var(--tm-muted);
+		font-size: 0.7rem;
+		margin-top: 0.5rem;
+	}
 	.invite-form {
 		display: flex;
 		gap: 0.5rem;
@@ -387,10 +513,11 @@
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		color: var(--tm-text);
-		padding: 0.5rem 0.75rem;
-		font-size: 0.875rem;
+		padding: 0.625rem 0.75rem;
+		font-size: 1rem;
 		outline: none;
 		flex: 1;
+		min-width: 0;
 	}
 	.invite-btn {
 		background: var(--tm-orange);
@@ -398,7 +525,8 @@
 		font-family: Orbitron, sans-serif;
 		font-size: 0.75rem;
 		letter-spacing: 0.1em;
-		padding: 0.5rem 1.25rem;
+		padding: 0.625rem 1rem;
+		flex-shrink: 0;
 	}
 	.error-msg, .success-msg {
 		margin-top: 0.5rem;

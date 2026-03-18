@@ -20,6 +20,7 @@ export const room = sqliteTable('room', {
 	createdAt: integer('created_at', { mode: 'timestamp_ms' })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 		.notNull(),
+	shareToken: text('share_token').unique(),
 });
 
 export const roomMember = sqliteTable('room_member', {
@@ -52,6 +53,13 @@ export const gameScore = sqliteTable('game_score', {
 	eloDelta: integer('elo_delta').notNull().default(0),
 	corporation: text('corporation'),
 }, (table) => [primaryKey({ columns: [table.gameId, table.memberId] })]);
+
+export const eloSnapshot = sqliteTable('elo_snapshot', {
+	memberId: text('member_id').notNull().references(() => roomMember.id, { onDelete: 'cascade' }),
+	gameId: text('game_id').notNull().references(() => game.id, { onDelete: 'cascade' }),
+	eloBefore: integer('elo_before').notNull(),
+	eloAfter: integer('elo_after').notNull(),
+}, (table) => [primaryKey({ columns: [table.memberId, table.gameId] })]);
 
 export const roomRelations = relations(room, ({ one, many }) => ({
 	owner: one(user, { fields: [room.ownerId], references: [user.id] }),

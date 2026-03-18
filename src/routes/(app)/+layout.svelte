@@ -31,8 +31,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1rem 2rem;
+		padding: 0.75rem 1rem;
 		border-bottom: 1px solid var(--tm-border);
+	}
+	@media (min-width: 640px) {
+		.navbar { padding: 1rem 2rem; }
 	}
 	.brand {
 		font-family: Orbitron, sans-serif;
@@ -62,6 +65,9 @@
 	.content {
 		max-width: 56rem;
 		margin: 0 auto;
-		padding: 2.5rem 2rem;
+		padding: 1.5rem 1rem;
+	}
+	@media (min-width: 640px) {
+		.content { padding: 2.5rem 2rem; }
 	}
 </style>

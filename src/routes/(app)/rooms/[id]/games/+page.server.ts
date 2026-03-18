@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
+import { room, roomMember, game, gameScore, eloSnapshot } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
 import { eq, and, inArray } from 'drizzle-orm';
 import { elo } from '$lib/elo';
@@ -76,6 +76,9 @@ export const actions: Actions = {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId, map }).run();
 			tx.insert(gameScore).values(
 				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
+			).run();
+			tx.insert(eloSnapshot).values(
+				members.map((m, i) => ({ memberId: m.id, gameId, eloBefore: m.elo, eloAfter: Math.round(newElos[i]) }))
 			).run();
 			members.forEach((m, i) => {
 				tx.update(roomMember)
