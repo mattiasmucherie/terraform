@@ -42,6 +42,7 @@ export const game = sqliteTable('game', {
 	playedAt: integer('played_at', { mode: 'timestamp_ms' })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
 	createdBy: text('created_by').notNull().references(() => user.id),
+	map: text('map'),
 });
 
 export const gameScore = sqliteTable('game_score', {

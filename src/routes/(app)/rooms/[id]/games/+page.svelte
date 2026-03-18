@@ -21,6 +21,19 @@
 <h1 class="page-title">LOG GAME</h1>
 
 <form method="post" action="?/logGame" use:enhance>
+	<div class="map-row">
+		<label class="map-label" for="map">MAP</label>
+		<select id="map" name="map" class="map-select">
+			<option value="">— Select map —</option>
+			<option>Tharsis</option>
+			<option>Hellas</option>
+			<option>Elysium</option>
+			<option>Utopia Planitia</option>
+			<option>Terra Cimmeria</option>
+			<option>Vastitas Borealis</option>
+			<option>Arabia Terra</option>
+		</select>
+	</div>
 	<div class="member-list">
 		{#each data.members as member (member.id)}
 			<div class="member-row" class:inactive={!selected[member.id]}>
@@ -69,6 +82,26 @@
 		font-size: 1.5rem;
 		letter-spacing: 0.05em;
 		margin-bottom: 2rem;
+	}
+	.map-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 1.25rem;
+	}
+	.map-label {
+		font-family: Orbitron, sans-serif;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		color: var(--tm-muted);
+	}
+	.map-select {
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-text);
+		padding: 0.375rem 0.5rem;
+		font-size: 0.8rem;
+		outline: none;
 	}
 	.member-list {
 		display: grid;

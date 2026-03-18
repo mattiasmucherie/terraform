@@ -56,8 +56,13 @@
 	<div class="history-grid">
 		{#each data.games as g, i (g.id)}
 			<div class="history-card">
-				<div class="history-date">
-					{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
+				<div class="history-header">
+					<div class="history-date">
+						{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
+					</div>
+					{#if g.map}
+						<div class="history-map">{g.map}</div>
+					{/if}
 				</div>
 				<div class="scores-grid">
 					{#each g.scores as score, j (score.memberId)}
@@ -266,11 +271,23 @@
 		border: 1px solid var(--tm-border);
 		padding: 1rem;
 	}
+	.history-header {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-bottom: 0.75rem;
+	}
 	.history-date {
 		color: var(--tm-muted);
 		font-size: 0.75rem;
 		letter-spacing: 0.05em;
-		margin-bottom: 0.75rem;
+	}
+	.history-map {
+		color: var(--tm-orange);
+		font-family: Orbitron, sans-serif;
+		font-size: 0.65rem;
+		letter-spacing: 0.08em;
+		margin-left: auto;
 	}
 	.scores-grid {
 		display: grid;
