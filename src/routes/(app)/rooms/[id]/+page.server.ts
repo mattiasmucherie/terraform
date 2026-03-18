@@ -1,9 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
+import { room, roomMember, game, gameScore, eloSnapshot } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { eq, and, desc, asc, sql } from 'drizzle-orm';
 
 export const load: PageServerLoad = async (event) => {
 	const userId = event.locals.user!.id;
@@ -61,11 +61,38 @@ export const load: PageServerLoad = async (event) => {
 			.sort((a, b) => b.points - a.points),
 	}));
 
+	const MIN_CHART_GAMES = 2;
+	const rawSnapshots = await db
+		.select({ memberId: eloSnapshot.memberId, eloAfter: eloSnapshot.eloAfter, gameId: game.id })
+		.from(eloSnapshot)
+		.innerJoin(game, eq(game.id, eloSnapshot.gameId))
+		.where(eq(game.roomId, roomId))
+		.orderBy(asc(game.playedAt), asc(game.id));
+
+	const gameOrder: string[] = [];
+	for (const snap of rawSnapshots) {
+		if (!gameOrder.includes(snap.gameId)) gameOrder.push(snap.gameId);
+	}
+	const byMember = new Map<string, { gameId: string; eloAfter: number }[]>();
+	for (const snap of rawSnapshots) {
+		if (!byMember.has(snap.memberId)) byMember.set(snap.memberId, []);
+		byMember.get(snap.memberId)!.push({ gameId: snap.gameId, eloAfter: snap.eloAfter });
+	}
+	const memberDisplayMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name ?? "?"]));
+	const chartData = gameOrder.length >= MIN_CHART_GAMES
+		? [...byMember.entries()].map(([memberId, points]) => ({
+			memberId,
+			displayName: memberDisplayMap.get(memberId) ?? "?",
+			points: points.map((p) => ({ x: gameOrder.indexOf(p.gameId) + 1, y: p.eloAfter })),
+		}))
+		: [];
+
 	return {
 		room: foundRoom,
 		members: members.map((m) => ({ ...m, displayName: m.guestName ?? m.name ?? '?' })),
 		games: gamesWithScores,
 		isOwner: foundRoom.ownerId === userId,
+		chartData,
 	};
 };
 
@@ -124,6 +151,24 @@ export const actions: Actions = {
 		return { guestSuccess: true };
 	},
 
+	generateShareLink: async (event) => {
+		const userId = event.locals.user!.id;
+		const roomId = event.params.id;
+
+		const membership = await db
+			.select()
+			.from(roomMember)
+			.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
+		if (membership.length === 0) error(403, 'Not a member');
+
+		const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+		if (!foundRoom) error(404, 'Room not found');
+		if (foundRoom.shareToken) return;
+
+		const token = crypto.randomUUID();
+		await db.update(room).set({ shareToken: token }).where(eq(room.id, roomId));
+	},
+
 	deleteLatestGame: async (event) => {
 		const userId = event.locals.user!.id;
 		const roomId = event.params.id;
@@ -148,12 +193,27 @@ export const actions: Actions = {
 			.from(gameScore)
 			.where(eq(gameScore.gameId, latestGame.id));
 
+		const snapshots = await db
+			.select()
+			.from(eloSnapshot)
+			.where(eq(eloSnapshot.gameId, latestGame.id));
+
+		const snapshotByMember = new Map(snapshots.map((s) => [s.memberId, s]));
+
 		db.transaction((tx) => {
 			for (const s of scores) {
-				tx.update(roomMember)
-					.set({ elo: sql`${roomMember.elo} - ${s.eloDelta}` })
-					.where(eq(roomMember.id, s.memberId))
-					.run();
+				const snap = snapshotByMember.get(s.memberId);
+				if (snap) {
+					tx.update(roomMember)
+						.set({ elo: snap.eloBefore })
+						.where(eq(roomMember.id, s.memberId))
+						.run();
+				} else {
+					tx.update(roomMember)
+						.set({ elo: sql`${roomMember.elo} - ${s.eloDelta}` })
+						.where(eq(roomMember.id, s.memberId))
+						.run();
+				}
 			}
 			tx.delete(game).where(eq(game.id, latestGame.id)).run();
 		});

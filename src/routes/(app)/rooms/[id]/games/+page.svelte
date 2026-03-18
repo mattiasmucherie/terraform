@@ -37,34 +37,39 @@
 	<div class="member-list">
 		{#each data.members as member (member.id)}
 			<div class="member-row" class:inactive={!selected[member.id]}>
-				<label class="checkbox-label">
-					<input
-						type="checkbox"
-						name="selectedMembers"
-						value={member.id}
-						bind:checked={selected[member.id]}
-						class="member-checkbox"
-					/>
-				</label>
-				<span class="member-name">{member.displayName}</span>
+				<div class="member-top">
+					<label class="checkbox-label">
+						<input
+							type="checkbox"
+							name="selectedMembers"
+							value={member.id}
+							bind:checked={selected[member.id]}
+							class="member-checkbox"
+						/>
+					</label>
+					<span class="member-name">{member.displayName}</span>
+				</div>
 				{#if selected[member.id]}
-					<select name="corp_{member.id}" class="corp-select">
-						<option value="">— Corp —</option>
-						{#each Object.entries(CORPORATIONS) as [expansion, corps]}
-							<optgroup label={expansion}>
-								{#each corps as corp}
-									<option value={corp}>{corp}</option>
-								{/each}
-							</optgroup>
-						{/each}
-					</select>
-					<input
-						type="number"
-						name="points_{member.id}"
-						value="0"
-						min="0"
-						class="points-input"
-					/>
+					<div class="member-inputs">
+						<select name="corp_{member.id}" class="corp-select">
+							<option value="">— Corp —</option>
+							{#each Object.entries(CORPORATIONS) as [expansion, corps]}
+								<optgroup label={expansion}>
+									{#each corps as corp}
+										<option value={corp}>{corp}</option>
+									{/each}
+								</optgroup>
+							{/each}
+						</select>
+						<input
+							type="number"
+							name="points_{member.id}"
+							value="0"
+							min="0"
+							class="points-input"
+							placeholder="Pts"
+						/>
+					</div>
 				{/if}
 			</div>
 		{/each}
@@ -94,14 +99,16 @@
 		font-size: 0.7rem;
 		letter-spacing: 0.1em;
 		color: var(--tm-muted);
+		flex-shrink: 0;
 	}
 	.map-select {
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		color: var(--tm-text);
-		padding: 0.375rem 0.5rem;
-		font-size: 0.8rem;
+		padding: 0.5rem;
+		font-size: 0.85rem;
 		outline: none;
+		flex: 1;
 	}
 	.member-list {
 		display: grid;
@@ -109,15 +116,17 @@
 		margin-bottom: 1rem;
 	}
 	.member-row {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		padding: 0.75rem 1rem;
 	}
 	.member-row.inactive {
 		opacity: 0.4;
+	}
+	.member-top {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 	}
 	.checkbox-label {
 		display: flex;
@@ -126,31 +135,39 @@
 	}
 	.member-checkbox {
 		accent-color: var(--tm-orange);
-		width: 1rem;
-		height: 1rem;
+		width: 1.125rem;
+		height: 1.125rem;
 		cursor: pointer;
 	}
 	.member-name {
 		color: var(--tm-text);
-		font-size: 0.875rem;
+		font-size: 0.9rem;
 		flex: 1;
+	}
+	.member-inputs {
+		display: flex;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+		padding-left: 2rem;
 	}
 	.corp-select {
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		color: var(--tm-text);
-		padding: 0.375rem 0.5rem;
-		font-size: 0.75rem;
-		max-width: 10rem;
+		padding: 0.5rem;
+		font-size: 0.8rem;
+		flex: 1;
+		min-width: 0;
 		outline: none;
 	}
 	.points-input {
 		background: var(--tm-surface);
 		border: 1px solid var(--tm-border);
 		color: var(--tm-text);
-		padding: 0.375rem 0.5rem;
-		font-size: 0.875rem;
-		width: 5rem;
+		padding: 0.5rem;
+		font-size: 0.9rem;
+		width: 4.5rem;
+		flex-shrink: 0;
 		text-align: right;
 		outline: none;
 	}
@@ -158,8 +175,12 @@
 		background: var(--tm-orange);
 		color: #000;
 		font-family: Orbitron, sans-serif;
-		font-size: 0.75rem;
+		font-size: 0.8rem;
 		letter-spacing: 0.1em;
-		padding: 0.5rem 1.25rem;
+		padding: 0.75rem 1.5rem;
+		width: 100%;
+	}
+	@media (min-width: 640px) {
+		.submit-btn { width: auto; }
 	}
 </style>
