@@ -1,7 +1,7 @@
 ---
 title: "feat: Add ELO history snapshots and chart"
 type: feat
-status: active
+status: completed
 date: 2026-03-18
 origin: docs/brainstorms/2026-03-18-elo-history-snapshots-requirements.md
 ---
