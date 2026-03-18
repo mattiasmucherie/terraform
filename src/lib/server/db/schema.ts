@@ -49,6 +49,7 @@ export const gameScore = sqliteTable('game_score', {
 	memberId: text('member_id').notNull().references(() => roomMember.id, { onDelete: 'cascade' }),
 	points: integer('points').notNull(),
 	eloDelta: integer('elo_delta').notNull().default(0),
+	corporation: text('corporation'),
 }, (table) => [primaryKey({ columns: [table.gameId, table.memberId] })]);
 
 export const roomRelations = relations(room, ({ one, many }) => ({

@@ -46,6 +46,7 @@ export const load: PageServerLoad = async (event) => {
 				memberId: gameScore.memberId,
 				points: gameScore.points,
 				eloDelta: gameScore.eloDelta,
+				corporation: gameScore.corporation,
 			})
 			.from(gameScore)
 		: [];

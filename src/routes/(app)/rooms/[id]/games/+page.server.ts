@@ -5,6 +5,7 @@ import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
 import { eq, and, inArray } from 'drizzle-orm';
 import { elo } from '$lib/elo';
+import { ALL_CORPORATIONS } from '$lib/corporations';
 
 export const load: PageServerLoad = async (event) => {
 	const userId = event.locals.user!.id;
@@ -64,12 +65,16 @@ export const actions: Actions = {
 		const vps = members.map((m) =>
 			parseInt((data.get(`points_${m.id}`) as string) ?? '0', 10) || 0
 		);
+		const corps = members.map((m) => {
+			const val = (data.get(`corp_${m.id}`) as string | null)?.trim() || null;
+			return val;
+		});
 		const newElos = elo(currentElos, vps);
 
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo }))
+				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
 			).run();
 			members.forEach((m, i) => {
 				tx.update(roomMember)

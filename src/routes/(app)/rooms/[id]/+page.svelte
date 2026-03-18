@@ -63,7 +63,12 @@
 					{#each g.scores as score, j (score.memberId)}
 						<div class="score-row">
 							<span class="rank" class:winner={j === 0}>{j + 1}.</span>
-							<span class="score-name">{score.name}</span>
+							<span class="score-name">
+								{score.name}
+								{#if score.corporation}
+									<span class="score-corp">{score.corporation}</span>
+								{/if}
+							</span>
 							<span class="score-pts">{score.points}</span>
 							<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
 								{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
@@ -289,6 +294,11 @@
 		color: var(--tm-text);
 		font-size: 0.875rem;
 		flex: 1;
+	}
+	.score-corp {
+		color: var(--tm-muted);
+		font-size: 0.7rem;
+		margin-left: 0.25rem;
 	}
 	.score-pts {
 		color: var(--tm-text);

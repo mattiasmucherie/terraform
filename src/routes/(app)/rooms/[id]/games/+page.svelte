@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
+	import { CORPORATIONS } from '$lib/corporations';
 
 	let { data }: { data: PageData } = $props();
 
@@ -34,6 +35,16 @@
 				</label>
 				<span class="member-name">{member.displayName}</span>
 				{#if selected[member.id]}
+					<select name="corp_{member.id}" class="corp-select">
+						<option value="">— Corp —</option>
+						{#each Object.entries(CORPORATIONS) as [expansion, corps]}
+							<optgroup label={expansion}>
+								{#each corps as corp}
+									<option value={corp}>{corp}</option>
+								{/each}
+							</optgroup>
+						{/each}
+					</select>
 					<input
 						type="number"
 						name="points_{member.id}"
@@ -90,6 +101,15 @@
 		color: var(--tm-text);
 		font-size: 0.875rem;
 		flex: 1;
+	}
+	.corp-select {
+		background: var(--tm-surface);
+		border: 1px solid var(--tm-border);
+		color: var(--tm-text);
+		padding: 0.375rem 0.5rem;
+		font-size: 0.75rem;
+		max-width: 10rem;
+		outline: none;
 	}
 	.points-input {
 		background: var(--tm-surface);
