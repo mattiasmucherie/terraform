@@ -32,7 +32,7 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 **Downsides:** ELO trajectory needs idea #2 first. Scope must be defined to avoid creep.
 **Confidence:** 90%
 **Complexity:** Medium
-**Status:** Unexplored
+**Status:** Explored — brainstormed 2026-03-19
 
 ### 2. ELO History Snapshots
 **Description:** Add `elo_snapshot` table: `(memberId, gameId, eloBefore, eloAfter)`, written inside the existing `logGame` transaction. Enables ELO-over-time charts, peak ELO, streak detection. Long-term: replaces fragile `elo - eloDelta` arithmetic in `deleteLatestGame`.
@@ -80,7 +80,7 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 **Downsides:** Adds visual complexity. Preview must exactly match server computation.
 **Confidence:** 80%
 **Complexity:** Low
-**Status:** Unexplored
+**Status:** Explored — brainstormed 2026-03-19
 
 ## Rejection Summary
 
@@ -110,3 +110,5 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 - 2026-03-18: Brainstorming idea #2 (ELO History Snapshots)
 - 2026-03-18: Brainstorming idea #6 (Game Date Override on Log Form) — requirements doc written
 - 2026-03-19: Brainstorming idea #5 (Corporation Win-Rate Analytics) — requirements doc written
+- 2026-03-19: Brainstorming idea #1 (Analytics-First Share Page) — requirements doc written
+- 2026-03-19: Brainstorming idea #7 (Optimistic ELO Preview) — requirements doc written
