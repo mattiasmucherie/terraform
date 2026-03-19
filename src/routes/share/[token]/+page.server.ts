@@ -5,6 +5,8 @@ import { room, roomMember, game, gameScore, eloSnapshot } from "$lib/server/db/s
 import { user } from "$lib/server/db/auth.schema";
 import { eq, desc, inArray, asc } from "drizzle-orm";
 import { computeCorpStats } from "$lib/corpStats";
+import { computePlayerStats } from "$lib/playerStats";
+import { computeMapStats } from "$lib/mapStats";
 
 export const load: PageServerLoad = async ({ params }) => {
 	const [foundRoom] = await db
@@ -46,6 +48,9 @@ export const load: PageServerLoad = async ({ params }) => {
 		: [];
 
 	const corpStats = computeCorpStats(allScores);
+	const playerStats = computePlayerStats(allScores);
+	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? "?" }));
+	const mapStats = computeMapStats(games, allScores, membersForStats);
 
 	const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
 
@@ -95,5 +100,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		games: gamesWithScores,
 		chartData,
 		corpStats,
+		playerStats,
+		mapStats,
 	};
 };
