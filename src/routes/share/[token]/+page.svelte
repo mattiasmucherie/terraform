@@ -199,8 +199,9 @@
 		margin-bottom: 0.75rem;
 	}
 	.history-date {
+		font-family: Orbitron, sans-serif;
 		color: var(--tm-muted);
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		letter-spacing: 0.05em;
 	}
 	.history-map {
@@ -254,9 +255,9 @@
 		flex-shrink: 0;
 	}
 	.score-pts {
+		font-family: Orbitron, sans-serif;
 		color: var(--tm-text);
-		font-size: 0.8rem;
-		font-weight: 600;
+		font-size: 0.75rem;
 	}
 	.score-elo {
 		color: var(--tm-muted);
@@ -292,15 +293,14 @@
 		padding: 0.5rem;
 	}
 	.corp-cell {
+		font-family: Orbitron, sans-serif;
 		color: var(--tm-muted);
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		padding: 0.5rem;
 		text-align: right;
 	}
 	.corp-winrate {
-		font-family: Orbitron, sans-serif;
 		color: var(--tm-orange);
-		font-size: 0.7rem;
 	}
 	.corp-cell.pos { color: var(--tm-orange); }
 	.corp-cell.neg { color: #a04040; }
