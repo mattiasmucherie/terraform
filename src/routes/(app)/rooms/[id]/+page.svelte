@@ -20,7 +20,7 @@
 </script>
 
 <div class="page-nav">
-	<a href={resolve("/dashboard")} class="back-link">← ROOMS</a>
+	<a href={resolve('/dashboard')} class="back-link">← ROOMS</a>
 	<a href={resolve(`/rooms/${data.room.id}/games`)} class="action-link">LOG GAME →</a>
 </div>
 
@@ -32,8 +32,15 @@
 		{@const shareUrl = `${page.url.origin}/share/${data.room.shareToken}`}
 		<div class="share-row">
 			<input type="text" readonly value={shareUrl} class="share-input" />
-			<button class="share-copy-btn" onclick={() => { navigator.clipboard.writeText(shareUrl); copied = true; setTimeout(() => copied = false, 2000); }}>
-				{copied ? "COPIED" : "COPY"}
+			<button
+				class="share-copy-btn"
+				onclick={() => {
+					navigator.clipboard.writeText(shareUrl);
+					copied = true;
+					setTimeout(() => (copied = false), 2000);
+				}}
+			>
+				{copied ? 'COPIED' : 'COPY'}
 			</button>
 		</div>
 	{:else}
@@ -61,100 +68,114 @@
 
 <!-- ELO History -->
 {#if data.chartData.length > 0}
-<section class="section">
-	<h2 class="section-heading">ELO HISTORY</h2>
-	<EloChart chartData={data.chartData} />
-</section>
+	<section class="section">
+		<h2 class="section-heading">ELO HISTORY</h2>
+		<EloChart chartData={data.chartData} />
+	</section>
 {/if}
 
 <!-- Corp analytics -->
 {#if data.corpStats.length > 0}
-<section class="section">
-	<h2 class="section-heading">CORPORATIONS</h2>
-	<table class="corp-table">
-		<thead>
-			<tr>
-				<th class="corp-th corp-name-col">CORP</th>
-				<th class="corp-th">PLAYED</th>
-				<th class="corp-th">WIN%</th>
-				<th class="corp-th">AVG VP</th>
-				<th class="corp-th">AVG ELO</th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.corpStats as row (row.corp)}
-				<tr class="corp-row">
-					<td class="corp-name">{row.corp}</td>
-					<td class="corp-cell">{row.played}</td>
-					<td class="corp-cell corp-winrate">{row.winRate}%</td>
-					<td class="corp-cell">{row.avgScore}</td>
-					<td class="corp-cell" class:pos={row.avgEloDelta > 0} class:neg={row.avgEloDelta < 0}>{row.avgEloDelta > 0 ? '+' : ''}{row.avgEloDelta}</td>
+	<section class="section">
+		<h2 class="section-heading">CORPORATIONS</h2>
+		<table class="corp-table">
+			<thead>
+				<tr>
+					<th class="corp-th corp-name-col">CORP</th>
+					<th class="corp-th">PLAYED</th>
+					<th class="corp-th">WIN%</th>
+					<th class="corp-th">AVG VP</th>
+					<th class="corp-th">AVG ELO</th>
 				</tr>
-			{/each}
-		</tbody>
-	</table>
-</section>
+			</thead>
+			<tbody>
+				{#each data.corpStats as row (row.corp)}
+					<tr class="corp-row">
+						<td class="corp-name">{row.corp}</td>
+						<td class="corp-cell">{row.played}</td>
+						<td class="corp-cell corp-winrate">{row.winRate}%</td>
+						<td class="corp-cell">{row.avgScore}</td>
+						<td class="corp-cell" class:pos={row.avgEloDelta > 0} class:neg={row.avgEloDelta < 0}
+							>{row.avgEloDelta > 0 ? '+' : ''}{row.avgEloDelta}</td
+						>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
 {/if}
 
 <!-- Game history -->
 {#if data.games.length > 0}
-<div class="section">
-	<h2 class="section-heading">HISTORY</h2>
-	<div class="history-grid">
-		{#each data.games as g, i (g.id)}
-			<div class="history-card">
-				<div class="history-header">
-					<div class="history-date">
-						{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
-					</div>
-					{#if g.map}
-						<div class="history-map">{g.map}</div>
-					{/if}
-				</div>
-				<div class="scores-grid">
-					{#each g.scores as score, j (score.memberId)}
-						<div class="score-row">
-							<span class="rank" class:winner={j === 0}>{j + 1}.</span>
-							<span class="score-name">
-								{score.name}
-								{#if score.corporation}
-									<span class="score-corp">{score.corporation}</span>
-								{/if}
-							</span>
-							<span class="score-values">
-								<span class="score-pts">{score.points}</span>
-								<span class="score-elo" class:pos={score.eloDelta > 0} class:neg={score.eloDelta < 0}>
-									{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
-								</span>
-							</span>
+	<div class="section">
+		<h2 class="section-heading">HISTORY</h2>
+		<div class="history-grid">
+			{#each data.games as g, i (g.id)}
+				<div class="history-card">
+					<div class="history-header">
+						<div class="history-date">
+							{new Date(g.playedAt).toLocaleString('sv-SE', { dateStyle: 'short' })}
 						</div>
-					{/each}
-				</div>
-				{#if i === 0}
-					<div class="delete-area">
-						{#if deleteStep === 0}
-							<button class="delete-btn" onclick={() => deleteStep = 1}>DELETE</button>
-						{:else if deleteStep === 1}
-							<div class="confirm-row">
-								<span class="confirm-label">Undo last game?</span>
-								<button class="confirm-btn" onclick={() => deleteStep = 2}>CONFIRM</button>
-								<button class="cancel-btn" onclick={() => deleteStep = 0}>CANCEL</button>
-							</div>
-						{:else}
-							<div class="confirm-row">
-								<span class="confirm-label">ELO will be reset. Sure?</span>
-								<form method="post" action="?/deleteLatestGame" use:enhance={() => async ({ update }) => { await update(); deleteStep = 0; }}>
-									<button type="submit" class="confirm-btn">YES, DELETE</button>
-								</form>
-								<button class="cancel-btn" onclick={() => deleteStep = 0}>CANCEL</button>
-							</div>
+						{#if g.map}
+							<div class="history-map">{g.map}</div>
 						{/if}
 					</div>
-				{/if}
-			</div>
-		{/each}
+					<div class="scores-grid">
+						{#each g.scores as score, j (score.memberId)}
+							<div class="score-row">
+								<span class="rank" class:winner={j === 0}>{j + 1}.</span>
+								<span class="score-name">
+									{score.name}
+									{#if score.corporation}
+										<span class="score-corp">{score.corporation}</span>
+									{/if}
+								</span>
+								<span class="score-values">
+									<span class="score-pts">{score.points}</span>
+									<span
+										class="score-elo"
+										class:pos={score.eloDelta > 0}
+										class:neg={score.eloDelta < 0}
+									>
+										{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
+									</span>
+								</span>
+							</div>
+						{/each}
+					</div>
+					{#if i === 0}
+						<div class="delete-area">
+							{#if deleteStep === 0}
+								<button class="delete-btn" onclick={() => (deleteStep = 1)}>DELETE</button>
+							{:else if deleteStep === 1}
+								<div class="confirm-row">
+									<span class="confirm-label">Undo last game?</span>
+									<button class="confirm-btn" onclick={() => (deleteStep = 2)}>CONFIRM</button>
+									<button class="cancel-btn" onclick={() => (deleteStep = 0)}>CANCEL</button>
+								</div>
+							{:else}
+								<div class="confirm-row">
+									<span class="confirm-label">ELO will be reset. Sure?</span>
+									<form
+										method="post"
+										action="?/deleteLatestGame"
+										use:enhance={() =>
+											async ({ update }) => {
+												await update();
+												deleteStep = 0;
+											}}
+									>
+										<button type="submit" class="confirm-btn">YES, DELETE</button>
+									</form>
+									<button class="cancel-btn" onclick={() => (deleteStep = 0)}>CANCEL</button>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			{/each}
+		</div>
 	</div>
-</div>
 {/if}
 
 <!-- Owner actions -->
@@ -266,7 +287,10 @@
 		padding: 0.75rem 0.75rem;
 	}
 	@media (min-width: 640px) {
-		.lb-row { gap: 0.75rem; padding: 0.75rem 1rem; }
+		.lb-row {
+			gap: 0.75rem;
+			padding: 0.75rem 1rem;
+		}
 	}
 	.lb-rank {
 		font-family: Orbitron, sans-serif;
@@ -366,7 +390,9 @@
 		padding: 0.75rem;
 	}
 	@media (min-width: 640px) {
-		.history-card { padding: 1rem; }
+		.history-card {
+			padding: 1rem;
+		}
 	}
 	.history-header {
 		display: flex;
@@ -421,8 +447,14 @@
 		font-size: 0.65rem;
 	}
 	@media (min-width: 640px) {
-		.score-name { font-size: 0.875rem; white-space: normal; }
-		.score-corp { display: inline; margin-left: 0.25rem; }
+		.score-name {
+			font-size: 0.875rem;
+			white-space: normal;
+		}
+		.score-corp {
+			display: inline;
+			margin-left: 0.25rem;
+		}
 	}
 	.score-values {
 		display: flex;
@@ -443,8 +475,12 @@
 		min-width: 2rem;
 		text-align: right;
 	}
-	.score-elo.pos { color: var(--tm-orange); }
-	.score-elo.neg { color: #a04040; }
+	.score-elo.pos {
+		color: var(--tm-orange);
+	}
+	.score-elo.neg {
+		color: #a04040;
+	}
 	.delete-area {
 		margin-top: 0.75rem;
 		display: flex;
@@ -460,7 +496,9 @@
 		cursor: pointer;
 		padding: 0.25rem 0;
 	}
-	.delete-btn:hover { color: #a04040; }
+	.delete-btn:hover {
+		color: #a04040;
+	}
 	.confirm-row {
 		display: flex;
 		align-items: center;
@@ -558,7 +596,8 @@
 		padding: 0.625rem 1rem;
 		flex-shrink: 0;
 	}
-	.error-msg, .success-msg {
+	.error-msg,
+	.success-msg {
 		margin-top: 0.5rem;
 	}
 	.corp-table {
@@ -574,7 +613,9 @@
 		padding: 0.375rem 0.5rem;
 		border-bottom: 1px solid var(--tm-border);
 	}
-	.corp-th.corp-name-col { text-align: left; }
+	.corp-th.corp-name-col {
+		text-align: left;
+	}
 	.corp-row {
 		background: var(--tm-surface);
 		border-bottom: 1px solid var(--tm-border);
@@ -594,6 +635,10 @@
 	.corp-winrate {
 		color: var(--tm-orange);
 	}
-	.corp-cell.pos { color: var(--tm-orange); }
-	.corp-cell.neg { color: #a04040; }
+	.corp-cell.pos {
+		color: var(--tm-orange);
+	}
+	.corp-cell.neg {
+		color: #a04040;
+	}
 </style>
