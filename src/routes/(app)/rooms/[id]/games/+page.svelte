@@ -115,6 +115,10 @@
 		outline: none;
 		flex: 1;
 	}
+	input[type="date"]::-webkit-calendar-picker-indicator {
+		filter: invert(0.6);
+		cursor: pointer;
+	}
 	.member-list {
 		display: grid;
 		gap: 0.5rem;
