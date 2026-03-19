@@ -32,6 +32,35 @@
 </section>
 {/if}
 
+<!-- Corp analytics -->
+{#if data.corpStats.length > 0}
+<section class="section">
+	<h2 class="section-heading">CORPORATIONS</h2>
+	<table class="corp-table">
+		<thead>
+			<tr>
+				<th class="corp-th corp-name-col">CORP</th>
+				<th class="corp-th">PLAYED</th>
+				<th class="corp-th">WIN%</th>
+				<th class="corp-th">AVG VP</th>
+				<th class="corp-th">AVG ELO</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each data.corpStats as row (row.corp)}
+				<tr class="corp-row">
+					<td class="corp-name">{row.corp}</td>
+					<td class="corp-cell">{row.played}</td>
+					<td class="corp-cell corp-winrate">{row.winRate}%</td>
+					<td class="corp-cell">{row.avgScore}</td>
+					<td class="corp-cell" class:pos={row.avgEloDelta > 0} class:neg={row.avgEloDelta < 0}>{row.avgEloDelta > 0 ? '+' : ''}{row.avgEloDelta}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</section>
+{/if}
+
 <!-- Game history -->
 {#if data.games.length > 0}
 <section class="section">
@@ -239,4 +268,40 @@
 	}
 	.score-elo.pos { color: var(--tm-orange); }
 	.score-elo.neg { color: #a04040; }
+	.corp-table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	.corp-th {
+		font-family: Orbitron, sans-serif;
+		font-size: 0.6rem;
+		letter-spacing: 0.08em;
+		color: var(--tm-muted);
+		text-align: right;
+		padding: 0.375rem 0.5rem;
+		border-bottom: 1px solid var(--tm-border);
+	}
+	.corp-th.corp-name-col { text-align: left; }
+	.corp-row {
+		background: var(--tm-surface);
+		border-bottom: 1px solid var(--tm-border);
+	}
+	.corp-name {
+		color: var(--tm-text);
+		font-size: 0.8rem;
+		padding: 0.5rem;
+	}
+	.corp-cell {
+		color: var(--tm-muted);
+		font-size: 0.75rem;
+		padding: 0.5rem;
+		text-align: right;
+	}
+	.corp-winrate {
+		font-family: Orbitron, sans-serif;
+		color: var(--tm-orange);
+		font-size: 0.7rem;
+	}
+	.corp-cell.pos { color: var(--tm-orange); }
+	.corp-cell.neg { color: #a04040; }
 </style>
