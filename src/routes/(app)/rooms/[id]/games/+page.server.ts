@@ -26,6 +26,7 @@ export const load: PageServerLoad = async (event) => {
 			userId: roomMember.userId,
 			guestName: roomMember.guestName,
 			name: user.name,
+			elo: roomMember.elo,
 		})
 		.from(roomMember)
 		.leftJoin(user, eq(roomMember.userId, user.id))
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		room: foundRoom,
-		members: members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?' })),
+		members: members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?', elo: m.elo })),
 	};
 };
 

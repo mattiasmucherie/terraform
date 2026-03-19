@@ -3,15 +3,29 @@
 	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
 	import { CORPORATIONS } from '$lib/corporations';
+	import { elo } from '$lib/elo';
 
 	let { data }: { data: PageData } = $props();
 
 	let selected = $state<Record<string, boolean>>({});
+	let points = $state<Record<string, number>>({});
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 	$effect(() => {
 		for (const m of data.members) {
 			if (!(m.id in selected)) selected[m.id] = true;
+			if (!(m.id in points)) points[m.id] = 0;
 		}
+	});
+
+	let eloPreviews = $derived.by(() => {
+		const active = data.members.filter((m) => selected[m.id]);
+		if (active.length < 2) return {} as Record<string, number>;
+		const currentElos = active.map((m) => m.elo);
+		const vps = active.map((m) => points[m.id] ?? 0);
+		const newElos = elo(currentElos, vps);
+		return Object.fromEntries(
+			active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo])
+		);
 	});
 </script>
 
@@ -69,11 +83,20 @@
 						<input
 							type="number"
 							name="points_{member.id}"
-							value="0"
+							bind:value={points[member.id]}
 							min="0"
 							class="points-input"
 							placeholder="Pts"
 						/>
+						{#if eloPreviews[member.id] !== undefined}
+							<span
+								class="elo-preview"
+								class:pos={eloPreviews[member.id] > 0}
+								class:neg={eloPreviews[member.id] < 0}
+							>
+								{eloPreviews[member.id] > 0 ? '+' : ''}{eloPreviews[member.id]}
+							</span>
+						{/if}
 					</div>
 				{/if}
 			</div>
@@ -180,6 +203,18 @@
 		text-align: right;
 		outline: none;
 	}
+	.elo-preview {
+		font-family: Orbitron, sans-serif;
+		font-size: 0.75rem;
+		color: var(--tm-muted);
+		width: 2.75rem;
+		text-align: right;
+		flex-shrink: 0;
+		letter-spacing: 0.05em;
+		align-self: center;
+	}
+	.elo-preview.pos { color: var(--tm-orange); }
+	.elo-preview.neg { color: #a04040; }
 	.submit-btn {
 		background: var(--tm-orange);
 		color: #000;
