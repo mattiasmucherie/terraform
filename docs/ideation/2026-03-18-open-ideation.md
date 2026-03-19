@@ -64,7 +64,7 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 **Downsides:** Small sample sizes per corp can mislead. Depends on consistent corp selection.
 **Confidence:** 88%
 **Complexity:** Low
-**Status:** Unexplored
+**Status:** Explored — brainstormed 2026-03-19
 
 ### 6. Game Date Override on Log Form
 **Description:** Add date input to log-game form, defaulting to today. Server reads it and writes to `game.playedAt`. Zero schema change needed.
@@ -109,3 +109,4 @@ SvelteKit 5 + TypeScript. SQLite + Drizzle ORM. better-auth. No UI library — p
 - 2026-03-18: Initial ideation — 48 raw candidates, deduplicated to ~25, 7 survived
 - 2026-03-18: Brainstorming idea #2 (ELO History Snapshots)
 - 2026-03-18: Brainstorming idea #6 (Game Date Override on Log Form) — requirements doc written
+- 2026-03-19: Brainstorming idea #5 (Corporation Win-Rate Analytics) — requirements doc written

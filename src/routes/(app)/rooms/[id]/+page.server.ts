@@ -4,6 +4,7 @@ import { db } from '$lib/server/db';
 import { room, roomMember, game, gameScore, eloSnapshot } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
 import { eq, and, desc, asc, sql } from 'drizzle-orm';
+import { computeCorpStats } from '$lib/corpStats';
 
 export const load: PageServerLoad = async (event) => {
 	const userId = event.locals.user!.id;
@@ -52,6 +53,7 @@ export const load: PageServerLoad = async (event) => {
 		: [];
 
 	const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
+	const gameIdSet = new Set(games.map((g) => g.id));
 
 	const gamesWithScores = games.map((g) => ({
 		...g,
@@ -60,6 +62,8 @@ export const load: PageServerLoad = async (event) => {
 			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? '?' }))
 			.sort((a, b) => b.points - a.points),
 	}));
+
+	const corpStats = computeCorpStats(allScores.filter((s) => gameIdSet.has(s.gameId)));
 
 	const MIN_CHART_GAMES = 2;
 	const rawSnapshots = await db
@@ -93,6 +97,7 @@ export const load: PageServerLoad = async (event) => {
 		games: gamesWithScores,
 		isOwner: foundRoom.ownerId === userId,
 		chartData,
+		corpStats,
 	};
 };
 
