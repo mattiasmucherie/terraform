@@ -63,18 +63,20 @@
 		display: flex;
 		justify-content: center;
 		padding: 0.625rem 1rem;
-		border-radius: 0.75rem;
+		border-radius: 2px;
+		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
 		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
 		color: var(--color-text-on-primary);
 		font-size: 0.75rem;
 		font-weight: 700;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-		transition: box-shadow 0.15s;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+		transition: box-shadow 0.15s, filter 0.15s;
 	}
 	.submit-btn:hover {
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
+		filter: brightness(1.08);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
 	}
 	.footer-text {
 		margin-top: 1rem;

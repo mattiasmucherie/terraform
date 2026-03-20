@@ -229,17 +229,19 @@
 		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
 		color: var(--color-text-on-primary);
 		font-weight: 700;
-		font-size: 0.8rem;
-		letter-spacing: 0.1em;
+		font-size: 0.7rem;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		padding: 0.75rem 1.5rem;
 		width: 100%;
-		border-radius: 0.75rem;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-		transition: box-shadow 0.15s;
+		border-radius: 2px;
+		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+		transition: box-shadow 0.15s, filter 0.15s;
 	}
 	.submit-btn:hover {
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
+		filter: brightness(1.08);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
 	}
 	@media (min-width: 640px) {
 		.submit-btn { width: auto; }

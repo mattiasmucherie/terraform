@@ -137,24 +137,29 @@
 	.btn-cta {
 		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
 		color: var(--color-text-on-primary);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		font-weight: 700;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		padding: 0.875rem 2rem;
-		border-radius: 0.75rem;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-		transition: box-shadow 0.15s;
+		padding: 0.875rem 2.25rem;
+		border-radius: 2px;
+		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+		transition: box-shadow 0.15s, filter 0.15s;
 		text-decoration: none;
 	}
 	.btn-cta:hover {
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
+		filter: brightness(1.08);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
 	}
 	.btn-cta-outline {
 		color: var(--color-text-muted);
-		font-size: 0.875rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 		padding: 0.875rem 1.5rem;
-		border-radius: 0.75rem;
+		border-radius: 2px;
 		border: 1px solid transparent;
 		transition: color 0.15s, border-color 0.15s;
 		text-decoration: none;
