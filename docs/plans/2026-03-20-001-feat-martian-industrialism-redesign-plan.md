@@ -1,7 +1,7 @@
 ---
 title: "feat: Martian Industrialism Visual Redesign"
 type: feat
-status: active
+status: completed
 date: 2026-03-20
 origin: docs/brainstorms/2026-03-20-martian-industrialism-redesign-requirements.md
 ---
