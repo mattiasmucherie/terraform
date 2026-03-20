@@ -61,7 +61,7 @@
 	<h2 class="section-heading">CORPORATIONS</h2>
 	<table class="corp-table">
 		<thead>
-			<tr>
+			<tr class="corp-thead-row">
 				<th class="corp-th corp-name-col">CORP</th>
 				<th class="corp-th">PLAYED</th>
 				<th class="corp-th">WIN%</th>
@@ -70,8 +70,8 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.corpStats as row (row.corp)}
-				<tr class="corp-row">
+			{#each data.corpStats as row, i (row.corp)}
+				<tr class="corp-row" class:even={i % 2 === 1}>
 					<td class="corp-name">{row.corp}</td>
 					<td class="corp-cell">{row.played}</td>
 					<td class="corp-cell corp-winrate">{row.winRate}%</td>
@@ -90,7 +90,7 @@
 	<h2 class="section-heading">MAPS</h2>
 	<table class="corp-table">
 		<thead>
-			<tr>
+			<tr class="corp-thead-row">
 				<th class="corp-th corp-name-col">MAP</th>
 				<th class="corp-th">PLAYED</th>
 				<th class="corp-th">TOP PLAYER</th>
@@ -98,8 +98,8 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.mapStats as row (row.map)}
-				<tr class="corp-row">
+			{#each data.mapStats as row, i (row.map)}
+				<tr class="corp-row" class:even={i % 2 === 1}>
 					<td class="corp-name">{row.map}</td>
 					<td class="corp-cell">{row.played}</td>
 					<td class="corp-cell">{row.topPlayer ?? "—"}</td>
@@ -153,10 +153,11 @@
 
 <style>
 	.page-title {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 1.5rem;
 		letter-spacing: 0.05em;
+		text-transform: uppercase;
 		margin-bottom: 2rem;
 	}
 	.section {
@@ -164,15 +165,13 @@
 	}
 	.leaderboard {
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.25rem;
 		list-style: none;
 		padding: 0;
 		margin: 0;
 	}
-	.lb-row {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-	}
+	.lb-row:nth-child(odd) { background: var(--color-surface-med); }
+	.lb-row:nth-child(even) { background: var(--color-surface-low); }
 	.lb-main {
 		display: flex;
 		align-items: center;
@@ -190,7 +189,7 @@
 	}
 	.lb-chevron {
 		font-size: 0.5rem;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		padding-left: 0.375rem;
 		flex-shrink: 0;
 	}
@@ -199,61 +198,56 @@
 		flex-wrap: wrap;
 		gap: 0.75rem;
 		padding: 0.5rem 0.75rem 0.625rem 3.5rem;
-		border-top: 1px solid var(--tm-border);
+		background: var(--color-surface-high);
 		font-size: 0.65rem;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		letter-spacing: 0.05em;
 	}
 	.lb-stat-val {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 	}
 	.lb-stat-label {
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 	}
 	.lb-rank {
-		font-family: Orbitron, sans-serif;
+		font-weight: 700;
 		font-size: 0.75rem;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		width: 1.5rem;
 		flex-shrink: 0;
 	}
-	.lb-rank.leader {
-		color: var(--tm-orange);
-	}
+	.lb-rank.leader { color: var(--color-primary); }
 	.lb-elo {
-		font-family: Orbitron, sans-serif;
+		font-weight: 700;
 		font-size: 0.75rem;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		letter-spacing: 0.08em;
 		margin-left: auto;
 	}
 	.lb-elo.leader {
 		font-size: 1rem;
-		color: var(--tm-orange);
+		color: var(--color-primary);
 	}
 	.avatar {
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-muted);
+		background: var(--color-surface-high);
+		color: var(--color-text-muted);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-family: Orbitron, sans-serif;
-		font-size: 0.75rem;
 		font-weight: 700;
+		font-size: 0.75rem;
 		flex-shrink: 0;
 	}
 	.avatar.leader {
-		background: var(--tm-orange);
-		border-color: var(--tm-orange);
-		color: #000;
+		background: var(--color-primary);
+		color: var(--color-text-on-primary);
 	}
 	.lb-name {
-		color: var(--tm-text);
+		color: var(--color-text);
 		font-size: 0.875rem;
 		flex: 1;
 		min-width: 0;
@@ -263,11 +257,10 @@
 	}
 	.history-grid {
 		display: grid;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
 	.history-card {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
+		background: var(--color-surface-med);
 		padding: 0.75rem;
 	}
 	@media (min-width: 640px) {
@@ -280,17 +273,18 @@
 		margin-bottom: 0.75rem;
 	}
 	.history-date {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-muted);
+		font-weight: 600;
+		color: var(--color-text-muted);
 		font-size: 0.7rem;
 		letter-spacing: 0.05em;
 	}
 	.history-map {
-		color: var(--tm-orange);
-		font-family: Orbitron, sans-serif;
+		color: var(--color-primary);
+		font-weight: 600;
 		font-size: 0.65rem;
 		letter-spacing: 0.08em;
 		margin-left: auto;
+		text-transform: uppercase;
 	}
 	.scores-grid {
 		display: grid;
@@ -302,17 +296,15 @@
 		gap: 0.5rem;
 	}
 	.rank {
-		color: var(--tm-muted);
-		font-family: Orbitron, sans-serif;
+		color: var(--color-text-muted);
+		font-weight: 700;
 		font-size: 0.7rem;
 		width: 1.25rem;
 		flex-shrink: 0;
 	}
-	.rank.winner {
-		color: var(--tm-orange);
-	}
+	.rank.winner { color: var(--color-primary); }
 	.score-name {
-		color: var(--tm-text);
+		color: var(--color-text);
 		font-size: 0.8rem;
 		flex: 1;
 		min-width: 0;
@@ -322,7 +314,7 @@
 	}
 	.score-corp {
 		display: block;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		font-size: 0.65rem;
 	}
 	@media (min-width: 640px) {
@@ -336,53 +328,56 @@
 		flex-shrink: 0;
 	}
 	.score-pts {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 0.75rem;
 	}
 	.score-elo {
-		color: var(--tm-muted);
-		font-family: Orbitron, sans-serif;
+		color: var(--color-text-muted);
+		font-weight: 600;
 		font-size: 0.6rem;
 		letter-spacing: 0.05em;
 		min-width: 2rem;
 		text-align: right;
 	}
-	.score-elo.pos { color: var(--tm-orange); }
-	.score-elo.neg { color: #a04040; }
+	.score-elo.pos { color: var(--color-pos-elo); }
+	.score-elo.neg { color: var(--color-neg-elo); }
 	.corp-table {
 		width: 100%;
 		border-collapse: collapse;
 	}
+	.corp-thead-row {
+		background: var(--color-surface-high);
+	}
 	.corp-th {
-		font-family: Orbitron, sans-serif;
+		font-weight: 700;
 		font-size: 0.6rem;
 		letter-spacing: 0.08em;
-		color: var(--tm-muted);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
 		text-align: right;
-		padding: 0.375rem 0.5rem;
-		border-bottom: 1px solid var(--tm-border);
+		padding: 0.5rem;
 	}
 	.corp-th.corp-name-col { text-align: left; }
 	.corp-row {
-		background: var(--tm-surface);
-		border-bottom: 1px solid var(--tm-border);
+		background: var(--color-surface-med);
+	}
+	.corp-row.even {
+		background: var(--color-surface-low);
 	}
 	.corp-name {
-		color: var(--tm-text);
+		color: var(--color-text);
 		font-size: 0.8rem;
 		padding: 0.5rem;
 	}
 	.corp-cell {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-muted);
+		font-weight: 600;
+		color: var(--color-text-muted);
 		font-size: 0.7rem;
 		padding: 0.5rem;
 		text-align: right;
 	}
-	.corp-winrate {
-		color: var(--tm-orange);
-	}
-	.corp-cell.pos { color: var(--tm-orange); }
-	.corp-cell.neg { color: #a04040; }
+	.corp-winrate { color: var(--color-primary); }
+	.corp-cell.pos { color: var(--color-pos-elo); }
+	.corp-cell.neg { color: var(--color-neg-elo); }
 </style>

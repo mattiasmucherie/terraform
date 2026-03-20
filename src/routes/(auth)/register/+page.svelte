@@ -39,10 +39,11 @@
 
 <style>
 	.auth-title {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 1.25rem;
 		letter-spacing: 0.05em;
+		text-transform: uppercase;
 		margin-bottom: 1.5rem;
 	}
 	.form {
@@ -51,8 +52,9 @@
 	}
 	.label {
 		display: block;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		font-size: 0.75rem;
+		font-weight: 600;
 		letter-spacing: 0.1em;
 		margin-bottom: 0.25rem;
 	}
@@ -60,26 +62,28 @@
 		width: 100%;
 		display: flex;
 		justify-content: center;
-		padding: 0.5rem 1rem;
-		border-radius: 0.375rem;
-		background: var(--tm-red);
-		color: var(--tm-text);
-		font-family: Orbitron, sans-serif;
+		padding: 0.625rem 1rem;
+		border-radius: 0.75rem;
+		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		color: var(--color-text-on-primary);
 		font-size: 0.75rem;
+		font-weight: 700;
 		letter-spacing: 0.1em;
-		transition: background-color 0.15s;
+		text-transform: uppercase;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+		transition: box-shadow 0.15s;
 	}
 	.submit-btn:hover {
-		background: var(--tm-orange);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
 	}
 	.footer-text {
 		margin-top: 1rem;
 		font-size: 0.875rem;
 		text-align: center;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 	}
 	.link {
-		color: var(--tm-orange);
+		color: var(--color-primary);
 	}
 	.link:hover {
 		text-decoration: underline;

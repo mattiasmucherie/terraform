@@ -33,10 +33,11 @@
 
 <style>
 	.page-title {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 1.5rem;
 		letter-spacing: 0.05em;
+		text-transform: uppercase;
 		margin-bottom: 2rem;
 	}
 	.create-form {
@@ -45,51 +46,62 @@
 		margin-bottom: 2rem;
 	}
 	.room-input {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-text);
+		background: var(--color-surface-lowest);
+		color: var(--color-text);
 		padding: 0.5rem 0.75rem;
 		font-size: 0.875rem;
 		outline: none;
 		flex: 1;
+		font-family: inherit;
+	}
+	.room-input:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	.create-btn {
-		background: var(--tm-orange);
-		color: #000;
-		font-family: Orbitron, sans-serif;
+		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		color: var(--color-text-on-primary);
 		font-size: 0.75rem;
+		font-weight: 700;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		padding: 0.5rem 1.25rem;
+		border-radius: 0.75rem;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+		transition: box-shadow 0.15s;
+		flex-shrink: 0;
+	}
+	.create-btn:hover {
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
 	}
 	.muted-text {
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		font-size: 0.875rem;
 	}
 	.rooms-grid {
 		display: grid;
-		gap: 1rem;
+		gap: 0.5rem;
 	}
 	.room-card {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
+		background: var(--color-surface-med);
 		padding: 1rem 1.25rem;
 		text-decoration: none;
-		transition: border-color 0.15s;
+		transition: background-color 0.15s;
 	}
 	.room-card:hover {
-		border-color: var(--tm-orange);
+		background: var(--color-surface-high);
 	}
 	.room-name {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 600;
+		color: var(--color-text);
 		font-size: 0.9rem;
 		letter-spacing: 0.05em;
+		text-transform: uppercase;
 	}
 	.room-meta {
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		font-size: 0.8rem;
 	}
 	.error-msg {

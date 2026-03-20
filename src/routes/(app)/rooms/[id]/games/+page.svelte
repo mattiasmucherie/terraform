@@ -110,10 +110,11 @@
 		margin-bottom: 0.5rem;
 	}
 	.page-title {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-text);
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 1.5rem;
 		letter-spacing: 0.05em;
+		text-transform: uppercase;
 		margin-bottom: 2rem;
 	}
 	.map-row {
@@ -123,20 +124,24 @@
 		margin-bottom: 1.25rem;
 	}
 	.map-label {
-		font-family: Orbitron, sans-serif;
+		font-weight: 600;
 		font-size: 0.7rem;
 		letter-spacing: 0.1em;
-		color: var(--tm-muted);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
 		flex-shrink: 0;
 	}
 	.map-select {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-text);
+		background: var(--color-surface-lowest);
+		color: var(--color-text);
 		padding: 0.5rem;
 		font-size: 0.85rem;
 		outline: none;
 		flex: 1;
+		font-family: inherit;
+	}
+	.map-select:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	input[type="date"]::-webkit-calendar-picker-indicator {
 		filter: invert(0.6);
@@ -144,12 +149,11 @@
 	}
 	.member-list {
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.25rem;
 		margin-bottom: 1rem;
 	}
 	.member-row {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
+		background: var(--color-surface-med);
 		padding: 0.75rem 1rem;
 	}
 	.member-row.inactive {
@@ -166,13 +170,13 @@
 		cursor: pointer;
 	}
 	.member-checkbox {
-		accent-color: var(--tm-orange);
+		accent-color: var(--color-primary);
 		width: 1.125rem;
 		height: 1.125rem;
 		cursor: pointer;
 	}
 	.member-name {
-		color: var(--tm-text);
+		color: var(--color-text);
 		font-size: 0.9rem;
 		flex: 1;
 	}
@@ -183,46 +187,59 @@
 		padding-left: 2rem;
 	}
 	.corp-select {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-text);
+		background: var(--color-surface-lowest);
+		color: var(--color-text);
 		padding: 0.5rem;
 		font-size: 0.8rem;
 		flex: 1;
 		min-width: 0;
 		outline: none;
+		font-family: inherit;
+	}
+	.corp-select:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	.points-input {
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
-		color: var(--tm-text);
+		background: var(--color-surface-lowest);
+		color: var(--color-text);
 		padding: 0.5rem;
 		font-size: 0.9rem;
 		width: 4.5rem;
 		flex-shrink: 0;
 		text-align: right;
 		outline: none;
+		font-family: inherit;
+	}
+	.points-input:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	.elo-preview {
-		font-family: Orbitron, sans-serif;
+		font-weight: 700;
 		font-size: 0.75rem;
-		color: var(--tm-muted);
+		color: var(--color-text-muted);
 		width: 2.75rem;
 		text-align: right;
 		flex-shrink: 0;
 		letter-spacing: 0.05em;
 		align-self: center;
 	}
-	.elo-preview.pos { color: var(--tm-orange); }
-	.elo-preview.neg { color: #a04040; }
+	.elo-preview.pos { color: var(--color-primary); }
+	.elo-preview.neg { color: var(--color-neg-elo); }
 	.submit-btn {
-		background: var(--tm-orange);
-		color: #000;
-		font-family: Orbitron, sans-serif;
+		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		color: var(--color-text-on-primary);
+		font-weight: 700;
 		font-size: 0.8rem;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		padding: 0.75rem 1.5rem;
 		width: 100%;
+		border-radius: 0.75rem;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+		transition: box-shadow 0.15s;
+	}
+	.submit-btn:hover {
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
 	}
 	@media (min-width: 640px) {
 		.submit-btn { width: auto; }

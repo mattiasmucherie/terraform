@@ -6,30 +6,24 @@
 			icon: '♟',
 			title: 'TRACK GAMES',
 			desc: 'Log every session with players, corporations, and map.',
-			accent: '#c1440e'
+			colorClass: 'red'
 		},
 		{
 			icon: '📊',
 			title: 'RECORD SCORES',
 			desc: 'Capture TR, milestones, awards, and final VP tallies.',
-			accent: '#e07b39'
+			colorClass: 'orange'
 		},
 		{
 			icon: '🌱',
 			title: 'VIEW STATS',
 			desc: 'See trends across games and find your winning strategies.',
-			accent: '#4a9c6d'
+			colorClass: 'green'
 		}
 	];
 </script>
 
 <svelte:head>
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-	<link
-		href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap"
-		rel="stylesheet"
-	/>
 	<title>Terraform Tracker</title>
 </svelte:head>
 
@@ -49,8 +43,8 @@
 		Log games, record scores, and watch the red planet turn green — one session at a time.
 	</p>
 	<div class="cta">
-		<a href={resolve("/register")} class="btn-primary">GET STARTED</a>
-		<a href={resolve("/login")} class="btn-secondary">Sign in</a>
+		<a href={resolve("/register")} class="btn-cta">GET STARTED</a>
+		<a href={resolve("/login")} class="btn-cta-outline">Sign in</a>
 	</div>
 </section>
 
@@ -58,7 +52,7 @@
 <section class="features">
 	<div class="features-grid">
 		{#each features as f (f.title)}
-			<div class="feature-card" style="--accent: {f.accent}">
+			<div class="feature-card feature-card--{f.colorClass}">
 				<div class="feature-icon">{f.icon}</div>
 				<h3 class="feature-title">{f.title}</h3>
 				<p class="feature-desc">{f.desc}</p>
@@ -68,7 +62,7 @@
 </section>
 
 <!-- Footer -->
-<footer class="footer">Terraform Tracker - 2026</footer>
+<footer class="footer">Terraform Tracker — 2026</footer>
 
 <style>
 	.nav {
@@ -80,24 +74,23 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 1rem 2rem;
-		background: rgba(13, 10, 8, 0.85);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid #2a1f14;
+		background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+		backdrop-filter: blur(12px);
 	}
 	.nav-brand {
-		font-family: Orbitron, sans-serif;
-		color: #e07b39;
+		font-weight: 700;
+		color: var(--color-primary);
 		font-size: 1.1rem;
 		letter-spacing: 0.1em;
 	}
 	.nav-link {
-		color: #9a8878;
+		color: var(--color-text-muted);
 		font-size: 0.875rem;
 		transition: color 0.15s;
 		text-decoration: none;
 	}
 	.nav-link:hover {
-		color: #f0e6d3;
+		color: var(--color-text);
 	}
 	.hero {
 		display: flex;
@@ -107,28 +100,30 @@
 		justify-content: center;
 		padding: 0 1.5rem;
 		text-align: center;
-		background: #0d0a08;
+		background: var(--color-bg);
 	}
 	.gen-label {
-		color: #c1440e;
+		color: var(--color-error);
 		font-size: 0.75rem;
 		letter-spacing: 0.25em;
-		font-family: Orbitron, sans-serif;
+		font-weight: 700;
+		text-transform: uppercase;
 		margin-bottom: 1rem;
 	}
 	.hero-title {
-		font-family: Orbitron, sans-serif;
-		color: #f0e6d3;
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: clamp(2rem, 6vw, 4rem);
 		line-height: 1.15;
 		max-width: 800px;
 		margin-bottom: 1.5rem;
+		letter-spacing: 0.02em;
 	}
 	.mars-red {
-		color: #c1440e;
+		color: var(--color-error);
 	}
 	.hero-sub {
-		color: #9a8878;
+		color: var(--color-text-muted);
 		font-size: 1.125rem;
 		max-width: 480px;
 		margin-bottom: 2.5rem;
@@ -139,37 +134,38 @@
 		justify-content: center;
 		gap: 1rem;
 	}
-	.btn-primary {
-		background: #c1440e;
-		color: #f0e6d3;
-		font-family: Orbitron, sans-serif;
+	.btn-cta {
+		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		color: var(--color-text-on-primary);
 		font-size: 0.8rem;
+		font-weight: 700;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		padding: 0.875rem 2rem;
-		border-radius: 4px;
-		transition: background-color 0.15s;
+		border-radius: 0.75rem;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+		transition: box-shadow 0.15s;
 		text-decoration: none;
 	}
-	.btn-primary:hover {
-		background: #e07b39;
+	.btn-cta:hover {
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 16px var(--color-primary-glow);
 	}
-	.btn-secondary {
-		color: #9a8878;
+	.btn-cta-outline {
+		color: var(--color-text-muted);
 		font-size: 0.875rem;
 		padding: 0.875rem 1.5rem;
-		border: 1px solid #2a1f14;
-		border-radius: 4px;
+		border-radius: 0.75rem;
+		border: 1px solid transparent;
 		transition: color 0.15s, border-color 0.15s;
 		text-decoration: none;
 	}
-	.btn-secondary:hover {
-		border-color: #e07b39;
-		color: #f0e6d3;
+	.btn-cta-outline:hover {
+		border-color: var(--color-outline-variant);
+		color: var(--color-text);
 	}
 	.features {
 		padding: 5rem 1.5rem;
-		background: #0d0a08;
-		border-top: 1px solid #2a1f14;
+		background: var(--color-surface);
 	}
 	.features-grid {
 		margin: 0 auto;
@@ -184,34 +180,35 @@
 		}
 	}
 	.feature-card {
-		background: #1a1108;
-		border: 1px solid #2a1f14;
+		background: var(--color-surface-med);
 		border-radius: 6px;
 		padding: 2rem;
 		text-align: center;
 	}
 	.feature-icon {
-		color: var(--accent);
 		font-size: 2rem;
 		margin-bottom: 0.75rem;
 	}
+	.feature-card--red .feature-icon { color: var(--color-error); }
+	.feature-card--orange .feature-icon { color: var(--color-primary); }
+	.feature-card--green .feature-icon { color: var(--color-success); }
 	.feature-title {
-		font-family: Orbitron, sans-serif;
-		color: #f0e6d3;
+		font-weight: 700;
+		color: var(--color-text);
 		font-size: 0.85rem;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		margin-bottom: 0.5rem;
 	}
 	.feature-desc {
-		color: #9a8878;
+		color: var(--color-text-muted);
 		font-size: 0.875rem;
 	}
 	.footer {
 		padding: 2rem 0;
 		text-align: center;
-		background: #0d0a08;
-		border-top: 1px solid #2a1f14;
-		color: #9a8878;
+		background: var(--color-surface);
+		color: var(--color-text-muted);
 		font-size: 0.75rem;
 	}
 </style>

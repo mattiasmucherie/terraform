@@ -7,12 +7,12 @@
 	let { chartData }: { chartData: MemberData[] } = $props();
 
 	const COLORS = [
-		"#e07b39",
-		"#4a9c6d",
-		"#6b9bc4",
-		"#c4a03a",
-		"#9a6bc4",
-		"#c1440e",
+		"#FFB77D", // primary
+		"#FF8C00", // primary-container
+		"#D4583A", // error/red
+		"#4A9C6D", // success/green
+		"#8BA4B8", // martian sky blue-gray
+		"#C49A6C", // dust/sand
 	];
 
 	let canvas: HTMLCanvasElement;
@@ -68,37 +68,37 @@
 				plugins: {
 					legend: {
 						labels: {
-							color: "#9a8878",
-							font: { family: "monospace", size: 11 },
+							color: "#9A8878",
+							font: { family: "Space Grotesk, sans-serif", size: 11 },
 						},
 					},
 					tooltip: {
-						backgroundColor: "#1a1108",
-						borderColor: "#2a1f14",
+						backgroundColor: "#1b1b1b",
+						borderColor: "rgba(255,183,125,0.15)",
 						borderWidth: 1,
-						titleColor: "#f0e6d3",
-						bodyColor: "#9a8878",
+						titleColor: "#F0E6D3",
+						bodyColor: "#9A8878",
 					},
 				},
 				scales: {
 					x: {
-						ticks: { color: "#9a8878", font: { size: 11 } },
-						grid: { color: "#2a1f14" },
+						ticks: { color: "#9A8878", font: { size: 11 } },
+						grid: { color: "#272727" },
 						title: {
 							display: true,
 							text: "GAME",
-							color: "#9a8878",
-							font: { family: "monospace", size: 10 },
+							color: "#9A8878",
+							font: { family: "Space Grotesk, sans-serif", size: 10 },
 						},
 					},
 					y: {
-						ticks: { color: "#9a8878", font: { size: 11 } },
-						grid: { color: "#2a1f14" },
+						ticks: { color: "#9A8878", font: { size: 11 } },
+						grid: { color: "#272727" },
 						title: {
 							display: true,
 							text: "ELO",
-							color: "#9a8878",
-							font: { family: "monospace", size: 10 },
+							color: "#9A8878",
+							font: { family: "Space Grotesk, sans-serif", size: 10 },
 						},
 					},
 				},

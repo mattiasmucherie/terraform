@@ -15,14 +15,13 @@
 		align-items: center;
 		justify-content: center;
 		padding: 0 1rem;
-		background: var(--tm-bg);
+		background: var(--color-bg);
 	}
 	.auth-card {
 		width: 100%;
 		max-width: 24rem;
 		border-radius: 0.75rem;
 		padding: 2rem;
-		background: var(--tm-surface);
-		border: 1px solid var(--tm-border);
+		background: var(--color-surface-med);
 	}
 </style>

@@ -20,23 +20,24 @@
 <style>
 	.shell {
 		min-height: 100vh;
-		background: var(--tm-bg);
+		background: var(--color-bg);
 	}
 	.navbar {
 		display: flex;
 		align-items: center;
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--tm-border);
+		background: var(--color-surface-low);
 	}
 	@media (min-width: 640px) {
 		.navbar { padding: 1rem 2rem; }
 	}
 	.brand {
-		font-family: Orbitron, sans-serif;
-		color: var(--tm-orange);
+		font-weight: 700;
+		color: var(--color-primary);
 		font-size: 1.1rem;
 		letter-spacing: 0.1em;
 		text-decoration: none;
+		text-transform: uppercase;
 	}
 	.content {
 		max-width: 56rem;
