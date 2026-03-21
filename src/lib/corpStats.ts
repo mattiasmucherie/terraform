@@ -4,6 +4,7 @@ export type CorpStat = {
 	corp: string;
 	played: number;
 	winRate: number;
+	adjustedWinRate: number;
 	avgScore: number;
 	avgEloDelta: number;
 };
@@ -28,14 +29,24 @@ export function computeCorpStats(scores: Score[]): CorpStat[] {
 		if (s.points >= (gameMaxPoints.get(s.gameId) ?? 0)) e.wins++;
 	}
 
-	return [...corpMap.entries()]
-		.filter(([, v]) => v.played >= MIN_PLAYS)
-		.map(([corp, v]) => ({
-			corp,
-			played: v.played,
-			winRate: Math.round((v.wins / v.played) * 100),
-			avgScore: Math.round(v.totalPoints / v.played),
-			avgEloDelta: Math.round(v.totalEloDelta / v.played),
-		}))
-		.sort((a, b) => b.winRate - a.winRate || b.played - a.played);
+	const candidates = [...corpMap.entries()].filter(([, v]) => v.played >= MIN_PLAYS);
+
+	if (candidates.length === 0) return [];
+
+	const M = candidates.reduce((acc, [, v]) => acc + v.wins / v.played, 0) / candidates.length;
+	const C = candidates.reduce((acc, [, v]) => acc + v.played, 0) / candidates.length;
+
+	return candidates
+		.map(([corp, v]) => {
+			const rawWinRate = v.wins / v.played;
+			return {
+				corp,
+				played: v.played,
+				winRate: Math.round(rawWinRate * 100),
+				adjustedWinRate: Math.round(((C * M + v.played * rawWinRate) / (C + v.played)) * 100),
+				avgScore: Math.round(v.totalPoints / v.played),
+				avgEloDelta: Math.round(v.totalEloDelta / v.played),
+			};
+		})
+		.sort((a, b) => b.adjustedWinRate - a.adjustedWinRate);
 }

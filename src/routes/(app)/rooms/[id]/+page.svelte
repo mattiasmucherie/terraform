@@ -116,7 +116,7 @@
 					<tr class="corp-row" class:even={i % 2 === 1}>
 						<td class="corp-name">{row.corp}</td>
 						<td class="corp-cell">{row.played}</td>
-						<td class="corp-cell corp-winrate">{row.winRate}%</td>
+						<td class="corp-cell corp-winrate">{row.adjustedWinRate}%</td>
 						<td class="corp-cell">{row.avgScore}</td>
 						<td class="corp-cell" class:pos={row.avgEloDelta > 0} class:neg={row.avgEloDelta < 0}
 							>{row.avgEloDelta > 0 ? '+' : ''}{row.avgEloDelta}</td
