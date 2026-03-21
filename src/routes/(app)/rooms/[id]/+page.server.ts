@@ -3,7 +3,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { room, roomMember, game, gameScore, eloSnapshot } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/auth.schema';
-import { eq, and, desc, asc, sql } from 'drizzle-orm';
+import { eq, and, desc, asc, sql, inArray } from 'drizzle-orm';
 import { computeCorpStats } from '$lib/corpStats';
 import { computePlayerStats } from '$lib/playerStats';
 import { computeMapStats } from '$lib/mapStats';
@@ -52,10 +52,10 @@ export const load: PageServerLoad = async (event) => {
 				corporation: gameScore.corporation,
 			})
 			.from(gameScore)
+			.where(inArray(gameScore.gameId, games.map((g) => g.id)))
 		: [];
 
 	const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
-	const gameIdSet = new Set(games.map((g) => g.id));
 
 	const gamesWithScores = games.map((g) => ({
 		...g,
@@ -65,11 +65,10 @@ export const load: PageServerLoad = async (event) => {
 			.sort((a, b) => b.points - a.points),
 	}));
 
-	const filteredScores = allScores.filter((s) => gameIdSet.has(s.gameId));
-	const corpStats = computeCorpStats(filteredScores);
-	const playerStats = computePlayerStats(filteredScores);
+	const corpStats = computeCorpStats(allScores);
+	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?' }));
-	const mapStats = computeMapStats(games, filteredScores, membersForStats);
+	const mapStats = computeMapStats(games, allScores, membersForStats);
 
 	const MIN_CHART_GAMES = 2;
 	const rawSnapshots = await db
