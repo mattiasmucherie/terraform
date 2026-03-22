@@ -81,6 +81,9 @@
 			{/each}
 		</tbody>
 	</table>
+	{#if data.totalCorps > 3}
+		<a href={`/share/${data.token}/corps`} class="show-more-link">ALL CORPS →</a>
+	{/if}
 </section>
 {/if}
 

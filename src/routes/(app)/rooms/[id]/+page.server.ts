@@ -67,6 +67,7 @@ export const load: PageServerLoad = async (event) => {
 
 	const totalGames = games.length;
 	const corpStats = computeCorpStats(allScores);
+	const totalCorps = corpStats.length;
 	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?' }));
 	const mapStats = computeMapStats(games, allScores, membersForStats);
@@ -104,7 +105,8 @@ export const load: PageServerLoad = async (event) => {
 		totalGames,
 		isOwner: foundRoom.ownerId === userId,
 		chartData,
-		corpStats,
+		corpStats: corpStats.slice(0, 3),
+		totalCorps,
 		playerStats,
 		mapStats,
 	};

@@ -125,6 +125,9 @@
 				{/each}
 			</tbody>
 		</table>
+		{#if data.totalCorps > 3}
+			<a href={resolve(`/rooms/${data.room.id}/corps`)} class="show-more-link">ALL CORPS →</a>
+		{/if}
 	</section>
 {/if}
 

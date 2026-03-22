@@ -49,6 +49,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
 	const totalGames = games.length;
 	const corpStats = computeCorpStats(allScores);
+	const totalCorps = corpStats.length;
 	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? "?" }));
 	const mapStats = computeMapStats(games, allScores, membersForStats);
@@ -102,7 +103,8 @@ export const load: PageServerLoad = async ({ params }) => {
 		games: gamesWithScores.slice(0, 5),
 		totalGames,
 		chartData,
-		corpStats,
+		corpStats: corpStats.slice(0, 3),
+		totalCorps,
 		playerStats,
 		mapStats,
 	};
