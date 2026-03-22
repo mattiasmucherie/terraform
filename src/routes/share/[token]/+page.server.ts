@@ -47,6 +47,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			.where(inArray(gameScore.gameId, gameIds))
 		: [];
 
+	const totalGames = games.length;
 	const corpStats = computeCorpStats(allScores);
 	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? "?" }));
@@ -92,12 +93,14 @@ export const load: PageServerLoad = async ({ params }) => {
 
 	return {
 		roomName: foundRoom.name,
+		token: params.token,
 		members: members.map((m) => ({
 			id: m.id,
 			displayName: m.guestName ?? m.name ?? "?",
 			elo: m.elo,
 		})),
-		games: gamesWithScores,
+		games: gamesWithScores.slice(0, 5),
+		totalGames,
 		chartData,
 		corpStats,
 		playerStats,

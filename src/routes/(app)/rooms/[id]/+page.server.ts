@@ -65,6 +65,7 @@ export const load: PageServerLoad = async (event) => {
 			.sort((a, b) => b.points - a.points),
 	}));
 
+	const totalGames = games.length;
 	const corpStats = computeCorpStats(allScores);
 	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.guestName ?? m.name ?? '?' }));
@@ -99,7 +100,8 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		room: foundRoom,
 		members: members.map((m) => ({ ...m, displayName: m.guestName ?? m.name ?? '?' })),
-		games: gamesWithScores,
+		games: gamesWithScores.slice(0, 5),
+		totalGames,
 		isOwner: foundRoom.ownerId === userId,
 		chartData,
 		corpStats,

@@ -148,6 +148,9 @@
 			</article>
 		{/each}
 	</div>
+	{#if data.totalGames > 5}
+		<a href={`/share/${data.token}/history`} class="show-more-link">ALL GAMES →</a>
+	{/if}
 </section>
 {/if}
 
@@ -380,4 +383,17 @@
 	.corp-winrate { color: var(--color-primary); }
 	.corp-cell.pos { color: var(--color-pos-elo); }
 	.corp-cell.neg { color: var(--color-neg-elo); }
+	.show-more-link {
+		display: inline-block;
+		margin-top: 0.75rem;
+		color: var(--color-primary);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+		transition: opacity 0.15s;
+	}
+	.show-more-link:hover {
+		opacity: 0.75;
+	}
 </style>
