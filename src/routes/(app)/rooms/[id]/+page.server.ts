@@ -185,6 +185,24 @@ export const actions: Actions = {
 		await db.update(room).set({ shareToken: token }).where(eq(room.id, roomId));
 	},
 
+	updateEloMode: async (event) => {
+		const userId = event.locals.user!.id;
+		const roomId = event.params.id;
+
+		const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+		if (!foundRoom) error(404, 'Room not found');
+		if (foundRoom.ownerId !== userId) error(403, 'Only the owner can change ELO mode');
+
+		const data = await event.request.formData();
+		const mode = data.get('eloMode') as string | null;
+
+		if (mode !== 'vp' && mode !== 'position') return fail(400, { eloModeMessage: 'Invalid mode' });
+
+		await db.update(room).set({ eloMode: mode }).where(eq(room.id, roomId));
+
+		return { eloModeSuccess: true };
+	},
+
 	deleteLatestGame: async (event) => {
 		const userId = event.locals.user!.id;
 		const roomId = event.params.id;

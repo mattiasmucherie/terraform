@@ -22,7 +22,8 @@
 		if (active.length < 2) return {} as Record<string, number>;
 		const currentElos = active.map((m) => m.elo);
 		const vps = active.map((m) => points[m.id] ?? 0);
-		const newElos = elo(currentElos, vps);
+		const mode = data.room.eloMode === "position" ? "position" : "vp";
+		const newElos = elo(currentElos, vps, mode);
 		return Object.fromEntries(
 			active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo])
 		);

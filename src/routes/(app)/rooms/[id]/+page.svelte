@@ -60,7 +60,10 @@
 
 <!-- Leaderboard -->
 <div class="section">
-	<h2 class="section-heading">LEADERBOARD</h2>
+	<div class="section-heading-row">
+		<h2 class="section-heading">LEADERBOARD</h2>
+		<span class="elo-mode-badge">{data.room.eloMode === "position" ? "RANK" : "VP"}</span>
+	</div>
 	<ol class="leaderboard">
 		{#each ranked as member, i (member.id)}
 			{@const stat = data.playerStats.find((p) => p.memberId === member.id)}
@@ -275,6 +278,27 @@
 		{/if}
 		{#if form?.guestSuccess}
 			<p class="success-msg">Guest added.</p>
+		{/if}
+	</div>
+
+	<div class="section">
+		<h2 class="section-heading">ELO MODE</h2>
+		<form method="post" action="?/updateEloMode" use:enhance class="elo-mode-form">
+			<label class="elo-mode-option">
+				<input type="radio" name="eloMode" value="vp" checked={data.room.eloMode === "vp"} />
+				<span>VP — margins matter</span>
+			</label>
+			<label class="elo-mode-option">
+				<input type="radio" name="eloMode" value="position" checked={data.room.eloMode === "position"} />
+				<span>RANK — 1st/2nd/3rd only</span>
+			</label>
+			<button type="submit" class="invite-btn">SAVE</button>
+		</form>
+		{#if form?.eloModeMessage}
+			<p class="error-msg">{form.eloModeMessage}</p>
+		{/if}
+		{#if form?.eloModeSuccess}
+			<p class="success-msg">ELO mode updated.</p>
 		{/if}
 	</div>
 {/if}
@@ -777,5 +801,37 @@
 	}
 	.show-more-link:hover {
 		opacity: 0.75;
+	}
+	.section-heading-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+	.section-heading-row .section-heading {
+		margin-bottom: 0;
+	}
+	.elo-mode-badge {
+		font-size: 0.6rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--color-text-muted);
+		border: 1px solid var(--color-outline-variant);
+		padding: 0.1rem 0.35rem;
+		border-radius: 2px;
+	}
+	.elo-mode-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		align-items: flex-start;
+	}
+	.elo-mode-option {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		color: var(--color-text);
+		cursor: pointer;
 	}
 </style>

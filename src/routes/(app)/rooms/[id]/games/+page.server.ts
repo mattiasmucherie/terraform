@@ -61,6 +61,9 @@ export const actions: Actions = {
 
 		if (members.length < 2) error(400, 'Need at least 2 players');
 
+		const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+		if (!foundRoom) error(404, 'Room not found');
+
 		const gameId = crypto.randomUUID();
 		const map = (data.get('map') as string | null)?.trim() || null;
 		const playedAtRaw = (data.get('playedAt') as string | null)?.trim();
@@ -74,7 +77,8 @@ export const actions: Actions = {
 			const val = (data.get(`corp_${m.id}`) as string | null)?.trim() || null;
 			return val;
 		});
-		const newElos = elo(currentElos, vps);
+		const eloMode = foundRoom.eloMode === "position" ? "position" : "vp";
+		const newElos = elo(currentElos, vps, eloMode);
 
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomId, createdBy: userId, map, playedAt }).run();
