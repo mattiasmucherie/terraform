@@ -57,3 +57,41 @@ describe('elo', () => {
 		expect(sumOut).toBeCloseTo(sumIn);
 	});
 });
+
+describe('elo position mode', () => {
+	it('same finish order, different margins → identical deltas', () => {
+		const a = elo([1000, 1000], [50, 10], 'position');
+		const b = elo([1000, 1000], [11, 10], 'position');
+		expect(a[0]).toBeCloseTo(b[0]);
+		expect(a[1]).toBeCloseTo(b[1]);
+	});
+
+	it('2 equal players, winner gains same as vp clear win (same K applies)', () => {
+		const result = elo([1000, 1000], [10, 0], 'position');
+		expect(result[0]).toBeCloseTo(1016);
+		expect(result[1]).toBeCloseTo(984);
+	});
+
+	it('3 players, same order different margins → same deltas', () => {
+		const a = elo([1000, 1000, 1000], [100, 50, 1], 'position');
+		const b = elo([1000, 1000, 1000], [30, 20, 19], 'position');
+		expect(a[0]).toBeCloseTo(b[0]);
+		expect(a[1]).toBeCloseTo(b[1]);
+		expect(a[2]).toBeCloseTo(b[2]);
+	});
+
+	it('ELO sum is conserved in position mode', () => {
+		const players = [1000, 1000, 1200];
+		const result = elo(players, [15, 10, 5], 'position');
+		const sumIn = players.reduce((a, b) => a + b, 0);
+		const sumOut = result.reduce((a, b) => a + b, 0);
+		expect(sumOut).toBeCloseTo(sumIn);
+	});
+
+	it('vp mode default is unchanged', () => {
+		const withDefault = elo([1000, 1000], [10, 0]);
+		const withVP = elo([1000, 1000], [10, 0], 'vp');
+		expect(withDefault[0]).toBeCloseTo(withVP[0]);
+		expect(withDefault[1]).toBeCloseTo(withVP[1]);
+	});
+});

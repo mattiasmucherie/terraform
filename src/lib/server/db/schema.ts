@@ -21,6 +21,7 @@ export const room = sqliteTable('room', {
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 		.notNull(),
 	shareToken: text('share_token').unique(),
+	eloMode: text('elo_mode').notNull().default('vp'),
 });
 
 export const roomMember = sqliteTable('room_member', {
