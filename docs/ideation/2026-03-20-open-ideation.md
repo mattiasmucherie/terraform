@@ -15,10 +15,10 @@ focus: open-ended product improvements
 **Key patterns:**
 - `roomMember` has `userId` (nullable) + `guestName` (nullable) — registered vs. guest duality
 - `eloSnapshot` tracks ELO before/after per game; delete flow uses `eloBefore` to undo latest game only
-- `allScores` in `rooms/[id]/+page.server.ts` — full table scan, no WHERE clause (fetches ALL scores in DB)
 - Corp field on log form is optional; analytics silently skip null rows
 - ELO chart uses `COLORS` array (length 6); 7+ members produce duplicate colors
 - Sub-route pattern established: `/rooms/[id]/corps`, `/rooms/[id]/history`, mirrored in `/share/[token]/`
+- Per-room ELO scoring mode (`vp`/`position`) shipped 2026-03-23
 
 **Pain points observed:** allScores scope bug (fixed 2026-03-21), no inline form errors (hard `error()` calls), guest dedup gap, corp data completeness, game deletion bugs.
 
@@ -47,12 +47,12 @@ focus: open-ended product improvements
 **Confidence:** 92%
 **Complexity:** Medium
 
-**Status:** Unexplored
+**Status:** Explored (brainstorm 2026-03-22)
 
 ---
 
 ### 3. Player Insight Layer
-**Description:** Add ELO trend (Δ over last N games), Bayesian-adjusted win rate for players (mirrors corp formula already live), and explicit `wins` count to `computePlayerStats`. Surface in leaderboard detail rows.
+**Description:** Add ELO trend (Δ over last N games), Bayesian-adjusted win rate for players (mirrors corp formula already live), VP score rolling average, and explicit `wins` count to `computePlayerStats`. Surface in leaderboard detail rows.
 
 **Rationale:** We already collect `eloSnapshot` per game and apply Bayesian adjustment for corps — players deserve the same depth. Data exists; only computation and display are missing. High leverage per line of code.
 
@@ -167,6 +167,110 @@ focus: open-ended product improvements
 
 ---
 
+### 12. Silent Invite: False Success
+**Description:** The `invite` action returns `{ success: true }` when the invited email has no account in the system. The UI shows "Invite sent." — but no invite was stored and the person was never added. Fix: return a distinct shape (`{ notFound: true }`) and show "No account found for that email" to the owner.
+
+**Rationale:** Room owners confidently believe a player was invited. That player shows up for game night and isn't in the room. Maximum friction at the worst moment. One-line differentiation in the action.
+
+**Downsides:** None meaningful.
+
+**Confidence:** 97%
+**Complexity:** Low
+**Status:** Unexplored
+
+---
+
+### 13. Corp Duplicate Pick Warning
+**Description:** Client-side warning when two players in the same game select the same corporation. TM rules require unique corps per game — a duplicate is always a data entry error. No server changes needed.
+
+**Rationale:** Corrupt corp data silently skews `computeCorpStats` win rates. This is a zero-cost upstream fix — catches the error before it hits the DB and directly addresses the root cause of corp stat noise.
+
+**Downsides:** None.
+
+**Confidence:** 93%
+**Complexity:** Low
+**Status:** Unexplored
+
+---
+
+### 14. Head-to-Head Record
+**Description:** `computeH2H(scores, memberA, memberB)` pure function returning wins/losses/ties when both played in the same game. Surface in the leaderboard detail row or a small dedicated section.
+
+**Rationale:** Three independent ideation agents flagged it. "When we both play, who wins more?" is the most emotionally charged question in a competitive group and the one ELO answers least directly. No schema changes — `gameScore` has everything needed.
+
+**Downsides:** Only meaningful after ≥10 shared games between a pair.
+
+**Confidence:** 87%
+**Complexity:** Low
+**Status:** Unexplored
+
+---
+
+### 15. Dashboard Room Cards: Last Activity
+**Description:** Show last-played date + total game count on each dashboard room card. Currently all rooms look identical regardless of activity level.
+
+**Rationale:** Users with multiple rooms have no quick signal about which is active. A simple aggregation join on the dashboard query adds the data with negligible cost.
+
+**Downsides:** Slightly heavier dashboard query.
+
+**Confidence:** 91%
+**Complexity:** Low
+**Status:** Explored (brainstorm 2026-03-23)
+
+---
+
+### 16. Per-Room Expansion Setting → Corp Picker + Stats Filter
+**Description:** Room owners select which TM expansions they play. The corp picker on the log form shows only relevant corps (down from 100+ across 11 expansions to ~20–30). Corp stats respect the same filter. `CORPORATIONS` is already keyed by expansion — filter is a pre-pass.
+
+**Rationale:** Three agents flagged corp picker friction independently. The root cause of corps being skipped on the log form is that scrolling 11 expansion groups to find one corp is tedious on mobile. This is the upstream fix to corp data quality.
+
+**Downsides:** Schema change (`expansions` text column on room), room settings UI, moderate work.
+
+**Confidence:** 88%
+**Complexity:** Medium
+**Status:** Unexplored
+
+---
+
+### 17. ELO Provisional Flag
+**Description:** Display a provisional marker (asterisk, dimmed rank) for members who have played fewer than N games (default 5). `playerStats` already tracks played count — pure display logic, no schema changes.
+
+**Rationale:** New members joining a 30-game-old room start at ELO 1000 while veterans span 900–1200. Their first games cause violent ELO swings for established players. Setting accurate expectations protects rankings and welcomes newcomers.
+
+**Downsides:** N needs a sensible default; could be controversial.
+
+**Confidence:** 84%
+**Complexity:** Low
+**Status:** Unexplored
+
+---
+
+### 18. Share Token Revoke
+**Description:** Add a revoke/rotate action: set `room.shareToken` to `null` (or a new UUID). Add a REVOKE button next to the share link. Currently links are permanent with no takedown path.
+
+**Rationale:** Groups share links in Discord. When someone leaves the group or the server becomes public, the owner is exposed — all member names, scores, and game history visible indefinitely. One `db.update` + button.
+
+**Downsides:** Breaks existing bookmarks for legitimate viewers (expected and acceptable).
+
+**Confidence:** 89%
+**Complexity:** Low
+**Status:** Unexplored
+
+---
+
+### 19. Season Reset *(bold)*
+**Description:** Owner action to snapshot all current ELO into a `season` record, reset all `roomMember.elo` to 1000, and tag future `eloSnapshot` rows with a season ID. ELO chart toggles between seasons.
+
+**Rationale:** Long-running rooms see ELO calcify — same player on top indefinitely, newcomers feel hopeless. `eloSnapshot`'s ordered structure is already season-aware in spirit. High engagement multiplier for established groups.
+
+**Downsides:** New `season` table, season-scoped queries, chart UI changes. Medium–high complexity.
+
+**Confidence:** 78%
+**Complexity:** Medium–High
+**Status:** Unexplored
+
+---
+
 ## Rejection Summary
 
 | # | Idea | Reason Rejected |
@@ -203,8 +307,17 @@ focus: open-ended product improvements
 | 30 | Per-map player breakdown | Subsumed by maps sub-route; statistically thin |
 | 31 | Test suite for stat functions | No declared test budget; not a product improvement |
 | 32 | Head-to-head matchup view (standalone) | Meaningful only at high game counts; better as an addition to player insight layer later |
+| 33 | Log form draft persistence | Navigate-away is rare mid-log; low-value JS complexity for the use case |
+| 34 | Cross-room player identity | Rearchitects ELO semantics (per-room → global); too fundamental |
+| 35 | Played-at backdating audit trail | Niche; game table has no createdAt; low signal |
+| 36 | VP score trend (standalone) | Better as an extension to existing Player Insight Layer (#3), not a separate idea |
+| 37 | Game notes / tags | Schema change without clear pain signal; low urgency |
+| 38 | ELO mode-switch recompute/warning | Brainstorm intentionally scoped out retroactive recalc; revisit only if mode-switch confusion is expressed |
+| 39 | Shared load helper refactor | Pure dev refactor, not product-facing |
+| 40 | Share page live scoreboard | Fun but niche; no expressed user pain signal yet |
 
 ## Session Log
 - 2026-03-20: Initial ideation — 40 raw candidates generated across 5 frames, 6 survived adversarial filtering
 - 2026-03-21: Selected idea #1 (allScores query scope bug) for brainstorm; shipped 2026-03-21
 - 2026-03-22: Resumed. Marked idea #6 (ELO delta preview) as already implemented. Added 7 new survivors from fresh ideation pass (game deletion robustness, player insight layer, EloChart COLORS fix, maps sub-route, tokenized invites); refined existing ideas #2/#3 into ranked list; 32-entry rejection summary expanded.
+- 2026-03-23: Resumed. Per-room ELO mode shipped since last session. Fresh ideation across 3 frames (user pain, leverage, assumption-breaking); 23 raw candidates, 8 new survivors added (#12–#19). Idea #2 status updated to Explored (brainstorm 2026-03-22). Rejection summary expanded to 40 entries. Selected idea #15 (Dashboard Last Activity) for brainstorm.
