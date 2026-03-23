@@ -53,5 +53,5 @@ export const load: PageServerLoad = async (event) => {
 			.sort((a, b) => b.points - a.points),
 	}));
 
-	return { room: foundRoom, games: gamesWithScores };
+	return { room: foundRoom, roomPath: `/rooms/${roomId}`, readOnly: false as const, isOwner: foundRoom.ownerId === userId, games: gamesWithScores };
 };

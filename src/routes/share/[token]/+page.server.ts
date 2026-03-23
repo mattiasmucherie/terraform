@@ -9,16 +9,14 @@ import { computePlayerStats } from "$lib/playerStats";
 import { computeMapStats } from "$lib/mapStats";
 
 export const load: PageServerLoad = async ({ params }) => {
-	const [foundRoom] = await db
-		.select({ id: room.id, name: room.name, shareToken: room.shareToken })
-		.from(room)
-		.where(eq(room.shareToken, params.token));
+	const [foundRoom] = await db.select().from(room).where(eq(room.shareToken, params.token));
 
 	if (!foundRoom) error(404, "Not found");
 
 	const members = await db
 		.select({
 			id: roomMember.id,
+			userId: roomMember.userId,
 			guestName: roomMember.guestName,
 			elo: roomMember.elo,
 			name: user.name,
@@ -93,13 +91,11 @@ export const load: PageServerLoad = async ({ params }) => {
 		: [];
 
 	return {
-		roomName: foundRoom.name,
-		token: params.token,
-		members: members.map((m) => ({
-			id: m.id,
-			displayName: m.guestName ?? m.name ?? "?",
-			elo: m.elo,
-		})),
+		room: foundRoom,
+		roomPath: `/share/${params.token}`,
+		readOnly: true as const,
+		isOwner: false as const,
+		members: members.map((m) => ({ ...m, displayName: m.guestName ?? m.name ?? "?" })),
 		games: gamesWithScores.slice(0, 5),
 		totalGames,
 		chartData,

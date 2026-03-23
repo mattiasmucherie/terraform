@@ -35,5 +35,5 @@ export const load: PageServerLoad = async (event) => {
 					.where(inArray(gameScore.gameId, games.map((g) => g.id)))
 			: [];
 
-	return { room: foundRoom, corpStats: computeCorpStats(allScores) };
+	return { room: foundRoom, roomPath: `/rooms/${roomId}`, readOnly: false as const, corpStats: computeCorpStats(allScores) };
 };

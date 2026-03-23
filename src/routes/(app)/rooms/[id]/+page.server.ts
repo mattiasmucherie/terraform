@@ -100,6 +100,8 @@ export const load: PageServerLoad = async (event) => {
 
 	return {
 		room: foundRoom,
+		roomPath: `/rooms/${roomId}`,
+		readOnly: false as const,
 		members: members.map((m) => ({ ...m, displayName: m.guestName ?? m.name ?? '?' })),
 		games: gamesWithScores.slice(0, 5),
 		totalGames,

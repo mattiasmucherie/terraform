@@ -7,10 +7,7 @@ import { eq, inArray } from "drizzle-orm";
 import { computeCorpStats } from "$lib/corpStats";
 
 export const load: PageServerLoad = async ({ params }) => {
-	const [foundRoom] = await db
-		.select({ id: room.id, name: room.name })
-		.from(room)
-		.where(eq(room.shareToken, params.token));
+	const [foundRoom] = await db.select().from(room).where(eq(room.shareToken, params.token));
 	if (!foundRoom) error(404, "Not found");
 
 	const games = await db.select({ id: game.id }).from(game).where(eq(game.roomId, foundRoom.id));
@@ -30,5 +27,5 @@ export const load: PageServerLoad = async ({ params }) => {
 					.where(inArray(gameScore.gameId, gameIds))
 			: [];
 
-	return { roomName: foundRoom.name, token: params.token, corpStats: computeCorpStats(allScores) };
+	return { room: foundRoom, roomPath: `/share/${params.token}`, readOnly: true as const, corpStats: computeCorpStats(allScores) };
 };
