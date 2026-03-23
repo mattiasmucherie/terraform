@@ -25,7 +25,14 @@
 		{#each data.rooms as r (r.id)}
 			<a href={resolve(`/rooms/${r.id}`)} class="room-card">
 				<span class="room-name">{r.name}</span>
-				<span class="room-meta">{r.memberCount} {r.memberCount === 1 ? 'member' : 'members'} →</span>
+				<span class="room-meta">
+				{#if r.gameCount === 0}
+					no games ·
+				{:else}
+					{r.gameCount} {r.gameCount === 1 ? 'game' : 'games'} · {r.lastPlayed} ·
+				{/if}
+				{r.memberCount} {r.memberCount === 1 ? 'member' : 'members'} →
+			</span>
 			</a>
 		{/each}
 	</div>

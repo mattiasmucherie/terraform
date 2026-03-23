@@ -2,7 +2,7 @@ import { redirect, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { auth } from '$lib/server/auth';
 import { db } from '$lib/server/db';
-import { room, roomMember } from '$lib/server/db/schema';
+import { room, roomMember, game } from '$lib/server/db/schema';
 import { eq, or, inArray } from 'drizzle-orm';
 
 export const load: PageServerLoad = async (event) => {
@@ -39,8 +39,33 @@ export const load: PageServerLoad = async (event) => {
 		countMap[roomId] = (countMap[roomId] ?? 0) + 1;
 	}
 
+	const gameRows =
+		allRooms.length > 0
+			? await db
+					.select({ roomId: game.roomId, playedAt: game.playedAt })
+					.from(game)
+					.where(inArray(game.roomId, allRooms.map((r) => r.id)))
+			: [];
+
+	const gameCountMap: Record<string, number> = {};
+	const lastPlayedMap: Record<string, Date> = {};
+	for (const { roomId, playedAt } of gameRows) {
+		gameCountMap[roomId] = (gameCountMap[roomId] ?? 0) + 1;
+		if (lastPlayedMap[roomId] == null || playedAt > lastPlayedMap[roomId]) {
+			lastPlayedMap[roomId] = playedAt;
+		}
+	}
+
+	const formatShortDate = (d: Date) =>
+		d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
 	return {
-		rooms: allRooms.map((r) => ({ ...r, memberCount: countMap[r.id] ?? 0 }))
+		rooms: allRooms.map((r) => ({
+			...r,
+			memberCount: countMap[r.id] ?? 0,
+			gameCount: gameCountMap[r.id] ?? 0,
+			lastPlayed: lastPlayedMap[r.id] != null ? formatShortDate(lastPlayedMap[r.id]) : null,
+		}))
 	};
 };
 
