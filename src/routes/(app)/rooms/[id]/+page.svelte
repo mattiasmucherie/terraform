@@ -283,15 +283,11 @@
 
 	<div class="section">
 		<h2 class="section-heading">ELO MODE</h2>
-		<form method="post" action="?/updateEloMode" use:enhance class="elo-mode-form">
-			<label class="elo-mode-option">
-				<input type="radio" name="eloMode" value="vp" checked={data.room.eloMode === "vp"} />
-				<span>VP — margins matter</span>
-			</label>
-			<label class="elo-mode-option">
-				<input type="radio" name="eloMode" value="position" checked={data.room.eloMode === "position"} />
-				<span>RANK — 1st/2nd/3rd only</span>
-			</label>
+		<form method="post" action="?/updateEloMode" use:enhance class="invite-form">
+			<select name="eloMode" class="mode-select">
+				<option value="vp" selected={data.room.eloMode === "vp"}>VP — margins matter</option>
+				<option value="position" selected={data.room.eloMode === "position"}>RANK — position only</option>
+			</select>
 			<button type="submit" class="invite-btn">SAVE</button>
 		</form>
 		{#if form?.eloModeMessage}
@@ -820,18 +816,17 @@
 		padding: 0.1rem 0.35rem;
 		border-radius: 2px;
 	}
-	.elo-mode-form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		align-items: flex-start;
-	}
-	.elo-mode-option {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.875rem;
+	.mode-select {
+		background: var(--color-surface-lowest);
 		color: var(--color-text);
-		cursor: pointer;
+		padding: 0.625rem 0.75rem;
+		font-size: 1rem;
+		font-family: inherit;
+		flex: 1;
+		min-width: 0;
+	}
+	.mode-select:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		outline: none;
 	}
 </style>
