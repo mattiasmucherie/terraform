@@ -199,7 +199,7 @@ export const actions: Actions = {
 			.select()
 			.from(game)
 			.where(eq(game.roomId, roomId))
-			.orderBy(desc(game.playedAt))
+			.orderBy(desc(game.playedAt), sql`rowid DESC`)
 			.limit(1);
 
 		if (!latestGame) error(404, 'No game to delete');
