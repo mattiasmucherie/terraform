@@ -55,19 +55,16 @@
 		justify-content: center;
 		padding: 0.625rem 1rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-size: 0.75rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-		transition: box-shadow 0.15s, filter 0.15s;
+		transition: opacity 0.15s;
 	}
 	.submit-btn:hover {
-		filter: brightness(1.08);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
+		opacity: 0.9;
 	}
 	.footer-text {
 		margin-top: 1rem;

@@ -58,7 +58,7 @@
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	.create-btn {
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-size: 0.7rem;
 		font-weight: 700;
@@ -66,14 +66,11 @@
 		text-transform: uppercase;
 		padding: 0.5rem 1.25rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-		transition: box-shadow 0.15s, filter 0.15s;
+		transition: opacity 0.15s;
 		flex-shrink: 0;
 	}
 	.create-btn:hover {
-		filter: brightness(1.08);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
+		opacity: 0.9;
 	}
 	.muted-text {
 		color: var(--color-text-muted);

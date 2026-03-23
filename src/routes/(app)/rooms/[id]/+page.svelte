@@ -602,7 +602,7 @@
 		flex: 1;
 	}
 	.confirm-btn {
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-weight: 700;
 		font-size: 0.65rem;
@@ -610,12 +610,10 @@
 		text-transform: uppercase;
 		padding: 0.25rem 0.75rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 		cursor: pointer;
-		transition: filter 0.15s;
+		transition: opacity 0.15s;
 	}
-	.confirm-btn:hover { filter: brightness(1.08); }
+	.confirm-btn:hover { opacity: 0.9; }
 	.cancel-btn {
 		background: none;
 		border: 1px solid transparent;
@@ -650,7 +648,7 @@
 		font-family: inherit;
 	}
 	.share-copy-btn {
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-weight: 700;
 		font-size: 0.7rem;
@@ -658,14 +656,11 @@
 		text-transform: uppercase;
 		padding: 0.5rem 1rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 		flex-shrink: 0;
-		transition: box-shadow 0.15s, filter 0.15s;
+		transition: opacity 0.15s;
 	}
 	.share-copy-btn:hover {
-		filter: brightness(1.08);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 16px var(--color-primary-glow);
+		opacity: 0.9;
 	}
 	.share-generate-btn {
 		background: none;
@@ -706,7 +701,7 @@
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	.invite-btn {
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-weight: 700;
 		font-size: 0.7rem;
@@ -714,14 +709,11 @@
 		text-transform: uppercase;
 		padding: 0.625rem 1rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
 		flex-shrink: 0;
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-		transition: box-shadow 0.15s, filter 0.15s;
+		transition: opacity 0.15s;
 	}
 	.invite-btn:hover {
-		filter: brightness(1.08);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 16px var(--color-primary-glow);
+		opacity: 0.9;
 	}
 	.error-msg,
 	.success-msg {

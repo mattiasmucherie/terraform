@@ -7,12 +7,12 @@
 	let { chartData }: { chartData: MemberData[] } = $props();
 
 	const COLORS = [
-		"#FFB77D", // primary
-		"#FF8C00", // primary-container
+		"#ff9062", // primary
+		"#ff793e", // primary-container
 		"#D4583A", // error/red
-		"#4A9C6D", // success/green
-		"#8BA4B8", // martian sky blue-gray
-		"#C49A6C", // dust/sand
+		"#ffd709", // secondary/yellow
+		"#8BA4B8", // steel blue
+		"#C49A6C", // amber/sand
 	];
 
 	let canvas: HTMLCanvasElement;
@@ -73,17 +73,17 @@
 						},
 					},
 					tooltip: {
-						backgroundColor: "#1b1b1b",
-						borderColor: "rgba(255,183,125,0.15)",
+						backgroundColor: "#140d09",
+						borderColor: "rgba(255,144,98,0.15)",
 						borderWidth: 1,
-						titleColor: "#F0E6D3",
+						titleColor: "#feede7",
 						bodyColor: "#9A8878",
 					},
 				},
 				scales: {
 					x: {
 						ticks: { color: "#9A8878", font: { size: 11 } },
-						grid: { color: "#272727" },
+						grid: { color: "#221915" },
 						title: {
 							display: true,
 							text: "GAME",
@@ -93,7 +93,7 @@
 					},
 					y: {
 						ticks: { color: "#9A8878", font: { size: 11 } },
-						grid: { color: "#272727" },
+						grid: { color: "#221915" },
 						title: {
 							display: true,
 							text: "ELO",

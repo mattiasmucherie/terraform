@@ -104,7 +104,7 @@
 		padding: 0 1.5rem;
 		text-align: center;
 		background-color: var(--color-bg);
-		background-image: url("data:image/svg+xml,%3Csvg width='86' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%23FFB77D' stroke-width='0.5' stroke-opacity='0.05' fill='none'%3E%3Cpolygon points='43,0 86,25 86,75 43,100 0,75 0,25'/%3E%3C/g%3E%3C/svg%3E");
+		background-image: url("data:image/svg+xml,%3Csvg width='86' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%23ff9062' stroke-width='0.5' stroke-opacity='0.05' fill='none'%3E%3Cpolygon points='43,0 86,25 86,75 43,100 0,75 0,25'/%3E%3C/g%3E%3C/svg%3E");
 		background-size: 86px 100px;
 		background-repeat: repeat;
 	}
@@ -166,7 +166,7 @@
 		gap: 1rem;
 	}
 	.btn-cta {
-		background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-container));
+		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
 		font-size: 0.75rem;
 		font-weight: 700;
@@ -174,14 +174,11 @@
 		text-transform: uppercase;
 		padding: 0.875rem 2.25rem;
 		border-radius: 2px;
-		border-bottom: 2px solid rgba(0, 0, 0, 0.35);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-		transition: box-shadow 0.15s, filter 0.15s;
+		transition: opacity 0.15s;
 		text-decoration: none;
 	}
 	.btn-cta:hover {
-		filter: brightness(1.08);
-		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px var(--color-primary-glow);
+		opacity: 0.9;
 	}
 	.btn-cta-outline {
 		color: var(--color-text-muted);
