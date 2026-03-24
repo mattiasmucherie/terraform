@@ -8,12 +8,12 @@
 	let { data }: { data: PageData } = $props();
 
 	let selected = $state<Record<string, boolean>>({});
-	let points = $state<Record<string, number>>({});
+	let points = $state<Record<string, number | null>>({});
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 	$effect(() => {
 		for (const m of data.members) {
 			if (!(m.id in selected)) selected[m.id] = true;
-			if (!(m.id in points)) points[m.id] = 0;
+			if (!(m.id in points)) points[m.id] = null;
 		}
 	});
 
@@ -136,7 +136,7 @@
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
 		padding: 0.5rem;
-		font-size: 0.85rem;
+		font-size: 1rem;
 		outline: none;
 		flex: 1;
 		font-family: inherit;
@@ -191,7 +191,7 @@
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
 		padding: 0.5rem;
-		font-size: 0.8rem;
+		font-size: 1rem;
 		flex: 1;
 		min-width: 0;
 		outline: none;
@@ -204,7 +204,7 @@
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
 		padding: 0.5rem;
-		font-size: 0.9rem;
+		font-size: 1rem;
 		width: 4.5rem;
 		flex-shrink: 0;
 		text-align: right;
