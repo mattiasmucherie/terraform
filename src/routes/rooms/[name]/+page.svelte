@@ -97,16 +97,6 @@
 	{/if}
 </section>
 
-<section class="section">
-	<h2 class="section-heading">MEMBERS</h2>
-	<ul class="info-list">
-		{#each data.members as member (member.id)}
-			<li class="info-row">
-				<span class="info-name">{member.displayName}</span>
-			</li>
-		{/each}
-	</ul>
-</section>
 
 <style>
 	.page-nav {
@@ -185,23 +175,5 @@
 	.mode-select:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 		outline: none;
-	}
-	.info-list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.25rem;
-	}
-	.info-row {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0;
-		font-size: 0.8rem;
-		color: var(--color-text-muted);
-	}
-	.info-name {
-		color: var(--color-text);
 	}
 </style>
