@@ -1,99 +1,174 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { enhance } from "$app/forms";
+	import type { PageData, ActionData } from "./$types";
 
-	const features = [
-		{
-			tag: '01',
-			title: 'TRACK GAMES',
-			desc: 'Log every session with players, corporations, and map.',
-			colorClass: 'red'
-		},
-		{
-			tag: '02',
-			title: 'RECORD SCORES',
-			desc: 'Capture TR, milestones, awards, and final VP tallies.',
-			colorClass: 'orange'
-		},
-		{
-			tag: '03',
-			title: 'VIEW STATS',
-			desc: 'See trends across games and find your winning strategies.',
-			colorClass: 'green'
-		}
-	];
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let hasRooms = $derived(data.rooms.length > 0);
 </script>
 
 <svelte:head>
 	<title>Terraform Tracker</title>
 </svelte:head>
 
-<!-- Nav -->
-<nav class="nav">
-	<span class="nav-brand">TERRAFORM</span>
-	<a href={resolve("/login")} class="nav-link">Sign in</a>
-</nav>
+{#if hasRooms}
+	<!-- Returning user: rooms first, compact layout -->
+	<div class="dashboard">
+		<nav class="dash-nav">
+			<span class="brand">TERRAFORM</span>
+		</nav>
 
-<!-- Hero -->
-<section class="hero">
-	<p class="gen-label">GENERATION 1</p>
-	<h1 class="hero-title">
-		Track your conquest<br />of <span class="mars-red">Mars</span>
-	</h1>
-	<p class="hero-sub">
-		Log games, record scores, and watch the red planet turn green — one session at a time.
-	</p>
-	<div class="cta">
-		<a href={resolve("/register")} class="btn-cta">GET STARTED</a>
-		<a href={resolve("/login")} class="btn-cta-outline">Sign in</a>
+		<main class="dash-content">
+			<section class="rooms-grid">
+				{#each data.rooms as r (r.name)}
+					<a href="/rooms/{r.name}" class="room-card">
+						<span class="room-name">{r.displayName}</span>
+						<span class="room-meta">
+							{#if r.gameCount === 0}
+								no games ·
+							{:else}
+								{r.gameCount} {r.gameCount === 1 ? "game" : "games"} · {r.lastPlayed} ·
+							{/if}
+							{r.memberCount} {r.memberCount === 1 ? "member" : "members"} →
+						</span>
+					</a>
+				{/each}
+			</section>
+
+			<section class="dash-forms">
+				<h2 class="dash-forms-heading">JOIN A ROOM</h2>
+				<form method="post" action="?/joinRoom" use:enhance class="form-row">
+					<input name="name" type="text" placeholder="room slug" class="form-input" required />
+					<input name="password" type="password" placeholder="password" class="form-input" required />
+					<button type="submit" class="btn-primary">JOIN</button>
+				</form>
+				{#if form?.joinError}
+					<p class="error-msg">{form.joinError}</p>
+				{/if}
+
+				<div class="divider">
+					<span class="divider-text">or create a new room</span>
+				</div>
+
+				<form method="post" action="?/createRoom" use:enhance class="form-row">
+					<input name="name" type="text" placeholder="room name" maxlength="60" class="form-input" required />
+					<input name="password" type="password" placeholder="set password" minlength="4" class="form-input" required />
+					<button type="submit" class="btn-primary">CREATE</button>
+				</form>
+				{#if form?.createError}
+					<p class="error-msg">{form.createError}</p>
+				{/if}
+			</section>
+		</main>
 	</div>
-	<span class="coord coord-tl">SEC: OLYMPUS-7</span>
-	<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
-</section>
+{:else}
+	<!-- First-time visitor: full hero landing -->
+	<section class="hero">
+		<p class="gen-label">GENERATION 1</p>
+		<h1 class="hero-title">
+			Track your conquest<br />of <span class="mars-red">Mars</span>
+		</h1>
+		<p class="hero-sub">
+			Log games, record scores, and watch the red planet turn green — one session at a time.
+		</p>
 
-<!-- Features strip -->
-<section class="features">
-	<div class="features-grid">
-		{#each features as f (f.title)}
-			<div class="feature-card feature-card--{f.colorClass}">
-				<span class="feature-tag">{f.tag}</span>
-				<h3 class="feature-title">{f.title}</h3>
-				<p class="feature-desc">{f.desc}</p>
+		<div class="forms">
+			<form method="post" action="?/joinRoom" use:enhance class="form-row">
+				<input name="name" type="text" placeholder="room slug" class="form-input" required />
+				<input name="password" type="password" placeholder="password" class="form-input" required />
+				<button type="submit" class="btn-primary">JOIN</button>
+			</form>
+			{#if form?.joinError}
+				<p class="error-msg">{form.joinError}</p>
+			{/if}
+
+			<div class="divider">
+				<span class="divider-text">or create a new room</span>
 			</div>
-		{/each}
-	</div>
-</section>
 
-<!-- Footer -->
-<footer class="footer">Terraform Tracker — 2026</footer>
+			<form method="post" action="?/createRoom" use:enhance class="form-row">
+				<input name="name" type="text" placeholder="room name" maxlength="60" class="form-input" required />
+				<input name="password" type="password" placeholder="set password" minlength="4" class="form-input" required />
+				<button type="submit" class="btn-primary">CREATE</button>
+			</form>
+			{#if form?.createError}
+				<p class="error-msg">{form.createError}</p>
+			{/if}
+		</div>
+
+		<span class="coord coord-tl">SEC: OLYMPUS-7</span>
+		<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
+	</section>
+{/if}
 
 <style>
-	.nav {
-		position: fixed;
-		top: 0;
-		z-index: 10;
-		display: flex;
-		width: 100%;
-		align-items: center;
-		justify-content: space-between;
-		padding: 1rem 2rem;
-		background: color-mix(in srgb, var(--color-bg) 85%, transparent);
-		backdrop-filter: blur(12px);
+	/* === Dashboard (returning user) === */
+	.dashboard {
+		min-height: 100vh;
+		background: var(--color-bg);
 	}
-	.nav-brand {
+	.dash-nav {
+		display: flex;
+		align-items: center;
+		padding: 0.75rem 1rem;
+		background: var(--color-surface-low);
+	}
+	@media (min-width: 640px) {
+		.dash-nav { padding: 1rem 2rem; }
+	}
+	.brand {
 		font-weight: 700;
 		color: var(--color-primary);
 		font-size: 1.1rem;
 		letter-spacing: 0.1em;
+		text-transform: uppercase;
 	}
-	.nav-link {
-		color: var(--color-text-muted);
-		font-size: 0.875rem;
-		transition: color 0.15s;
+	.dash-content {
+		max-width: 56rem;
+		margin: 0 auto;
+		padding: 1.5rem 1rem;
+	}
+	@media (min-width: 640px) {
+		.dash-content { padding: 2.5rem 2rem; }
+	}
+	.rooms-grid {
+		display: grid;
+		gap: 0.5rem;
+		margin-bottom: 2.5rem;
+	}
+	.room-card {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		background: var(--color-surface-med);
+		padding: 1rem 1.25rem;
 		text-decoration: none;
+		transition: background-color 0.15s;
 	}
-	.nav-link:hover {
+	.room-card:hover {
+		background: var(--color-surface-high);
+	}
+	.room-name {
+		font-weight: 600;
 		color: var(--color-text);
+		font-size: 0.9rem;
+		letter-spacing: 0.05em;
 	}
+	.room-meta {
+		color: var(--color-text-muted);
+		font-size: 0.8rem;
+	}
+	.dash-forms {
+		max-width: 480px;
+	}
+	.dash-forms-heading {
+		font-weight: 700;
+		color: var(--color-text);
+		font-size: 0.75rem;
+		letter-spacing: 0.1em;
+		margin-bottom: 0.75rem;
+	}
+
+	/* === Hero (first-time visitor) === */
 	.hero {
 		position: relative;
 		display: flex;
@@ -108,9 +183,8 @@
 		background-size: 86px 100px;
 		background-repeat: repeat;
 	}
-	/* Radial plasma glow — behind all content */
 	.hero::before {
-		content: '';
+		content: "";
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
@@ -120,11 +194,10 @@
 			transparent 70%
 		);
 	}
-	/* Lift content above pseudo-elements */
 	.gen-label,
 	.hero-title,
 	.hero-sub,
-	.cta {
+	.forms {
 		position: relative;
 		z-index: 1;
 	}
@@ -159,44 +232,10 @@
 		max-width: 480px;
 		margin-bottom: 2.5rem;
 	}
-	.cta {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 1rem;
+	.forms {
+		width: 100%;
+		max-width: 480px;
 	}
-	.btn-cta {
-		background: var(--color-primary-container);
-		color: var(--color-text-on-primary);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		padding: 0.875rem 2.25rem;
-		border-radius: 2px;
-		transition: opacity 0.15s;
-		text-decoration: none;
-	}
-	.btn-cta:hover {
-		opacity: 0.9;
-	}
-	.btn-cta-outline {
-		color: var(--color-text-muted);
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		padding: 0.875rem 1.5rem;
-		border-radius: 2px;
-		border: 1px solid transparent;
-		transition: color 0.15s, border-color 0.15s;
-		text-decoration: none;
-	}
-	.btn-cta-outline:hover {
-		border-color: var(--color-outline-variant);
-		color: var(--color-text);
-	}
-	/* Coordinate overlays */
 	.coord {
 		position: absolute;
 		font-size: 0.6rem;
@@ -210,59 +249,78 @@
 	.coord-tl { top: 5.5rem; left: 1.75rem; }
 	.coord-br { bottom: 2rem; right: 1.75rem; }
 	@media (max-width: 639px) { .coord { display: none; } }
-	/* Features */
-	.features {
-		padding: 5rem 1.5rem;
-		background: var(--color-surface);
+
+	/* === Shared === */
+	.form-row {
+		display: flex;
+		gap: 0.5rem;
 	}
-	.features-grid {
-		margin: 0 auto;
-		display: grid;
-		max-width: 56rem;
-		grid-template-columns: 1fr;
-		gap: 1px;
-	}
-	@media (min-width: 640px) {
-		.features-grid {
-			grid-template-columns: repeat(3, 1fr);
-			gap: 1px;
-		}
-	}
-	.feature-card {
-		background: var(--color-surface-med);
-		padding: 1.75rem 1.75rem 1.75rem 1.5rem;
-		text-align: left;
-		border-left: 3px solid transparent;
-	}
-	.feature-card--red    { border-left-color: var(--color-error); }
-	.feature-card--orange { border-left-color: var(--color-primary); }
-	.feature-card--green  { border-left-color: var(--color-success); }
-	.feature-tag {
-		display: block;
-		font-size: 0.6rem;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		color: var(--color-text-muted);
-		margin-bottom: 0.5rem;
-	}
-	.feature-title {
-		font-weight: 700;
+	.form-input {
+		background: var(--color-surface-lowest);
 		color: var(--color-text);
-		font-size: 0.85rem;
+		padding: 0.625rem 0.75rem;
+		font-size: 0.875rem;
+		outline: none;
+		flex: 1;
+		min-width: 0;
+		font-family: inherit;
+	}
+	.form-input:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+	}
+	.btn-primary {
+		background: var(--color-primary-container);
+		color: var(--color-text-on-primary);
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		padding: 0.625rem 1.25rem;
+		border-radius: 2px;
+		transition: opacity 0.15s;
+		flex-shrink: 0;
+	}
+	.btn-primary:hover {
+		opacity: 0.9;
+	}
+	.divider {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 1rem 0;
+	}
+	.divider::before,
+	.divider::after {
+		content: "";
+		flex: 1;
+		height: 1px;
+		background: var(--color-outline-variant);
+		opacity: 0.3;
+	}
+	.divider-text {
+		color: var(--color-text-muted);
+		font-size: 0.7rem;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		margin-bottom: 0.5rem;
+		white-space: nowrap;
 	}
-	.feature-desc {
-		color: var(--color-text-muted);
-		font-size: 0.875rem;
-		line-height: 1.6;
+	.error-msg {
+		color: var(--color-error);
+		font-size: 0.8rem;
+		margin-top: 0.5rem;
+		text-align: left;
 	}
-	.footer {
-		padding: 2rem 0;
-		text-align: center;
-		background: var(--color-surface);
-		color: var(--color-text-muted);
-		font-size: 0.75rem;
+	@media (max-width: 639px) {
+		.form-row {
+			flex-wrap: wrap;
+		}
+		.form-input {
+			flex-basis: calc(50% - 0.25rem);
+		}
+		.room-card {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.25rem;
+		}
 	}
 </style>

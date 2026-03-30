@@ -10,13 +10,11 @@
 		playerStats,
 		chartData,
 		room,
-		readOnly,
 	}: {
 		members: Member[];
 		playerStats: PlayerStat[];
 		chartData: ChartEntry[];
 		room: { eloMode: string };
-		readOnly: boolean;
 	} = $props();
 
 	let ranked = $derived([...members].sort((a, b) => b.elo - a.elo));
@@ -32,9 +30,7 @@
 <section class="section">
 	<div class="section-heading-row">
 		<h2 class="section-heading lb-heading">LEADERBOARD</h2>
-		{#if !readOnly}
-			<span class="elo-mode-badge">{room.eloMode === "position" ? "RANK" : "VP"}</span>
-		{/if}
+		<span class="elo-mode-badge">{room.eloMode === "position" ? "RANK" : "VP"}</span>
 	</div>
 	<ol class="leaderboard">
 		{#each ranked as member, i (member.id)}

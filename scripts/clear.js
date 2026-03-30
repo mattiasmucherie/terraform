@@ -12,11 +12,6 @@ for (const table of [
   "game",
   "room_member",
   "room",
-  "task",
-  "verification",
-  "session",
-  "account",
-  "user",
 ]) {
   db.prepare(`DELETE FROM ${table}`).run();
 }

@@ -19,15 +19,11 @@
 		games,
 		totalGames,
 		roomPath,
-		readOnly,
-		isOwner,
 		preview = false,
 	}: {
 		games: Game[];
 		totalGames?: number;
 		roomPath: string;
-		readOnly: boolean;
-		isOwner: boolean;
 		preview?: boolean;
 	} = $props();
 
@@ -69,7 +65,7 @@
 						</div>
 					{/each}
 				</div>
-				{#if i === 0 && preview && !readOnly && isOwner}
+				{#if i === 0 && preview}
 					<div class="delete-area">
 						{#if deleteStep === 0}
 							<button class="delete-btn" onclick={() => (deleteStep = 1)}>DELETE</button>

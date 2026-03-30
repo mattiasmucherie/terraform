@@ -1,17 +1,17 @@
 <script lang="ts">
 	import type { PageData } from "./$types";
-	import RoomCorpStats from "$lib/components/room/RoomCorpStats.svelte";
+	import RoomHistory from "$lib/components/room/RoomHistory.svelte";
 
 	let { data }: { data: PageData } = $props();
 </script>
 
 <nav class="page-nav">
-	<a href={data.roomPath} class="back-link">← {data.room.name.toUpperCase()}</a>
+	<a href={data.roomPath} class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </nav>
 
-<h1 class="page-title">CORPORATIONS</h1>
+<h1 class="page-title">ALL GAMES</h1>
 
-<RoomCorpStats corpStats={data.corpStats} roomPath={data.roomPath} />
+<RoomHistory games={data.games} roomPath={data.roomPath} />
 
 <style>
 	.page-nav {

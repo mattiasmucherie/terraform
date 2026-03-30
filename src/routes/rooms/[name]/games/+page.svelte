@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { PageData } from './$types';
-	import { resolve } from '$app/paths';
-	import { CORPORATIONS } from '$lib/corporations';
-	import { elo } from '$lib/elo';
+	import { enhance } from "$app/forms";
+	import type { PageData } from "./$types";
+	import { CORPORATIONS } from "$lib/corporations";
+	import { elo } from "$lib/elo";
 
 	let { data }: { data: PageData } = $props();
 
@@ -31,7 +30,7 @@
 </script>
 
 <div class="page-nav">
-	<a href={resolve(`/rooms/${data.room.id}`)} class="back-link">← {data.room.name.toUpperCase()}</a>
+	<a href="/rooms/{data.room.name}" class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </div>
 
 <h1 class="page-title">LOG GAME</h1>
@@ -95,7 +94,7 @@
 								class:pos={eloPreviews[member.id] > 0}
 								class:neg={eloPreviews[member.id] < 0}
 							>
-								{eloPreviews[member.id] > 0 ? '+' : ''}{eloPreviews[member.id]}
+								{eloPreviews[member.id] > 0 ? "+" : ""}{eloPreviews[member.id]}
 							</span>
 						{/if}
 					</div>

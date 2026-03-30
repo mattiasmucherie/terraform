@@ -6,7 +6,7 @@
 </script>
 
 <nav class="page-nav">
-	<a href={data.roomPath} class="back-link">← {data.room.name.toUpperCase()}</a>
+	<a href={data.roomPath} class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </nav>
 
 <h1 class="page-title">CORPORATIONS</h1>

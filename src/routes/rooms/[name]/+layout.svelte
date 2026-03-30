@@ -1,12 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { page } from "$app/state";
 
 	let { children }: { children: Snippet<[]> } = $props();
 </script>
-
-<svelte:head>
-	<title>Terraform Tracker</title>
-</svelte:head>
 
 <div class="shell">
 	<nav class="navbar">
@@ -25,6 +22,7 @@
 	.navbar {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		padding: 0.75rem 1rem;
 		background: var(--color-surface-low);
 	}
