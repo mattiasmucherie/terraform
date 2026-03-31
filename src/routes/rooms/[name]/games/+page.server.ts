@@ -76,13 +76,17 @@ export const actions: Actions = {
 			const val = (data.get(`corp_${m.id}`) as string | null)?.trim() || null;
 			return val;
 		});
+		const mcs = members.map((m) => {
+			const raw = (data.get(`mc_${m.id}`) as string | null)?.trim();
+			return raw ? parseInt(raw, 10) || null : null;
+		});
 		const eloMode = foundRoom.eloMode === "position" ? "position" : "vp";
-		const newElos = elo(currentElos, vps, eloMode);
+		const newElos = elo(currentElos, vps, eloMode, mcs);
 
 		db.transaction((tx) => {
 			tx.insert(game).values({ id: gameId, roomName, map, playedAt }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
+				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], megaCredits: mcs[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
 			).run();
 			tx.insert(eloSnapshot).values(
 				members.map((m, i) => ({ memberId: m.id, gameId, eloBefore: m.elo, eloAfter: Math.round(newElos[i]) }))

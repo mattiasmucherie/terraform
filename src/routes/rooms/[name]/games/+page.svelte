@@ -7,20 +7,16 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	let selected = $state<Record<string, boolean>>({});
-	let points = $state<Record<string, number | null>>({});
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 
 	// R3: smart defaults — pre-select last game's players, or all if no history
-	$effect(() => {
-		const hasLastGame = data.lastPlayerIds.length > 0;
-		for (const m of data.members) {
-			if (!(m.id in selected)) {
-				selected[m.id] = hasLastGame ? data.lastPlayerIds.includes(m.id) : true;
-			}
-			if (!(m.id in points)) points[m.id] = null;
-		}
-	});
+	const hasLastGame = data.lastPlayerIds.length > 0;
+	let selected = $state<Record<string, boolean>>(
+		Object.fromEntries(data.members.map((m) => [m.id, hasLastGame ? data.lastPlayerIds.includes(m.id) : true]))
+	);
+	let points = $state<Record<string, number | null>>(
+		Object.fromEntries(data.members.map((m) => [m.id, null]))
+	);
 
 	let eloPreviews = $derived.by(() => {
 		const active = data.members.filter((m) => selected[m.id]);
@@ -98,6 +94,14 @@
 					min="0"
 					class="points-input"
 					placeholder="VP"
+					disabled={!selected[member.id]}
+				/>
+				<input
+					type="number"
+					name="mc_{member.id}"
+					min="0"
+					class="mc-input"
+					placeholder="M€"
 					disabled={!selected[member.id]}
 				/>
 				<span
@@ -238,6 +242,23 @@
 		opacity: 0.4;
 	}
 	.points-input:focus {
+		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+	}
+	.mc-input {
+		background: var(--color-surface-lowest);
+		color: var(--color-text-muted);
+		padding: 0.4rem;
+		font-size: 0.75rem;
+		width: 3rem;
+		flex-shrink: 0;
+		text-align: right;
+		outline: none;
+		font-family: inherit;
+	}
+	.mc-input:disabled {
+		opacity: 0.4;
+	}
+	.mc-input:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	/* ELO preview — always occupies space to prevent shift */

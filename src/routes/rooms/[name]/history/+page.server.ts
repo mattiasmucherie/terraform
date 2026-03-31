@@ -27,6 +27,7 @@ export const load: PageServerLoad = async (event) => {
 				gameId: gameScore.gameId,
 				memberId: gameScore.memberId,
 				points: gameScore.points,
+				megaCredits: gameScore.megaCredits,
 				eloDelta: gameScore.eloDelta,
 				corporation: gameScore.corporation,
 			})
@@ -40,7 +41,10 @@ export const load: PageServerLoad = async (event) => {
 		scores: allScores
 			.filter((s) => s.gameId === g.id)
 			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? "?" }))
-			.sort((a, b) => b.points - a.points),
+			.sort((a, b) => {
+				if (b.points !== a.points) return b.points - a.points;
+				return (b.megaCredits ?? 0) - (a.megaCredits ?? 0);
+			}),
 	}));
 
 	return {

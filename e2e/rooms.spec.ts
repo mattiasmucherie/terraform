@@ -154,3 +154,101 @@ test.describe("room access control", () => {
     await expect(page).toHaveURL("/");
   });
 });
+
+// Helper: create a room and add members, returns the room slug
+async function createRoomWithMembers(page: import("@playwright/test").Page, members: string[]) {
+  const name = `Game ${uid()}`;
+  await createRoom(page, name, "game1234");
+  await page.waitForURL(/\/rooms\//);
+  const slug = page.url().split("/rooms/")[1];
+
+  for (const m of members) {
+    await page.getByPlaceholder("Member name").fill(m);
+    await page.getByRole("button", { name: "ADD" }).click();
+    await expect(page.locator(".success-msg")).toBeVisible();
+  }
+
+  return slug;
+}
+
+test.describe("game logging", () => {
+  test("log a game with VP scores", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+
+    // navigate to log game
+    await page.getByRole("link", { name: "LOG GAME" }).click();
+    await page.waitForURL(/\/games/);
+
+    // fill VP for each member
+    const vpInputs = page.locator(".points-input");
+    await vpInputs.nth(0).fill("85");
+    await vpInputs.nth(1).fill("70");
+
+    await page.getByRole("button", { name: "SUBMIT" }).click();
+    await page.waitForURL(/\/rooms\//);
+    await expect(page).not.toHaveURL(/\/games/);
+
+    // verify game appears in history
+    await expect(page.locator(".history-card")).toBeVisible();
+    await expect(page.locator(".score-pts").first()).toContainText("85");
+  });
+
+  test("log game requires at least 2 players", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Solo"]);
+
+    await page.getByRole("link", { name: "LOG GAME" }).click();
+    await page.waitForURL(/\/games/);
+
+    const vpInputs = page.locator(".points-input");
+    await vpInputs.nth(0).fill("50");
+
+    await page.getByRole("button", { name: "SUBMIT" }).click();
+    // should show inline error, not navigate
+    await expect(page.locator(".error-msg")).toContainText("at least 2");
+  });
+
+  test("VP tie with MC tiebreaker ranks correctly", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Tied1", "Tied2"]);
+
+    await page.getByRole("link", { name: "LOG GAME" }).click();
+    await page.waitForURL(/\/games/);
+
+    // same VP for both
+    const vpInputs = page.locator(".points-input");
+    await vpInputs.nth(0).fill("80");
+    await vpInputs.nth(1).fill("80");
+
+    // Tied1 has more MC — should rank higher
+    const mcInputs = page.locator(".mc-input");
+    await mcInputs.nth(0).fill("25");
+    await mcInputs.nth(1).fill("10");
+
+    await page.getByRole("button", { name: "SUBMIT" }).click();
+    await page.waitForURL(/\/rooms\//);
+    await expect(page).not.toHaveURL(/\/games/);
+
+    // first score row should be Tied1 (higher MC)
+    const firstPlayer = page.locator(".score-name").first();
+    await expect(firstPlayer).toContainText("Tied1");
+  });
+
+  test("VP tie without MC shows both at same score", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["EqA", "EqB"]);
+
+    await page.getByRole("link", { name: "LOG GAME" }).click();
+    await page.waitForURL(/\/games/);
+
+    // same VP, no MC entered
+    const vpInputs = page.locator(".points-input");
+    await vpInputs.nth(0).fill("75");
+    await vpInputs.nth(1).fill("75");
+
+    await page.getByRole("button", { name: "SUBMIT" }).click();
+    await page.waitForURL(/\/rooms\//);
+
+    // both should show with same VP
+    const scores = page.locator(".score-pts");
+    await expect(scores.nth(0)).toContainText("75");
+    await expect(scores.nth(1)).toContainText("75");
+  });
+});

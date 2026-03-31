@@ -35,6 +35,7 @@ export const gameScore = sqliteTable("game_score", {
 	gameId: text("game_id").notNull().references(() => game.id, { onDelete: "cascade" }),
 	memberId: text("member_id").notNull().references(() => roomMember.id, { onDelete: "cascade" }),
 	points: integer("points").notNull(),
+	megaCredits: integer("mega_credits"),
 	eloDelta: integer("elo_delta").notNull().default(0),
 	corporation: text("corporation"),
 }, (table) => [primaryKey({ columns: [table.gameId, table.memberId] })]);
