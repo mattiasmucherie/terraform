@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { CorpStat } from "$lib/corpStats";
+	import { stagger } from "$lib/gsap/stagger";
 
 	let {
 		corpStats,
@@ -25,7 +26,7 @@
 				<th class="corp-th">AVG ELO</th>
 			</tr>
 		</thead>
-		<tbody>
+		<tbody use:stagger={{ selector: "tr", y: 10, duration: 0.3, staggerDelay: 0.05 }}>
 			{#each corpStats as row, i (row.corp)}
 				<tr class="corp-row" class:even={i % 2 === 1}>
 					<td class="corp-name">{row.corp}</td>

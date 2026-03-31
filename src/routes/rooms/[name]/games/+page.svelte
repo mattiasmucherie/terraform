@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
-	import type { PageData } from "./$types";
+	import type { PageData, ActionData } from "./$types";
 	import { CORPORATIONS } from "$lib/corporations";
 	import { elo } from "$lib/elo";
+	import { animate } from "$lib/gsap/animate";
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let selected = $state<Record<string, boolean>>({});
 	let points = $state<Record<string, number | null>>({});
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
+
+	// R3: smart defaults — pre-select last game's players, or all if no history
 	$effect(() => {
+		const hasLastGame = data.lastPlayerIds.length > 0;
 		for (const m of data.members) {
-			if (!(m.id in selected)) selected[m.id] = true;
+			if (!(m.id in selected)) {
+				selected[m.id] = hasLastGame ? data.lastPlayerIds.includes(m.id) : true;
+			}
 			if (!(m.id in points)) points[m.id] = null;
 		}
 	});
@@ -33,72 +39,77 @@
 	<a href="/rooms/{data.room.name}" class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </div>
 
-<h1 class="page-title">LOG GAME</h1>
+<h1 class="page-title" use:animate={{ y: 15, duration: 0.4 }}>LOG GAME</h1>
 
 <form method="post" action="?/logGame" use:enhance>
-	<div class="map-row">
-		<label class="map-label" for="map">MAP</label>
-		<select id="map" name="map" class="map-select">
-			<option value="">— Select map —</option>
-			<option>Tharsis</option>
-			<option>Hellas</option>
-			<option>Elysium</option>
-			<option>Utopia Planitia</option>
-			<option>Terra Cimmeria</option>
-			<option>Vastitas Borealis</option>
-			<option>Arabia Terra</option>
-		</select>
+	<div class="meta-row" use:animate={{ y: 10, duration: 0.4, delay: 0.1 }}>
+		<div class="meta-field">
+			<label class="meta-label" for="map">MAP</label>
+			<select id="map" name="map" class="meta-input">
+				<option value="">— Select —</option>
+				<option>Tharsis</option>
+				<option>Hellas</option>
+				<option>Elysium</option>
+				<option>Utopia Planitia</option>
+				<option>Terra Cimmeria</option>
+				<option>Vastitas Borealis</option>
+				<option>Arabia Terra</option>
+			</select>
+		</div>
+		<div class="meta-field">
+			<label class="meta-label" for="playedAt">DATE</label>
+			<input id="playedAt" name="playedAt" type="date" class="meta-input" bind:value={playedAt} />
+		</div>
 	</div>
-	<div class="map-row">
-		<label class="map-label" for="playedAt">DATE</label>
-		<input id="playedAt" name="playedAt" type="date" class="map-select" bind:value={playedAt} />
-	</div>
-	<div class="member-list">
+
+	<!-- R4: inline validation error -->
+	{#if form?.message}
+		<p class="error-msg">{form.message}</p>
+	{/if}
+
+	<!-- R1 & R2: stable rows, always show all inputs, dim deselected -->
+	<div class="member-list" use:animate={{ y: 15, duration: 0.5, delay: 0.2 }}>
 		{#each data.members as member (member.id)}
 			<div class="member-row" class:inactive={!selected[member.id]}>
-				<div class="member-top">
-					<label class="checkbox-label">
-						<input
-							type="checkbox"
-							name="selectedMembers"
-							value={member.id}
-							bind:checked={selected[member.id]}
-							class="member-checkbox"
-						/>
-					</label>
-					<span class="member-name">{member.displayName}</span>
-				</div>
-				{#if selected[member.id]}
-					<div class="member-inputs">
-						<select name="corp_{member.id}" class="corp-select">
-							<option value="">— Corp —</option>
-							{#each Object.entries(CORPORATIONS) as [expansion, corps]}
-								<optgroup label={expansion}>
-									{#each corps as corp}
-										<option value={corp}>{corp}</option>
-									{/each}
-								</optgroup>
+				<label class="checkbox-label">
+					<input
+						type="checkbox"
+						name="selectedMembers"
+						value={member.id}
+						bind:checked={selected[member.id]}
+						class="member-checkbox"
+					/>
+				</label>
+				<span class="member-name">{member.displayName}</span>
+				<select name="corp_{member.id}" class="corp-select" disabled={!selected[member.id]}>
+					<option value="">— Corp —</option>
+					{#each Object.entries(CORPORATIONS) as [expansion, corps]}
+						<optgroup label={expansion}>
+							{#each corps as corp}
+								<option value={corp}>{corp}</option>
 							{/each}
-						</select>
-						<input
-							type="number"
-							name="points_{member.id}"
-							bind:value={points[member.id]}
-							min="0"
-							class="points-input"
-							placeholder="Pts"
-						/>
-						{#if eloPreviews[member.id] !== undefined}
-							<span
-								class="elo-preview"
-								class:pos={eloPreviews[member.id] > 0}
-								class:neg={eloPreviews[member.id] < 0}
-							>
-								{eloPreviews[member.id] > 0 ? "+" : ""}{eloPreviews[member.id]}
-							</span>
-						{/if}
-					</div>
-				{/if}
+						</optgroup>
+					{/each}
+				</select>
+				<input
+					type="number"
+					name="points_{member.id}"
+					bind:value={points[member.id]}
+					min="0"
+					class="points-input"
+					placeholder="VP"
+					disabled={!selected[member.id]}
+				/>
+				<span
+					class="elo-preview"
+					class:pos={eloPreviews[member.id] > 0}
+					class:neg={eloPreviews[member.id] < 0}
+					class:hidden={eloPreviews[member.id] === undefined}
+				>
+					{#if eloPreviews[member.id] !== undefined}
+						{eloPreviews[member.id] > 0 ? "+" : ""}{eloPreviews[member.id]}
+					{/if}
+				</span>
 			</div>
 		{/each}
 	</div>
@@ -117,30 +128,34 @@
 		text-transform: uppercase;
 		margin-bottom: 2rem;
 	}
-	.map-row {
+	.meta-row {
 		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		margin-bottom: 1.25rem;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
 	}
-	.map-label {
+	.meta-field {
+		flex: 1;
+		min-width: 0;
+	}
+	.meta-label {
+		display: block;
 		font-weight: 600;
-		font-size: 0.7rem;
-		letter-spacing: 0.1em;
+		font-size: 0.6rem;
+		letter-spacing: 0.15em;
 		text-transform: uppercase;
 		color: var(--color-text-muted);
-		flex-shrink: 0;
+		margin-bottom: 0.35rem;
 	}
-	.map-select {
+	.meta-input {
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
 		padding: 0.5rem;
 		font-size: 1rem;
 		outline: none;
-		flex: 1;
+		width: 100%;
 		font-family: inherit;
 	}
-	.map-select:focus {
+	.meta-input:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
 	input[type="date"]::-webkit-calendar-picker-indicator {
@@ -152,22 +167,30 @@
 		gap: 0.25rem;
 		margin-bottom: 1rem;
 	}
+	/* R1: stable row — always same layout */
 	.member-row {
-		background: var(--color-surface-med);
-		padding: 0.75rem 1rem;
-	}
-	.member-row.inactive {
-		opacity: 0.4;
-	}
-	.member-top {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
+		background: var(--color-surface-med);
+		padding: 0.625rem 0.75rem;
+		transition: opacity 0.15s;
+	}
+	@media (min-width: 640px) {
+		.member-row {
+			gap: 0.75rem;
+			padding: 0.75rem 1rem;
+		}
+	}
+	/* R2: dim deselected */
+	.member-row.inactive {
+		opacity: 0.3;
 	}
 	.checkbox-label {
 		display: flex;
 		align-items: center;
 		cursor: pointer;
+		flex-shrink: 0;
 	}
 	.member-checkbox {
 		accent-color: var(--color-primary);
@@ -177,24 +200,25 @@
 	}
 	.member-name {
 		color: var(--color-text);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		flex: 1;
-	}
-	.member-inputs {
-		display: flex;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-		padding-left: 2rem;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.corp-select {
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
-		padding: 0.5rem;
-		font-size: 1rem;
-		flex: 1;
+		padding: 0.4rem;
+		font-size: 0.8rem;
+		flex: 1.5;
 		min-width: 0;
 		outline: none;
 		font-family: inherit;
+	}
+	.corp-select:disabled {
+		opacity: 0.4;
 	}
 	.corp-select:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
@@ -202,26 +226,32 @@
 	.points-input {
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
-		padding: 0.5rem;
-		font-size: 1rem;
-		width: 4.5rem;
+		padding: 0.4rem;
+		font-size: 0.9rem;
+		width: 3.5rem;
 		flex-shrink: 0;
 		text-align: right;
 		outline: none;
 		font-family: inherit;
 	}
+	.points-input:disabled {
+		opacity: 0.4;
+	}
 	.points-input:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
 	}
+	/* ELO preview — always occupies space to prevent shift */
 	.elo-preview {
 		font-weight: 700;
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		color: var(--color-text-muted);
 		width: 2.75rem;
 		text-align: right;
 		flex-shrink: 0;
 		letter-spacing: 0.05em;
-		align-self: center;
+	}
+	.elo-preview.hidden {
+		visibility: hidden;
 	}
 	.elo-preview.pos { color: var(--color-primary); }
 	.elo-preview.neg { color: var(--color-neg-elo); }
@@ -242,5 +272,20 @@
 	}
 	@media (min-width: 640px) {
 		.submit-btn { width: auto; }
+	}
+	@media (max-width: 639px) {
+		.member-row {
+			flex-wrap: wrap;
+		}
+		.member-name {
+			flex-basis: calc(100% - 2.5rem);
+		}
+		.corp-select {
+			flex: 1;
+			margin-left: 2rem;
+		}
+		.points-input {
+			width: 3.5rem;
+		}
 	}
 </style>

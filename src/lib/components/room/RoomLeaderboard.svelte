@@ -1,6 +1,9 @@
 <script lang="ts">
 	import EloChart from "$lib/components/EloChart.svelte";
 	import type { PlayerStat } from "$lib/playerStats";
+	import { stagger } from "$lib/gsap/stagger";
+	import { counter } from "$lib/gsap/counter";
+	import { animate } from "$lib/gsap/animate";
 
 	type Member = { id: string; displayName: string; elo: number };
 	type ChartEntry = { memberId: string; displayName: string; points: { x: number; y: number }[] };
@@ -32,7 +35,7 @@
 		<h2 class="section-heading lb-heading">LEADERBOARD</h2>
 		<span class="elo-mode-badge">{room.eloMode === "position" ? "RANK" : "VP"}</span>
 	</div>
-	<ol class="leaderboard">
+	<ol class="leaderboard" use:stagger={{ selector: ".lb-row", y: 15, duration: 0.4, staggerDelay: 0.06 }}>
 		{#each ranked as member, i (member.id)}
 			{@const stat = playerStats.find((p) => p.memberId === member.id)}
 			<li class="lb-row">
@@ -40,7 +43,7 @@
 					<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
 					<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
 					<span class="lb-name">{member.displayName}</span>
-					<span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
+					<span class="lb-elo" class:leader={i === 0} use:counter={{ target: member.elo, duration: 1.2 }}>{member.elo}</span>
 					<span class="lb-chevron">{openRows.has(member.id) ? "▲" : "▼"}</span>
 				</button>
 				{#if openRows.has(member.id) && stat}
@@ -61,7 +64,7 @@
 </section>
 
 {#if chartData.length > 0}
-	<section class="section">
+	<section class="section" use:animate={{ y: 20, delay: 0.3, scrollTrigger: true }}>
 		<h2 class="section-heading">ELO HISTORY</h2>
 		<EloChart {chartData} />
 	</section>

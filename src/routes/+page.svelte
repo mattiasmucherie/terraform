@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
 	import type { PageData, ActionData } from "./$types";
+	import { animate } from "$lib/gsap/animate";
+	import { counter } from "$lib/gsap/counter";
+	import { stagger } from "$lib/gsap/stagger";
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let hasRooms = $derived(data.rooms.length > 0);
@@ -28,14 +31,14 @@
 		</nav>
 
 		<main class="dash-content">
-			<header class="dash-header">
+			<header class="dash-header" use:animate={{ y: 15, duration: 0.4 }}>
 				<h2 class="section-label">ACTIVE COLONIES</h2>
-				<span class="section-count">{data.rooms.length}</span>
+				<span class="section-count" use:counter={{ target: data.rooms.length }}>{data.rooms.length}</span>
 			</header>
 
-			<section class="rooms-grid">
-				{#each data.rooms as r, i (r.name)}
-					<a href="/rooms/{r.name}" class="room-card" style="animation-delay: {i * 80}ms">
+			<section class="rooms-grid" use:stagger={{ selector: ".room-card", y: 25, duration: 0.5, staggerDelay: 0.1 }}>
+				{#each data.rooms as r (r.name)}
+					<a href="/rooms/{r.name}" class="room-card">
 						<div class="card-accent"></div>
 						<div class="card-body">
 							<div class="card-top">
@@ -45,11 +48,11 @@
 							<div class="card-readouts">
 								<span class="room-meta">
 									<span class="readout-label">MEMBERS</span>
-									<span class="readout-val">{r.memberCount}</span>
+									<span class="readout-val" use:counter={{ target: r.memberCount, duration: 0.8 }}>{r.memberCount}</span>
 								</span>
 								<span class="room-meta">
 									<span class="readout-label">GAMES</span>
-									<span class="readout-val">{r.gameCount}</span>
+									<span class="readout-val" use:counter={{ target: r.gameCount, duration: 1 }}>{r.gameCount}</span>
 								</span>
 								{#if r.lastPlayed}
 									<span class="room-meta">
@@ -63,7 +66,7 @@
 				{/each}
 			</section>
 
-			<section class="command-section">
+			<section class="command-section" use:animate={{ y: 30, duration: 0.6, delay: 0.4 }}>
 				<div class="command-panel">
 					<h2 class="dash-forms-heading">COMMAND TERMINAL</h2>
 
@@ -271,7 +274,6 @@
 		text-decoration: none;
 		border-radius: 2px;
 		overflow: hidden;
-		animation: fadeSlideUp 0.4s ease both;
 		transition: box-shadow 0.3s ease, background-color 0.2s ease;
 	}
 	.room-card:hover {
@@ -395,17 +397,7 @@
 	@media (max-width: 639px) { .coord { display: none; } }
 
 	/* --- Animations --- */
-	@keyframes fadeSlideUp {
-		from {
-			opacity: 0;
-			transform: translateY(12px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-	@keyframes glowPulse {
+@keyframes glowPulse {
 		0%, 100% { text-shadow: 0 0 20px rgba(255, 144, 98, 0.4); }
 		50%      { text-shadow: 0 0 30px rgba(255, 144, 98, 0.6), 0 0 60px rgba(255, 144, 98, 0.15); }
 	}
@@ -548,9 +540,6 @@
 		}
 		.card-readouts {
 			gap: 1rem;
-		}
-		.room-card {
-			animation: none !important;
 		}
 	}
 </style>

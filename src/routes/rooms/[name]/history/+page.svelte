@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from "./$types";
 	import RoomHistory from "$lib/components/room/RoomHistory.svelte";
+	import { animate } from "$lib/gsap/animate";
 
 	let { data }: { data: PageData } = $props();
 </script>
@@ -9,7 +10,7 @@
 	<a href={data.roomPath} class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </nav>
 
-<h1 class="page-title">ALL GAMES</h1>
+<h1 class="page-title" use:animate={{ y: 15, duration: 0.4 }}>ALL GAMES</h1>
 
 <RoomHistory games={data.games} roomPath={data.roomPath} />
 

@@ -5,6 +5,7 @@
 	import RoomCorpStats from "$lib/components/room/RoomCorpStats.svelte";
 	import RoomHistory from "$lib/components/room/RoomHistory.svelte";
 	import RoomMapStats from "$lib/components/room/RoomMapStats.svelte";
+	import { animate } from "$lib/gsap/animate";
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let memberInput = $state("");
@@ -14,12 +15,12 @@
 	});
 </script>
 
-<nav class="page-nav">
+<nav class="page-nav" use:animate={{ y: 10, duration: 0.3 }}>
 	<a href="/" class="back-link">← ROOMS</a>
 	<a href="{data.roomPath}/games" class="action-link">LOG GAME →</a>
 </nav>
 
-<h1 class="page-title">{data.room.displayName}</h1>
+<h1 class="page-title" use:animate={{ y: 15, duration: 0.4, delay: 0.1 }}>{data.room.displayName}</h1>
 
 <RoomLeaderboard
 	members={data.members}
@@ -29,7 +30,7 @@
 />
 
 {#if data.corpStats.length > 0}
-	<section class="section">
+	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">CORPORATIONS</h2>
 		<RoomCorpStats
 			corpStats={data.corpStats}
@@ -41,14 +42,14 @@
 {/if}
 
 {#if data.mapStats.length > 0}
-	<section class="section">
+	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">MAPS</h2>
 		<RoomMapStats mapStats={data.mapStats} />
 	</section>
 {/if}
 
 {#if data.games.length > 0}
-	<section class="section">
+	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">HISTORY</h2>
 		<RoomHistory
 			games={data.games}
@@ -59,7 +60,7 @@
 	</section>
 {/if}
 
-<section class="section">
+<section class="section" use:animate={{ scrollTrigger: true }}>
 	<h2 class="section-heading">ADD MEMBER</h2>
 	<form method="post" action="?/addMember" use:enhance class="inline-form">
 		<input
@@ -80,7 +81,7 @@
 	{/if}
 </section>
 
-<section class="section">
+<section class="section" use:animate={{ scrollTrigger: true }}>
 	<h2 class="section-heading">ELO MODE</h2>
 	<form method="post" action="?/updateEloMode" use:enhance class="inline-form">
 		<select name="eloMode" class="mode-select">

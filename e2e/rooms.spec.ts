@@ -130,7 +130,7 @@ test.describe("room features", () => {
     await page.getByPlaceholder("Member name").fill("Alice");
     await page.getByRole("button", { name: "ADD" }).click();
     await expect(page.locator(".success-msg")).toContainText("Member added");
-    await expect(page.locator(".info-name")).toContainText("Alice");
+    await expect(page.locator(".lb-name")).toContainText("Alice");
   });
 
   test("duplicate member name shows error", async ({ page }) => {

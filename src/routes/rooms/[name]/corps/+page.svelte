@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from "./$types";
 	import RoomCorpStats from "$lib/components/room/RoomCorpStats.svelte";
+	import { animate } from "$lib/gsap/animate";
 
 	let { data }: { data: PageData } = $props();
 </script>
@@ -9,7 +10,7 @@
 	<a href={data.roomPath} class="back-link">← {data.room.displayName.toUpperCase()}</a>
 </nav>
 
-<h1 class="page-title">CORPORATIONS</h1>
+<h1 class="page-title" use:animate={{ y: 15, duration: 0.4 }}>CORPORATIONS</h1>
 
 <RoomCorpStats corpStats={data.corpStats} roomPath={data.roomPath} />
 

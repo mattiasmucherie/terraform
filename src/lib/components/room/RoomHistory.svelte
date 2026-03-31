@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
+	import { stagger } from "$lib/gsap/stagger";
 
 	type Score = {
 		memberId: string;
@@ -31,7 +32,7 @@
 </script>
 
 {#if games.length > 0}
-	<div class="history-grid">
+	<div class="history-grid" use:stagger={{ selector: ".history-card", y: 20, duration: 0.4, staggerDelay: 0.06 }}>
 		{#each games as g, i (g.id)}
 			<article class="history-card">
 				<div class="history-header">

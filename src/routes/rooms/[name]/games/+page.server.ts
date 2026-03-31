@@ -1,10 +1,9 @@
-import { error, redirect } from "@sveltejs/kit";
+import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { db } from "$lib/server/db";
 import { room, roomMember, game, gameScore, eloSnapshot } from "$lib/server/db/schema";
-import { eq, inArray } from "drizzle-orm";
+import { eq, desc, inArray } from "drizzle-orm";
 import { elo } from "$lib/elo";
-import { ALL_CORPORATIONS } from "$lib/corporations";
 
 export const load: PageServerLoad = async (event) => {
 	const roomName = event.params.name;
@@ -21,9 +20,27 @@ export const load: PageServerLoad = async (event) => {
 		.from(roomMember)
 		.where(eq(roomMember.roomName, roomName));
 
+	// R3: smart defaults — get last game's participants
+	const [lastGame] = await db
+		.select({ id: game.id })
+		.from(game)
+		.where(eq(game.roomName, roomName))
+		.orderBy(desc(game.playedAt))
+		.limit(1);
+
+	let lastPlayerIds: string[] = [];
+	if (lastGame) {
+		const scores = await db
+			.select({ memberId: gameScore.memberId })
+			.from(gameScore)
+			.where(eq(gameScore.gameId, lastGame.id));
+		lastPlayerIds = scores.map((s) => s.memberId);
+	}
+
 	return {
 		room: foundRoom,
 		members: members.map((m) => ({ id: m.id, displayName: m.name, elo: m.elo })),
+		lastPlayerIds,
 	};
 };
 
@@ -33,14 +50,15 @@ export const actions: Actions = {
 		const data = await event.request.formData();
 		const selectedIds = data.getAll("selectedMembers") as string[];
 
-		if (selectedIds.length < 2) error(400, "Need at least 2 players");
+		// R4: fail() instead of error() — preserve form state
+		if (selectedIds.length < 2) return fail(400, { message: "Need at least 2 players" });
 
 		const members = await db
 			.select({ id: roomMember.id, elo: roomMember.elo })
 			.from(roomMember)
 			.where(inArray(roomMember.id, selectedIds));
 
-		if (members.length < 2) error(400, "Need at least 2 players");
+		if (members.length < 2) return fail(400, { message: "Need at least 2 players" });
 
 		const [foundRoom] = await db.select().from(room).where(eq(room.name, roomName));
 		if (!foundRoom) error(404, "Room not found");
