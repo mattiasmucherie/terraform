@@ -1,42 +1,54 @@
-# sv
+# Terraform
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Terraforming Mars game tracker. Log games, track ELO, view corp and player stats.
 
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
+## Dev
 
 ```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@0.12.4 create --template minimal --types ts --add eslint prettier better-auth="demo:password" drizzle="database:sqlite+sqlite:better-sqlite3" --install npm terraform
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+## Deploying
 
-To create a production version of your app:
+### First deploy
 
 ```sh
+git clone <repo> terraform
+cd terraform
+npm ci
+cp .env.example .env   # fill in DATABASE_URL, COOKIE_SECRET, ORIGIN
 npm run build
+npm run db:migrate
+pm2 start ecosystem.config.js
+pm2 startup            # register PM2 with the system init (follow the printed command)
+pm2 save               # persist process list across reboots
 ```
 
-You can preview the production build with `npm run preview`.
+### Updating
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+git pull
+npm ci
+npm run build
+npm run db:migrate
+pm2 reload ecosystem.config.js
+```
+
+### .env vars
+
+| Var | Required | Notes |
+|-----|----------|-------|
+| `DATABASE_URL` | yes | Path to SQLite file, e.g. `local.db` |
+| `COOKIE_SECRET` | yes | Random string, min 32 chars |
+| `ORIGIN` | yes | Public URL, e.g. `https://example.com` — required for CSRF |
+| `PORT` | no | Defaults to `3000` |
+
+### PM2 commands
+
+```sh
+pm2 status                        # check process status
+pm2 logs terraform                # tail logs
+pm2 reload ecosystem.config.js    # zero-downtime restart (use on deploys)
+pm2 restart ecosystem.config.js   # hard restart (use if reload hangs)
+```
