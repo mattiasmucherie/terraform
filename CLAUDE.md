@@ -2,7 +2,10 @@
 - Start the dev server: npm run dev
 
 ### Testing
-No unit nor no e2e tests.
+- e2e test by running: npm run test:e2e
+
+## Design
+Look at DESIGN.md
 
 ### Code style
 - Use double quote
