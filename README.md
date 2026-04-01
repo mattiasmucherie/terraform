@@ -46,9 +46,11 @@ pm2 reload ecosystem.config.js
 
 ### Backups
 
-Schedule a nightly backup via cron (`crontab -e`):
+Schedule a nightly backup by adding a cron entry on the server:
 
 ```sh
+crontab -e
+# add this line (replace /path/to/app):
 0 2 * * * cd /path/to/app && node --env-file=.env scripts/backup.js >> backups/backup.log 2>&1
 ```
 
