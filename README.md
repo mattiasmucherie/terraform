@@ -44,6 +44,18 @@ pm2 reload ecosystem.config.js
 | `ORIGIN` | yes | Public URL, e.g. `https://example.com` — required for CSRF |
 | `PORT` | no | Defaults to `3000` |
 
+### Backups
+
+Schedule a nightly backup via cron (`crontab -e`):
+
+```sh
+0 2 * * * cd /path/to/app && node --env-file=.env scripts/backup.js >> backups/backup.log 2>&1
+```
+
+Run manually: `npm run db:backup`
+
+Backups are stored in `backups/` as timestamped `.db` files and pruned after 7 days.
+
 ### PM2 commands
 
 ```sh
