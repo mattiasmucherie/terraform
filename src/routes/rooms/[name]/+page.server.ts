@@ -7,6 +7,7 @@ import { computeCorpStats } from "$lib/corpStats";
 import { computePlayerStats } from "$lib/playerStats";
 import { computeMapStats } from "$lib/mapStats";
 import { deriveCurrentElos } from "$lib/server/eloReplay";
+import { computeFormBadges } from "$lib/formBadge";
 
 export const load: PageServerLoad = async (event) => {
 	const roomName = event.params.name;
@@ -91,6 +92,9 @@ export const load: PageServerLoad = async (event) => {
 		}))
 		: [];
 
+	const formBadges = computeFormBadges(gamesWithScores);
+	const memberForms = Object.fromEntries(formBadges);
+
 	return {
 		room: foundRoom,
 		roomPath: `/rooms/${roomName}`,
@@ -105,6 +109,7 @@ export const load: PageServerLoad = async (event) => {
 		corpStats: corpStats.slice(0, 3),
 		totalCorps,
 		playerStats,
+		memberForms,
 		mapStats,
 	};
 };

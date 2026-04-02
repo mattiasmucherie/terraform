@@ -13,11 +13,13 @@
 		playerStats,
 		chartData,
 		room,
+		memberForms,
 	}: {
 		members: Member[];
 		playerStats: PlayerStat[];
 		chartData: ChartEntry[];
 		room: { eloMode: string };
+		memberForms?: Record<string, ("W" | "L" | "·")[]>;
 	} = $props();
 
 	let ranked = $derived([...members].sort((a, b) => b.elo - a.elo));
@@ -43,6 +45,21 @@
 					<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
 					<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
 					<span class="lb-name">{member.displayName}</span>
+					{#if memberForms}
+						{@const form = memberForms[member.id] ?? ["·", "·", "·", "·", "·"]}
+						<span
+							class="form-badge"
+							aria-label="Recent form: {form.map((s) => (s === '·' ? '-' : s)).join(' ')}"
+						>
+							{#each form as slot}
+								<span
+									class="form-slot"
+									class:win={slot === "W"}
+									class:loss={slot === "L"}
+								>{slot}</span>
+							{/each}
+						</span>
+					{/if}
 					<span class="lb-elo" class:leader={i === 0} use:counter={{ target: member.elo, duration: 1.2 }}>{member.elo}</span>
 					<span class="lb-chevron">{openRows.has(member.id) ? "▲" : "▼"}</span>
 				</button>
@@ -184,4 +201,18 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	.form-badge {
+		display: flex;
+		flex-shrink: 0;
+	}
+	.form-slot {
+		display: inline-block;
+		font-size: 0.6rem;
+		font-weight: 700;
+		color: var(--color-text-muted);
+		width: 0.75rem;
+		text-align: center;
+	}
+	.form-slot.win  { color: var(--color-pos-elo); }
+	.form-slot.loss { color: var(--color-neg-elo); }
 </style>

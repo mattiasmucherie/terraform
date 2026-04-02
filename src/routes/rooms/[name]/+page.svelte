@@ -27,6 +27,7 @@
 	playerStats={data.playerStats}
 	chartData={data.chartData}
 	room={data.room}
+	memberForms={data.memberForms}
 />
 
 {#if data.corpStats.length > 0}

@@ -357,3 +357,46 @@ test.describe("game edit and delete", () => {
     await expect(page.locator(".score-pts").first()).toContainText(scoresBefore!.trim());
   });
 });
+
+test.describe("form badge", () => {
+  test("new room member with no games shows 5 dots", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice"]);
+    // No games — all 5 slots should be ·
+    const slots = page.locator(".form-slot");
+    await expect(slots).toHaveCount(5);
+    for (let i = 0; i < 5; i++) {
+      await expect(slots.nth(i)).toHaveText("·");
+    }
+  });
+
+  test("3 consecutive wins shows ··WWW", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    // Alice wins all 3 games (higher VP)
+    await logGame(page, slug, [{ vp: 90 }, { vp: 50 }]);
+    await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 55 }]);
+
+    // First leaderboard row should be Alice (highest ELO after 3 wins)
+    // Her form badge should be · · W W W
+    const aliceSlots = page.locator(".lb-row").first().locator(".form-slot");
+    await expect(aliceSlots).toHaveCount(5);
+    await expect(aliceSlots.nth(0)).toHaveText("·");
+    await expect(aliceSlots.nth(1)).toHaveText("·");
+    await expect(aliceSlots.nth(2)).toHaveText("W");
+    await expect(aliceSlots.nth(3)).toHaveText("W");
+    await expect(aliceSlots.nth(4)).toHaveText("W");
+  });
+
+  test("1 win shows ····W", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 60 }]);
+
+    // Alice won, 1 game only
+    const aliceSlots = page.locator(".lb-row").first().locator(".form-slot");
+    await expect(aliceSlots.nth(0)).toHaveText("·");
+    await expect(aliceSlots.nth(1)).toHaveText("·");
+    await expect(aliceSlots.nth(2)).toHaveText("·");
+    await expect(aliceSlots.nth(3)).toHaveText("·");
+    await expect(aliceSlots.nth(4)).toHaveText("W");
+  });
+});
