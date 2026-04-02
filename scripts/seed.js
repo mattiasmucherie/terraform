@@ -83,7 +83,7 @@ const games = [
   { day: 3, scores: [[B, 95], [C, 42], [A, 41]] },
 ];
 
-const insertGame = db.prepare("INSERT INTO game (id, room_name, played_at, map) VALUES (?, ?, ?, ?)");
+const insertGame = db.prepare("INSERT INTO game (id, room_name, played_at, map, elo_mode) VALUES (?, ?, ?, ?, ?)");
 const insertScore = db.prepare("INSERT INTO game_score (game_id, member_id, points, elo_delta, corporation) VALUES (?, ?, ?, ?, ?)");
 const insertSnapshot = db.prepare("INSERT INTO elo_snapshot (member_id, game_id, elo_before, elo_after) VALUES (?, ?, ?, ?)");
 
@@ -96,7 +96,7 @@ for (const g of games) {
   const currentElos = memberIds.map((id) => ratings[id]);
   const newElos = elo(currentElos, vps, "vp");
 
-  insertGame.run(gameId, "dev-room", daysAgo(g.day), pick(maps));
+  insertGame.run(gameId, "dev-room", daysAgo(g.day), pick(maps), "vp");
 
   for (let i = 0; i < memberIds.length; i++) {
     const mid = memberIds[i];
@@ -107,11 +107,6 @@ for (const g of games) {
     ratings[mid] = newElo;
   }
 }
-
-const updateElo = db.prepare("UPDATE room_member SET elo = ? WHERE id = ?");
-updateElo.run(ratings[A], A);
-updateElo.run(ratings[B], B);
-updateElo.run(ratings[C], C);
 
 console.log(`Seeded:
   Room: dev-room (password: "password")

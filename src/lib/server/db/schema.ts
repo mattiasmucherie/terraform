@@ -18,7 +18,6 @@ export const roomMember = sqliteTable("room_member", {
 	joinedAt: integer("joined_at", { mode: "timestamp_ms" })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 		.notNull(),
-	elo: integer("elo").notNull().default(1000),
 }, (table) => [
 	uniqueIndex("room_member_room_name").on(table.roomName, table.name),
 ]);
@@ -29,6 +28,7 @@ export const game = sqliteTable("game", {
 	playedAt: integer("played_at", { mode: "timestamp_ms" })
 		.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`).notNull(),
 	map: text("map"),
+	eloMode: text("elo_mode").notNull().default("vp"),
 });
 
 export const gameScore = sqliteTable("game_score", {

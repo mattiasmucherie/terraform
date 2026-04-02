@@ -12,7 +12,7 @@
 
 <h1 class="page-title" use:animate={{ y: 15, duration: 0.4 }}>ALL GAMES</h1>
 
-<RoomHistory games={data.games} roomPath={data.roomPath} />
+<RoomHistory games={data.games} roomPath={data.roomPath} editable={true} />
 
 <style>
 	.page-nav {
