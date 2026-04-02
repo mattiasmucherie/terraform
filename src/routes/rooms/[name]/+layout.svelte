@@ -11,7 +11,7 @@
 		<div class="nav-inner">
 			<a href="/" class="brand">
 				<span class="led"></span>
-				TERRAFORM
+				TERRARANKING
 			</a>
 			<span class="nav-status">SYSTEMS NOMINAL</span>
 		</div>

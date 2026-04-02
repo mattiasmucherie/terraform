@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Terraform Tracker</title>
+	<title>Terraranking</title>
 </svelte:head>
 
 {#if hasRooms}
@@ -23,7 +23,7 @@
 			<div class="nav-inner">
 				<span class="brand">
 					<span class="led"></span>
-					TERRAFORM
+					TERRARANKING
 				</span>
 				<span class="nav-status">SYSTEMS NOMINAL</span>
 			</div>
