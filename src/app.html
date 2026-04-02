@@ -2,10 +2,13 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 		<title>Terraranking</title>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<style>html { touch-action: manipulation; }</style>
+		<style>
+			html { touch-action: manipulation; }
+			input, select, textarea { font-size: max(1rem, 16px); }
+		</style>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
