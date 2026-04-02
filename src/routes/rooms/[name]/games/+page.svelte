@@ -9,6 +9,17 @@
 
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 
+	const MAPS = [
+		{ name: "Tharsis", slug: "tharsis" },
+		{ name: "Hellas", slug: "hellas" },
+		{ name: "Elysium", slug: "elysium" },
+		{ name: "Utopia Planitia", slug: "utopia-planitia" },
+		{ name: "Terra Cimmeria", slug: "terra-cimmeria" },
+		{ name: "Vastitas Borealis", slug: "vastitas-borealis" },
+		{ name: "Arabia Terra", slug: "arabia-terra" },
+	];
+	let selectedMap = $state("");
+
 	// R3: smart defaults — pre-select last game's players, or all if no history
 	const hasLastGame = data.lastPlayerIds.length > 0;
 	let selected = $state<Record<string, boolean>>(
@@ -39,18 +50,23 @@
 
 <form method="post" action="?/logGame" use:enhance>
 	<div class="meta-row" use:animate={{ y: 10, duration: 0.4, delay: 0.1 }}>
-		<div class="meta-field">
-			<label class="meta-label" for="map">MAP</label>
-			<select id="map" name="map" class="meta-input">
-				<option value="">— Select —</option>
-				<option>Tharsis</option>
-				<option>Hellas</option>
-				<option>Elysium</option>
-				<option>Utopia Planitia</option>
-				<option>Terra Cimmeria</option>
-				<option>Vastitas Borealis</option>
-				<option>Arabia Terra</option>
-			</select>
+		<div class="meta-field map-field">
+			<span class="meta-label">MAP</span>
+			<input type="hidden" name="map" value={selectedMap} />
+			<div class="map-picker" role="group" aria-label="Select map">
+				{#each MAPS as m (m.slug)}
+					<button
+						type="button"
+						class="map-card"
+						class:active={selectedMap === m.name}
+						onclick={() => selectedMap = selectedMap === m.name ? "" : m.name}
+						aria-pressed={selectedMap === m.name}
+					>
+						<img src="/illustrations/maps/{m.slug}.svg" alt={m.name} class="map-icon" />
+						<span class="map-name">{m.name}</span>
+					</button>
+				{/each}
+			</div>
 		</div>
 		<div class="meta-field">
 			<label class="meta-label" for="playedAt">DATE</label>
@@ -134,12 +150,64 @@
 	}
 	.meta-row {
 		display: flex;
+		flex-direction: column;
 		gap: 1rem;
 		margin-bottom: 1.5rem;
 	}
 	.meta-field {
-		flex: 1;
 		min-width: 0;
+	}
+	.map-field {
+		width: 100%;
+	}
+	.map-picker {
+		display: flex;
+		gap: 0.4rem;
+		overflow-x: auto;
+		padding-bottom: 0.25rem;
+		scrollbar-width: none;
+	}
+	.map-picker::-webkit-scrollbar {
+		display: none;
+	}
+	.map-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.5rem 0.4rem 0.4rem;
+		background: var(--color-surface-lowest);
+		border: 1px solid transparent;
+		border-radius: 2px;
+		cursor: pointer;
+		flex-shrink: 0;
+		width: 4.5rem;
+		transition: border-color 0.15s, background-color 0.15s;
+	}
+	.map-card:hover {
+		border-color: var(--color-outline-variant);
+		background: var(--color-surface-med);
+	}
+	.map-card.active {
+		border-color: var(--color-primary);
+		background: var(--color-surface-med);
+		box-shadow: 0 0 10px var(--color-primary-glow);
+	}
+	.map-icon {
+		width: 40px;
+		height: 40px;
+	}
+	.map-name {
+		font-size: 0.5rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+		text-align: center;
+		line-height: 1.2;
+	}
+	.map-card.active .map-name {
+		color: var(--color-primary);
 	}
 	.meta-label {
 		display: block;

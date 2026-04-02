@@ -10,7 +10,7 @@
 	<nav class="navbar">
 		<div class="nav-inner">
 			<a href="/" class="brand">
-				<span class="led"></span>
+				<img src="/favicon.svg" alt="" class="brand-icon" aria-hidden="true" />
 				TERRARANKING
 			</a>
 			<span class="nav-status">SYSTEMS NOMINAL</span>
@@ -64,6 +64,11 @@
 	}
 	@media (min-width: 640px) {
 		.nav-inner { padding: 1rem 2rem; }
+	}
+	.brand-icon {
+		width: 22px;
+		height: 22px;
+		flex-shrink: 0;
 	}
 	.brand {
 		display: flex;

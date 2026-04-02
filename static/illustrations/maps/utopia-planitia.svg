@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Utopia Planitia — vast flat plains -->
+  <!-- Horizon line -->
+  <line x1="5" y1="46" x2="75" y2="46" stroke="#c94e28" stroke-width="1.8"/>
+  <!-- Faint atmospheric glow above horizon -->
+  <rect x="5" y="38" width="70" height="8" fill="url(#uglow)" opacity="0.3"/>
+  <!-- Surface dot grid (hexagonal arrangement) -->
+  <circle cx="15" cy="55" r="1.5" fill="#ff9062" opacity="0.4"/>
+  <circle cx="28" cy="58" r="1.5" fill="#ff9062" opacity="0.35"/>
+  <circle cx="41" cy="55" r="1.5" fill="#ff9062" opacity="0.4"/>
+  <circle cx="54" cy="58" r="1.5" fill="#ff9062" opacity="0.35"/>
+  <circle cx="67" cy="55" r="1.5" fill="#ff9062" opacity="0.4"/>
+  <circle cx="21" cy="65" r="1.5" fill="#ff9062" opacity="0.3"/>
+  <circle cx="34" cy="68" r="1.5" fill="#ff9062" opacity="0.25"/>
+  <circle cx="47" cy="65" r="1.5" fill="#ff9062" opacity="0.3"/>
+  <circle cx="60" cy="68" r="1.5" fill="#ff9062" opacity="0.25"/>
+  <!-- Far distance haze lines -->
+  <line x1="5" y1="42" x2="75" y2="42" stroke="#ff9062" stroke-width="0.5" opacity="0.15"/>
+  <line x1="5" y1="39" x2="75" y2="39" stroke="#ff9062" stroke-width="0.5" opacity="0.08"/>
+</svg>

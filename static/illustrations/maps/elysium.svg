@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Elysium — single tall stratovolcano -->
+  <!-- Main volcanic cone -->
+  <polygon points="40,12 10,68 70,68" fill="#c94e28"/>
+  <!-- Lighter face highlight -->
+  <polygon points="40,12 40,68 70,68" fill="#e8724a" opacity="0.6"/>
+  <!-- Lava flow lines -->
+  <line x1="40" y1="22" x2="22" y2="62" stroke="#9b3318" stroke-width="1" opacity="0.5"/>
+  <line x1="40" y1="22" x2="58" y2="62" stroke="#9b3318" stroke-width="1" opacity="0.5"/>
+  <line x1="40" y1="32" x2="30" y2="62" stroke="#9b3318" stroke-width="0.8" opacity="0.35"/>
+  <!-- Caldera at summit -->
+  <ellipse cx="40" cy="14" rx="4" ry="3" fill="#140d09" opacity="0.8"/>
+  <!-- Ground line -->
+  <line x1="5" y1="68" x2="75" y2="68" stroke="#ff9062" stroke-width="1" opacity="0.35"/>
+</svg>

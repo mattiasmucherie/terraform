@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Vastitas Borealis — polar ice cap region -->
+  <!-- Southern terrain -->
+  <rect x="0" y="44" width="80" height="36" fill="#1e1008" rx="0"/>
+  <!-- Polar ice cap (upper hemisphere) -->
+  <path d="M 6,44 A 34,34 0 0,1 74,44 Z" fill="#e8d4c8" opacity="0.9"/>
+  <!-- Ice texture lines -->
+  <path d="M 20,44 A 20,20 0 0,1 60,44 Z" fill="none" stroke="#c0a090" stroke-width="0.8" opacity="0.4"/>
+  <path d="M 30,44 A 10,10 0 0,1 50,44 Z" fill="none" stroke="#c0a090" stroke-width="0.6" opacity="0.3"/>
+  <!-- Boundary line between ice and terrain -->
+  <line x1="6" y1="44" x2="74" y2="44" stroke="#ff9062" stroke-width="1.5" opacity="0.6"/>
+  <!-- Surface cracks in terrain -->
+  <line x1="15" y1="52" x2="28" y2="60" stroke="#c94e28" stroke-width="0.8" opacity="0.5"/>
+  <line x1="45" y1="54" x2="58" y2="65" stroke="#c94e28" stroke-width="0.8" opacity="0.5"/>
+  <line x1="30" y1="65" x2="50" y2="72" stroke="#c94e28" stroke-width="0.8" opacity="0.4"/>
+</svg>

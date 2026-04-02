@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Three shield volcanoes of Tharsis -->
+  <!-- Left volcano -->
+  <polygon points="14,65 26,42 38,65" fill="#c94e28" opacity="0.85"/>
+  <!-- Center volcano (Olympus Mons — tallest) -->
+  <polygon points="28,65 42,18 56,65" fill="#e8724a"/>
+  <!-- Right volcano -->
+  <polygon points="46,65 58,44 70,65" fill="#c94e28" opacity="0.85"/>
+  <!-- Ground line -->
+  <line x1="5" y1="65" x2="75" y2="65" stroke="#ff9062" stroke-width="1" opacity="0.35"/>
+  <!-- Caldera dots on center peak -->
+  <circle cx="42" cy="20" r="2.5" fill="#140d09" opacity="0.7"/>
+</svg>

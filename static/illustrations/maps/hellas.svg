@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- Hellas impact basin — concentric rings -->
+  <!-- Outer ejecta ring -->
+  <circle cx="40" cy="40" r="34" fill="none" stroke="#9b3318" stroke-width="1" opacity="0.4"/>
+  <!-- Crater rim -->
+  <circle cx="40" cy="40" r="28" fill="none" stroke="#c94e28" stroke-width="2"/>
+  <!-- Basin interior -->
+  <circle cx="40" cy="40" r="20" fill="#1a0e08"/>
+  <!-- Inner basin ring -->
+  <circle cx="40" cy="40" r="13" fill="none" stroke="#ff9062" stroke-width="1" opacity="0.5"/>
+  <!-- Basin floor -->
+  <circle cx="40" cy="40" r="6" fill="#2a1a0f"/>
+</svg>
