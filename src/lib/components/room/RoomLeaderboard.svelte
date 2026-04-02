@@ -203,14 +203,14 @@
 	}
 	.form-badge {
 		display: flex;
-		gap: 0.15rem;
 		flex-shrink: 0;
 	}
 	.form-slot {
+		display: inline-block;
 		font-size: 0.6rem;
 		font-weight: 700;
 		color: var(--color-text-muted);
-		width: 0.65rem;
+		width: 0.75rem;
 		text-align: center;
 	}
 	.form-slot.win  { color: var(--color-pos-elo); }
