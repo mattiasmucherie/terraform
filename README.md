@@ -28,12 +28,10 @@ pm2 save               # persist process list across reboots
 ### Updating
 
 ```sh
-git pull
-npm ci
-npm run build
-npm run db:migrate
-pm2 reload ecosystem.config.js
+./deploy.sh
 ```
+
+This backs up the DB, pulls latest, installs, builds, migrates, and reloads PM2. Stops on any failure.
 
 ### .env vars
 
