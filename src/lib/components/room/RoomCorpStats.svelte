@@ -22,8 +22,7 @@
 				<th class="corp-th corp-name-col">CORP</th>
 				<th class="corp-th">PLAYED</th>
 				<th class="corp-th">WIN%</th>
-				<th class="corp-th">AVG VP</th>
-				<th class="corp-th">AVG ELO</th>
+				<th class="corp-th corp-top-col">TOP</th>
 			</tr>
 		</thead>
 		<tbody use:stagger={{ selector: "tr", y: 10, duration: 0.3, staggerDelay: 0.05 }}>
@@ -32,10 +31,7 @@
 					<td class="corp-name">{row.corp}</td>
 					<td class="corp-cell">{row.played}</td>
 					<td class="corp-cell corp-winrate">{row.adjustedWinRate}%</td>
-					<td class="corp-cell">{row.avgScore}</td>
-					<td class="corp-cell" class:pos={row.avgEloDelta > 0} class:neg={row.avgEloDelta < 0}>
-						{row.avgEloDelta > 0 ? "+" : ""}{row.avgEloDelta}
-					</td>
+					<td class="corp-cell corp-top">{row.topPlayer ?? "—"}</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -92,8 +88,16 @@
 	.corp-winrate {
 		color: var(--color-primary);
 	}
-	.corp-cell.pos { color: var(--color-pos-elo); }
-	.corp-cell.neg { color: var(--color-neg-elo); }
+	.corp-top-col {
+		text-align: left;
+	}
+	.corp-top {
+		text-align: left;
+		max-width: 6rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.show-more-link {
 		display: inline-block;
 		margin-top: 0.75rem;

@@ -30,6 +30,18 @@
 	memberForms={data.memberForms}
 />
 
+{#if data.games.length > 0}
+	<section class="section" use:animate={{ scrollTrigger: true }}>
+		<h2 class="section-heading">HISTORY</h2>
+		<RoomHistory
+			games={data.games}
+			totalGames={data.totalGames}
+			roomPath={data.roomPath}
+			preview
+		/>
+	</section>
+{/if}
+
 {#if data.corpStats.length > 0}
 	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">CORPORATIONS</h2>
@@ -46,18 +58,6 @@
 	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">MAPS</h2>
 		<RoomMapStats mapStats={data.mapStats} />
-	</section>
-{/if}
-
-{#if data.games.length > 0}
-	<section class="section" use:animate={{ scrollTrigger: true }}>
-		<h2 class="section-heading">HISTORY</h2>
-		<RoomHistory
-			games={data.games}
-			totalGames={data.totalGames}
-			roomPath={data.roomPath}
-			preview
-		/>
 	</section>
 {/if}
 

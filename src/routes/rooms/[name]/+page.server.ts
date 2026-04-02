@@ -60,7 +60,8 @@ export const load: PageServerLoad = async (event) => {
 	}));
 
 	const totalGames = games.length;
-	const corpStats = computeCorpStats(allScores);
+	const namedScores = allScores.map((s) => ({ ...s, memberName: memberMap.get(s.memberId) ?? s.memberId }));
+	const corpStats = computeCorpStats(namedScores);
 	const totalCorps = corpStats.length;
 	const playerStats = computePlayerStats(allScores);
 	const membersForStats = members.map((m) => ({ id: m.id, displayName: m.name }));
