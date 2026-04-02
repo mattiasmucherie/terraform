@@ -56,6 +56,16 @@ Run manually: `npm run db:backup`
 
 Backups are stored in `backups/` as timestamped `.db` files and pruned after 7 days.
 
+### Log rotation
+
+Run once on the server to prevent logs filling the disk:
+
+```sh
+pm2 install pm2-logrotate
+pm2 set pm2-logrotate:max_size 10M
+pm2 set pm2-logrotate:retain 7
+```
+
 ### PM2 commands
 
 ```sh
