@@ -9,6 +9,47 @@
 
 	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
 
+	const CORP_LIST = Object.values(CORPORATIONS).flat();
+
+	let corpInputs = $state<Record<string, string>>(
+		Object.fromEntries(data.members.map((m) => [m.id, ""]))
+	);
+	let corpOpenMap = $state<Record<string, boolean>>(
+		Object.fromEntries(data.members.map((m) => [m.id, false]))
+	);
+	let corpFocusIdx = $state<Record<string, number>>(
+		Object.fromEntries(data.members.map((m) => [m.id, -1]))
+	);
+
+	function getCorpSuggestions(memberId: string): string[] {
+		const q = (corpInputs[memberId] ?? "").toLowerCase().trim();
+		if (!q) return [];
+		return CORP_LIST.filter((c) => c.toLowerCase().includes(q)).slice(0, 8);
+	}
+
+	function selectCorp(memberId: string, corp: string) {
+		corpInputs[memberId] = corp;
+		corpOpenMap[memberId] = false;
+		corpFocusIdx[memberId] = -1;
+	}
+
+	function handleCorpKeydown(e: KeyboardEvent, memberId: string) {
+		const suggestions = getCorpSuggestions(memberId);
+		if (!corpOpenMap[memberId] || suggestions.length === 0) return;
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			corpFocusIdx[memberId] = Math.min(corpFocusIdx[memberId] + 1, suggestions.length - 1);
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			corpFocusIdx[memberId] = Math.max(corpFocusIdx[memberId] - 1, -1);
+		} else if (e.key === "Enter" && corpFocusIdx[memberId] >= 0) {
+			e.preventDefault();
+			selectCorp(memberId, suggestions[corpFocusIdx[memberId]]);
+		} else if (e.key === "Escape") {
+			corpOpenMap[memberId] = false;
+		}
+	}
+
 	const MAPS = [
 		{ name: "Tharsis", slug: "tharsis" },
 		{ name: "Hellas", slug: "hellas" },
@@ -93,16 +134,37 @@
 					/>
 				</label>
 				<span class="member-name">{member.displayName}</span>
-				<select name="corp_{member.id}" class="corp-select" disabled={!selected[member.id]}>
-					<option value="">— Corp —</option>
-					{#each Object.entries(CORPORATIONS) as [expansion, corps]}
-						<optgroup label={expansion}>
-							{#each corps as corp}
-								<option value={corp}>{corp}</option>
-							{/each}
-						</optgroup>
-					{/each}
-				</select>
+				<div class="corp-wrapper">
+					<input
+						type="text"
+						name="corp_{member.id}"
+						class="corp-input"
+						value={corpInputs[member.id]}
+						oninput={(e) => { corpInputs[member.id] = e.currentTarget.value; corpOpenMap[member.id] = true; corpFocusIdx[member.id] = -1; }}
+						onfocus={() => { corpOpenMap[member.id] = !!corpInputs[member.id]; }}
+						onblur={() => setTimeout(() => { corpOpenMap[member.id] = false; }, 150)}
+						onkeydown={(e) => handleCorpKeydown(e, member.id)}
+						placeholder="Corp"
+						disabled={!selected[member.id]}
+						autocomplete="off"
+					/>
+					{#if corpOpenMap[member.id]}
+						{@const suggestions = getCorpSuggestions(member.id)}
+						{#if suggestions.length > 0}
+							<ul class="corp-dropdown">
+								{#each suggestions as corp, i (corp)}
+									<li
+										class="corp-option"
+										class:focused={corpFocusIdx[member.id] === i}
+										onmousedown={() => selectCorp(member.id, corp)}
+									>
+										{corp}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					{/if}
+				</div>
 				<input
 					type="number"
 					name="points_{member.id}"
@@ -279,21 +341,50 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.corp-select {
+	.corp-wrapper {
+		position: relative;
+		flex: 1.5;
+		min-width: 0;
+	}
+	.corp-input {
 		background: var(--color-surface-lowest);
 		color: var(--color-text);
 		padding: 0.4rem;
 		font-size: 0.8rem;
-		flex: 1.5;
-		min-width: 0;
+		width: 100%;
 		outline: none;
 		font-family: inherit;
 	}
-	.corp-select:disabled {
+	.corp-input:disabled {
 		opacity: 0.4;
 	}
-	.corp-select:focus {
+	.corp-input:focus {
 		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+	}
+	.corp-dropdown {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		background: var(--color-surface-high);
+		border: 1px solid var(--color-outline-variant);
+		z-index: 10;
+		max-height: 12rem;
+		overflow-y: auto;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.corp-option {
+		padding: 0.4rem 0.5rem;
+		font-size: 0.8rem;
+		color: var(--color-text);
+		cursor: pointer;
+	}
+	.corp-option:hover,
+	.corp-option.focused {
+		background: var(--color-surface-med);
+		color: var(--color-primary);
 	}
 	.points-input {
 		background: var(--color-surface-lowest);
@@ -369,7 +460,7 @@
 		.member-name {
 			flex-basis: calc(100% - 2.5rem);
 		}
-		.corp-select {
+		.corp-wrapper {
 			flex: 1;
 			margin-left: 2rem;
 		}
