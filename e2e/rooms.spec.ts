@@ -252,3 +252,108 @@ test.describe("game logging", () => {
     await expect(scores.nth(1)).toContainText("75");
   });
 });
+
+// Helper: log a game for the given slug with VP scores, returns to room page
+async function logGame(
+  page: import("@playwright/test").Page,
+  slug: string,
+  scores: { vp: number; mc?: number }[]
+) {
+  await page.goto(`/rooms/${slug}/games`);
+  const vpInputs = page.locator(".points-input");
+  const mcInputs = page.locator(".mc-input");
+  for (let i = 0; i < scores.length; i++) {
+    await vpInputs.nth(i).fill(String(scores[i].vp));
+    if (scores[i].mc !== undefined) {
+      await mcInputs.nth(i).fill(String(scores[i].mc));
+    }
+  }
+  await page.getByRole("button", { name: "SUBMIT" }).click();
+  await page.waitForURL(new RegExp(`/rooms/${slug}$`));
+}
+
+test.describe("game edit and delete", () => {
+  test("new member ELO defaults to 1000", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Fresh"]);
+    // No games played — ELO should show 1000
+    await expect(page.locator(".lb-elo").first()).toContainText("1000");
+  });
+
+  test("edit game VP score and verify score updates", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 60 }]);
+
+    // Navigate to history page
+    await page.goto(`/rooms/${slug}/history`);
+    await expect(page.locator(".history-card")).toBeVisible();
+
+    // Open edit for the first game card
+    await page.locator(".edit-toggle-btn").first().click();
+    await expect(page.locator(".edit-area")).toBeVisible();
+
+    // Change Alice's VP from 80 to 55 (now loses to Bob at 60)
+    const vpInput = page.locator(".edit-num").first();
+    await vpInput.fill("55");
+    await page.getByRole("button", { name: "SAVE" }).click();
+
+    // Wait for updated VP to appear (score order inverts: Bob 60 now first)
+    await expect(page.locator(".score-pts").first()).toContainText("60");
+  });
+
+  test("delete a game and verify history updates", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 60 }]);
+    await logGame(page, slug, [{ vp: 70 }, { vp: 75 }]);
+
+    await page.goto(`/rooms/${slug}/history`);
+    const cardsBefore = await page.locator(".history-card").count();
+    expect(cardsBefore).toBe(2);
+
+    // Open edit on first card and delete it
+    await page.locator(".edit-toggle-btn").first().click();
+    await page.locator(".delete-btn").click();
+    // Step 1: confirm
+    await page.getByRole("button", { name: "CONFIRM" }).click();
+    // Step 2: final confirm
+    await page.getByRole("button", { name: "YES, DELETE" }).click();
+
+    // Wait for the deleted game to disappear
+    await expect(page.locator(".history-card")).toHaveCount(1);
+  });
+
+  test("edit game corp field persists", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 60 }]);
+
+    await page.goto(`/rooms/${slug}/history`);
+    await page.locator(".edit-toggle-btn").first().click();
+    await expect(page.locator(".edit-area")).toBeVisible();
+
+    // Set corporation for first player
+    const corpInputs = page.locator(".edit-corp");
+    await corpInputs.first().fill("Helion");
+    await page.getByRole("button", { name: "SAVE" }).click();
+    await page.waitForURL(/\/history/);
+
+    // Corp name should appear in score row
+    await expect(page.locator(".score-corp").first()).toContainText("Helion");
+  });
+
+  test("cancel edit does not change scores", async ({ page }) => {
+    const slug = await createRoomWithMembers(page, ["Alice", "Bob"]);
+    await logGame(page, slug, [{ vp: 80 }, { vp: 60 }]);
+
+    await page.goto(`/rooms/${slug}/history`);
+    const scoresBefore = await page.locator(".score-pts").first().textContent();
+
+    await page.locator(".edit-toggle-btn").first().click();
+    const vpInput = page.locator(".edit-num").first();
+    await vpInput.fill("99");
+    await page.getByRole("button", { name: "CANCEL" }).first().click();
+
+    // Edit area should collapse
+    await expect(page.locator(".edit-area")).not.toBeVisible();
+    // Score unchanged
+    await expect(page.locator(".score-pts").first()).toContainText(scoresBefore!.trim());
+  });
+});

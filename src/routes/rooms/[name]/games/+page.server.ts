@@ -4,6 +4,7 @@ import { db } from "$lib/server/db";
 import { room, roomMember, game, gameScore, eloSnapshot } from "$lib/server/db/schema";
 import { eq, desc, inArray } from "drizzle-orm";
 import { elo } from "$lib/elo";
+import { deriveCurrentElos } from "$lib/server/eloReplay";
 
 export const load: PageServerLoad = async (event) => {
 	const roomName = event.params.name;
@@ -15,7 +16,6 @@ export const load: PageServerLoad = async (event) => {
 		.select({
 			id: roomMember.id,
 			name: roomMember.name,
-			elo: roomMember.elo,
 		})
 		.from(roomMember)
 		.where(eq(roomMember.roomName, roomName));
@@ -37,9 +37,11 @@ export const load: PageServerLoad = async (event) => {
 		lastPlayerIds = scores.map((s) => s.memberId);
 	}
 
+	const currentElos = await deriveCurrentElos(roomName);
+
 	return {
 		room: foundRoom,
-		members: members.map((m) => ({ id: m.id, displayName: m.name, elo: m.elo })),
+		members: members.map((m) => ({ id: m.id, displayName: m.name, elo: currentElos.get(m.id) ?? 1000 })),
 		lastPlayerIds,
 	};
 };
@@ -54,7 +56,7 @@ export const actions: Actions = {
 		if (selectedIds.length < 2) return fail(400, { message: "Need at least 2 players" });
 
 		const members = await db
-			.select({ id: roomMember.id, elo: roomMember.elo })
+			.select({ id: roomMember.id })
 			.from(roomMember)
 			.where(inArray(roomMember.id, selectedIds));
 
@@ -63,12 +65,14 @@ export const actions: Actions = {
 		const [foundRoom] = await db.select().from(room).where(eq(room.name, roomName));
 		if (!foundRoom) error(404, "Room not found");
 
+		const currentElos = await deriveCurrentElos(roomName);
+
 		const gameId = crypto.randomUUID();
 		const map = (data.get("map") as string | null)?.trim() || null;
 		const playedAtRaw = (data.get("playedAt") as string | null)?.trim();
 		const playedAtDate = playedAtRaw ? new Date(playedAtRaw) : new Date();
 		const playedAt = isNaN(playedAtDate.getTime()) ? new Date() : playedAtDate;
-		const currentElos = members.map((m) => m.elo);
+		const memberElos = members.map((m) => currentElos.get(m.id) ?? 1000);
 		const vps = members.map((m) =>
 			parseInt((data.get(`points_${m.id}`) as string) ?? "0", 10) || 0
 		);
@@ -81,22 +85,28 @@ export const actions: Actions = {
 			return raw ? parseInt(raw, 10) || null : null;
 		});
 		const eloMode = foundRoom.eloMode === "position" ? "position" : "vp";
-		const newElos = elo(currentElos, vps, eloMode, mcs);
+		const newElos = elo(memberElos, vps, eloMode, mcs);
 
 		db.transaction((tx) => {
-			tx.insert(game).values({ id: gameId, roomName, map, playedAt }).run();
+			tx.insert(game).values({ id: gameId, roomName, map, playedAt, eloMode }).run();
 			tx.insert(gameScore).values(
-				members.map((m, i) => ({ gameId, memberId: m.id, points: vps[i], megaCredits: mcs[i], eloDelta: Math.round(newElos[i]) - m.elo, corporation: corps[i] }))
+				members.map((m, i) => ({
+					gameId,
+					memberId: m.id,
+					points: vps[i],
+					megaCredits: mcs[i],
+					eloDelta: Math.round(newElos[i]) - memberElos[i],
+					corporation: corps[i],
+				}))
 			).run();
 			tx.insert(eloSnapshot).values(
-				members.map((m, i) => ({ memberId: m.id, gameId, eloBefore: m.elo, eloAfter: Math.round(newElos[i]) }))
+				members.map((m, i) => ({
+					memberId: m.id,
+					gameId,
+					eloBefore: memberElos[i],
+					eloAfter: Math.round(newElos[i]),
+				}))
 			).run();
-			members.forEach((m, i) => {
-				tx.update(roomMember)
-					.set({ elo: Math.round(newElos[i]) })
-					.where(eq(roomMember.id, m.id))
-					.run();
-			});
 		});
 
 		redirect(303, `/rooms/${roomName}`);

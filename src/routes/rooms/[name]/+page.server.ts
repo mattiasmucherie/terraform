@@ -6,6 +6,7 @@ import { eq, desc, asc, sql, inArray } from "drizzle-orm";
 import { computeCorpStats } from "$lib/corpStats";
 import { computePlayerStats } from "$lib/playerStats";
 import { computeMapStats } from "$lib/mapStats";
+import { deriveCurrentElos } from "$lib/server/eloReplay";
 
 export const load: PageServerLoad = async (event) => {
 	const roomName = event.params.name;
@@ -18,16 +19,17 @@ export const load: PageServerLoad = async (event) => {
 			id: roomMember.id,
 			name: roomMember.name,
 			joinedAt: roomMember.joinedAt,
-			elo: roomMember.elo,
 		})
 		.from(roomMember)
 		.where(eq(roomMember.roomName, roomName));
+
+	const currentElos = await deriveCurrentElos(roomName);
 
 	const games = await db
 		.select()
 		.from(game)
 		.where(eq(game.roomName, roomName))
-		.orderBy(desc(game.playedAt));
+		.orderBy(desc(game.playedAt), desc(game.id));
 
 	const allScores = games.length > 0
 		? await db
@@ -92,7 +94,11 @@ export const load: PageServerLoad = async (event) => {
 	return {
 		room: foundRoom,
 		roomPath: `/rooms/${roomName}`,
-		members: members.map((m) => ({ ...m, displayName: m.name })),
+		members: members.map((m) => ({
+			...m,
+			displayName: m.name,
+			elo: currentElos.get(m.id) ?? 1000,
+		})),
 		games: gamesWithScores.slice(0, 5),
 		totalGames,
 		chartData,
@@ -134,50 +140,5 @@ export const actions: Actions = {
 		await db.update(room).set({ eloMode: mode }).where(eq(room.name, roomName));
 
 		return { eloModeSuccess: true };
-	},
-
-	deleteLatestGame: async (event) => {
-		const roomName = event.params.name;
-
-		const [latestGame] = await db
-			.select()
-			.from(game)
-			.where(eq(game.roomName, roomName))
-			.orderBy(desc(game.playedAt), sql`rowid DESC`)
-			.limit(1);
-
-		if (!latestGame) error(404, "No game to delete");
-
-		const scores = await db
-			.select()
-			.from(gameScore)
-			.where(eq(gameScore.gameId, latestGame.id));
-
-		const snapshots = await db
-			.select()
-			.from(eloSnapshot)
-			.where(eq(eloSnapshot.gameId, latestGame.id));
-
-		const snapshotByMember = new Map(snapshots.map((s) => [s.memberId, s]));
-
-		db.transaction((tx) => {
-			for (const s of scores) {
-				const snap = snapshotByMember.get(s.memberId);
-				if (snap) {
-					tx.update(roomMember)
-						.set({ elo: snap.eloBefore })
-						.where(eq(roomMember.id, s.memberId))
-						.run();
-				} else {
-					tx.update(roomMember)
-						.set({ elo: sql`${roomMember.elo} - ${s.eloDelta}` })
-						.where(eq(roomMember.id, s.memberId))
-						.run();
-				}
-			}
-			tx.delete(game).where(eq(game.id, latestGame.id)).run();
-		});
-
-		redirect(303, `/rooms/${roomName}`);
 	},
 };

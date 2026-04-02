@@ -60,7 +60,7 @@
 	</section>
 {/if}
 
-<section class="section" use:animate={{ scrollTrigger: true }}>
+<section class="section" use:animate={{ y: 10, duration: 0.4, delay: 0.2 }}>
 	<h2 class="section-heading">ADD MEMBER</h2>
 	<form method="post" action="?/addMember" use:enhance class="inline-form">
 		<input
@@ -81,7 +81,7 @@
 	{/if}
 </section>
 
-<section class="section" use:animate={{ scrollTrigger: true }}>
+<section class="section" use:animate={{ y: 10, duration: 0.4, delay: 0.3 }}>
 	<h2 class="section-heading">ELO MODE</h2>
 	<form method="post" action="?/updateEloMode" use:enhance class="inline-form">
 		<select name="eloMode" class="mode-select">
