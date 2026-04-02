@@ -20,10 +20,6 @@
 	<a href="{data.roomPath}/games" class="action-link">LOG GAME →</a>
 </nav>
 
-<div class="room-banner">
-	<img src="/illustrations/mars-landscape.svg" alt="" class="room-banner-img" aria-hidden="true" />
-</div>
-
 <h1 class="page-title" use:animate={{ y: 15, duration: 0.4, delay: 0.1 }}>{data.room.displayName}</h1>
 
 <RoomLeaderboard
@@ -105,20 +101,6 @@
 
 
 <style>
-	.room-banner {
-		width: 100%;
-		height: 120px;
-		overflow: hidden;
-		border-radius: 2px;
-		margin-bottom: 1.5rem;
-	}
-	.room-banner-img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 50% 65%;
-		opacity: 0.55;
-	}
 	.page-nav {
 		display: flex;
 		align-items: center;

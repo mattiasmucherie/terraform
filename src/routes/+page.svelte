@@ -22,7 +22,7 @@
 		<nav class="dash-nav">
 			<div class="nav-inner">
 				<span class="brand">
-					<img src="/favicon.svg" alt="" class="brand-icon" aria-hidden="true" />
+					<span class="led"></span>
 					TERRARANKING
 				</span>
 				<span class="nav-status">SYSTEMS NOMINAL</span>
@@ -101,7 +101,7 @@
 
 		<span class="coord coord-tl">SEC: OLYMPUS-7</span>
 		<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
-		<img src="/illustrations/mars-landscape.svg" alt="" class="landscape-deco" aria-hidden="true" />
+
 	</div>
 {:else}
 	<!-- First-time visitor: full hero landing -->
@@ -140,7 +140,7 @@
 
 		<span class="coord coord-tl">SEC: OLYMPUS-7</span>
 		<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
-		<img src="/illustrations/mars-landscape.svg" alt="" class="landscape-deco" aria-hidden="true" />
+
 	</section>
 {/if}
 
@@ -185,20 +185,6 @@
 	}
 	@media (min-width: 640px) {
 		.nav-inner { padding: 1rem 2rem; }
-	}
-	.brand-icon {
-		width: 22px;
-		height: 22px;
-		flex-shrink: 0;
-	}
-	.landscape-deco {
-		position: absolute;
-		bottom: 0;
-		left: 0;
-		width: 100%;
-		pointer-events: none;
-		opacity: 0.45;
-		z-index: 0;
 	}
 	.brand {
 		display: flex;
