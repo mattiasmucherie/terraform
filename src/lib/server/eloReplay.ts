@@ -1,6 +1,6 @@
 import { db } from "$lib/server/db";
 import { game, gameScore, eloSnapshot } from "$lib/server/db/schema";
-import { eq, asc, inArray, and } from "drizzle-orm";
+import { eq, asc, inArray, and, sql } from "drizzle-orm";
 import { elo } from "$lib/elo";
 
 type Tx = typeof db;
@@ -26,6 +26,32 @@ export async function deriveCurrentElos(roomName: string): Promise<Map<string, n
 		current.set(row.memberId, row.eloAfter);
 	}
 	return current;
+}
+
+/**
+ * Returns both current ELO per member and full snapshot history for a room
+ * in a single query — used by the room overview page to avoid a double read.
+ */
+export async function deriveEloData(roomName: string): Promise<{
+	currentElos: Map<string, number>;
+	rawSnapshots: { memberId: string; eloAfter: number; gameId: string }[];
+}> {
+	const rows = await db
+		.select({
+			memberId: eloSnapshot.memberId,
+			eloAfter: eloSnapshot.eloAfter,
+			gameId: game.id,
+		})
+		.from(eloSnapshot)
+		.innerJoin(game, eq(game.id, eloSnapshot.gameId))
+		.where(eq(game.roomName, roomName))
+		.orderBy(asc(game.playedAt), asc(game.id));
+
+	const currentElos = new Map<string, number>();
+	for (const row of rows) {
+		currentElos.set(row.memberId, row.eloAfter);
+	}
+	return { currentElos, rawSnapshots: rows };
 }
 
 /**
@@ -94,7 +120,10 @@ export function replayEloFrom(tx: Tx, roomName: string, fromGameId: string): voi
 		scoresByGame.get(score.gameId)!.push(score);
 	}
 
-	// 4. Replay each game, update snapshots and elaDelta
+	// 4. Replay each game — compute ELOs sequentially, collect rows to write
+	const snapshotRows: { memberId: string; gameId: string; eloBefore: number; eloAfter: number }[] = [];
+	const scoreRows: { gameId: string; memberId: string; points: number; eloDelta: number }[] = [];
+
 	for (const g of replayGames) {
 		const scores = scoresByGame.get(g.id) ?? [];
 		if (scores.length === 0) continue;
@@ -112,19 +141,36 @@ export function replayEloFrom(tx: Tx, roomName: string, fromGameId: string): voi
 			const eloBefore = inputElos[i];
 			const eloAfter = Math.round(newElos[i]);
 
-			tx
-				.update(eloSnapshot)
-				.set({ eloBefore, eloAfter })
-				.where(and(eq(eloSnapshot.gameId, g.id), eq(eloSnapshot.memberId, memberId)))
-				.run();
-
-			tx
-				.update(gameScore)
-				.set({ eloDelta: eloAfter - eloBefore })
-				.where(and(eq(gameScore.gameId, g.id), eq(gameScore.memberId, memberId)))
-				.run();
+			snapshotRows.push({ memberId, gameId: g.id, eloBefore, eloAfter });
+			scoreRows.push({ gameId: g.id, memberId, points: scores[i].points, eloDelta: eloAfter - eloBefore });
 
 			currentElos.set(memberId, eloAfter);
 		}
+	}
+
+	// 5. Bulk write — 2 statements total regardless of replay range size
+	if (snapshotRows.length > 0) {
+		tx
+			.insert(eloSnapshot)
+			.values(snapshotRows)
+			.onConflictDoUpdate({
+				target: [eloSnapshot.memberId, eloSnapshot.gameId],
+				set: {
+					eloBefore: sql`excluded.elo_before`,
+					eloAfter: sql`excluded.elo_after`,
+				},
+			})
+			.run();
+	}
+
+	if (scoreRows.length > 0) {
+		tx
+			.insert(gameScore)
+			.values(scoreRows)
+			.onConflictDoUpdate({
+				target: [gameScore.gameId, gameScore.memberId],
+				set: { eloDelta: sql`excluded.elo_delta` },
+			})
+			.run();
 	}
 }

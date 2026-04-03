@@ -1,12 +1,12 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
 import { db } from "$lib/server/db";
-import { room, roomMember, game, gameScore, eloSnapshot } from "$lib/server/db/schema";
-import { eq, desc, asc, sql, inArray } from "drizzle-orm";
+import { room, roomMember, game, gameScore } from "$lib/server/db/schema";
+import { eq, desc, sql, inArray } from "drizzle-orm";
 import { computeCorpStats } from "$lib/corpStats";
 import { computePlayerStats } from "$lib/playerStats";
 import { computeMapStats } from "$lib/mapStats";
-import { deriveCurrentElos } from "$lib/server/eloReplay";
+import { deriveEloData } from "$lib/server/eloReplay";
 import { computeFormBadges } from "$lib/formBadge";
 
 export const load: PageServerLoad = async (event) => {
@@ -24,7 +24,7 @@ export const load: PageServerLoad = async (event) => {
 		.from(roomMember)
 		.where(eq(roomMember.roomName, roomName));
 
-	const currentElos = await deriveCurrentElos(roomName);
+	const { currentElos, rawSnapshots } = await deriveEloData(roomName);
 
 	const games = await db
 		.select()
@@ -68,13 +68,6 @@ export const load: PageServerLoad = async (event) => {
 	const mapStats = computeMapStats(games, allScores, membersForStats);
 
 	const MIN_CHART_GAMES = 2;
-	const rawSnapshots = await db
-		.select({ memberId: eloSnapshot.memberId, eloAfter: eloSnapshot.eloAfter, gameId: game.id })
-		.from(eloSnapshot)
-		.innerJoin(game, eq(game.id, eloSnapshot.gameId))
-		.where(eq(game.roomName, roomName))
-		.orderBy(asc(game.playedAt), asc(game.id));
-
 	const gameOrder: string[] = [];
 	for (const snap of rawSnapshots) {
 		if (!gameOrder.includes(snap.gameId)) gameOrder.push(snap.gameId);
