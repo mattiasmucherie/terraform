@@ -22,7 +22,7 @@ focus: open-ended product improvements (fresh pass)
 **Downsides:** Slightly heavier read (full history replay per leaderboard load), negligible at this scale. Requires migrating away from `roomMember.elo`.  
 **Confidence:** 97%  
 **Complexity:** Medium  
-**Status:** Explored (brainstorm 2026-04-02)
+**Status:** Shipped (2026-04-02)
 
 ---
 
@@ -32,7 +32,7 @@ focus: open-ended product improvements (fresh pass)
 **Downsides:** Requires #1 to be safe. Edit UI needs care to prevent accidental edits.  
 **Confidence:** 93%  
 **Complexity:** Medium (low once #1 is done)  
-**Status:** Explored (brainstorm 2026-04-02, combined with #1)
+**Status:** Shipped (2026-04-02)
 
 ---
 
@@ -62,7 +62,7 @@ focus: open-ended product improvements (fresh pass)
 **Downsides:** Meaningless with <5 games; needs a min-games gate.  
 **Confidence:** 88%  
 **Complexity:** Low  
-**Status:** Unexplored
+**Status:** Shipped (2026-04-02, as last-5 W/L/· form badge on leaderboard)
 
 ---
 
@@ -118,3 +118,4 @@ focus: open-ended product improvements (fresh pass)
 ## Session Log
 - 2026-04-02: Fresh ideation — 40 raw candidates across 5 frames, 28 after merge/dedupe, adversarial critique (2 agents + orchestrator), 7 survivors + 3 quick wins.
 - 2026-04-02: Brainstormed #1 (Computed ELO) + #2 (Game Edit/Delete) together → docs/brainstorms/2026-04-02-computed-elo-requirements.md
+- 2026-04-02: Shipped #1, #2, #5. Also shipped: corp table top player column, section reorder, favicon, Terraranking rename, visual map picker.
