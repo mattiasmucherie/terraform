@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ./local.db
+      ORIGIN: http://localhost:4173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Create .env for db scripts
+        run: printf "DATABASE_URL=./local.db\nORIGIN=http://localhost:4173\n" > .env
+      - run: npm run test:e2e
