@@ -10,7 +10,25 @@
 </script>
 
 <svelte:head>
-	<title>Terraranking</title>
+	<title>Terraranking — Track your conquest of Mars</title>
+	<meta name="description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<link rel="canonical" href="https://terraranking.mucherie.com/" />
+
+	<!-- Open Graph -->
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://terraranking.mucherie.com/" />
+	<meta property="og:site_name" content="Terraranking" />
+	<meta property="og:title" content="Terraranking — Track your conquest of Mars" />
+	<meta property="og:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<meta property="og:image" content="https://terraranking.mucherie.com/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+
+	<!-- Twitter / X -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Terraranking — Track your conquest of Mars" />
+	<meta name="twitter:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<meta name="twitter:image" content="https://terraranking.mucherie.com/og-image.png" />
 </svelte:head>
 
 {#if hasRooms}
