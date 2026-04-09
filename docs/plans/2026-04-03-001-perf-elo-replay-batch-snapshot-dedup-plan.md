@@ -1,5 +1,5 @@
 ---
-title: "perf: batch ELO replay writes and deduplicate snapshot queries"
+title: 'perf: batch ELO replay writes and deduplicate snapshot queries'
 type: refactor
 status: active
 date: 2026-04-03
@@ -39,26 +39,26 @@ Separate computation from writes:
 // src/lib/server/eloReplay.ts — after the for (const g of replayGames) loop
 
 if (snapshotRows.length > 0) {
-  tx.insert(eloSnapshot)
-    .values(snapshotRows)
-    .onConflictDoUpdate({
-      target: [eloSnapshot.memberId, eloSnapshot.gameId],
-      set: {
-        eloBefore: sql`excluded.eloBefore`,
-        eloAfter: sql`excluded.eloAfter`,
-      },
-    })
-    .run();
+	tx.insert(eloSnapshot)
+		.values(snapshotRows)
+		.onConflictDoUpdate({
+			target: [eloSnapshot.memberId, eloSnapshot.gameId],
+			set: {
+				eloBefore: sql`excluded.eloBefore`,
+				eloAfter: sql`excluded.eloAfter`
+			}
+		})
+		.run();
 }
 
 if (scoreRows.length > 0) {
-  tx.insert(gameScore)
-    .values(scoreRows)
-    .onConflictDoUpdate({
-      target: [gameScore.gameId, gameScore.memberId],
-      set: { eloDelta: sql`excluded.eloDelta` },
-    })
-    .run();
+	tx.insert(gameScore)
+		.values(scoreRows)
+		.onConflictDoUpdate({
+			target: [gameScore.gameId, gameScore.memberId],
+			set: { eloDelta: sql`excluded.eloDelta` }
+		})
+		.run();
 }
 ```
 
@@ -76,35 +76,38 @@ Add a new exported function to `eloReplay.ts`:
 // src/lib/server/eloReplay.ts
 
 export async function deriveEloData(roomName: string): Promise<{
-  currentElos: Map<string, number>;
-  rawSnapshots: { memberId: string; eloAfter: number; gameId: string }[];
+	currentElos: Map<string, number>;
+	rawSnapshots: { memberId: string; eloAfter: number; gameId: string }[];
 }> {
-  const rows = await db
-    .select({
-      memberId: eloSnapshot.memberId,
-      eloAfter: eloSnapshot.eloAfter,
-      gameId: game.id,
-    })
-    .from(eloSnapshot)
-    .innerJoin(game, eq(game.id, eloSnapshot.gameId))
-    .where(eq(game.roomName, roomName))
-    .orderBy(asc(game.playedAt), asc(game.id));
+	const rows = await db
+		.select({
+			memberId: eloSnapshot.memberId,
+			eloAfter: eloSnapshot.eloAfter,
+			gameId: game.id
+		})
+		.from(eloSnapshot)
+		.innerJoin(game, eq(game.id, eloSnapshot.gameId))
+		.where(eq(game.roomName, roomName))
+		.orderBy(asc(game.playedAt), asc(game.id));
 
-  const currentElos = new Map<string, number>();
-  for (const row of rows) {
-    currentElos.set(row.memberId, row.eloAfter);
-  }
-  return { currentElos, rawSnapshots: rows };
+	const currentElos = new Map<string, number>();
+	for (const row of rows) {
+		currentElos.set(row.memberId, row.eloAfter);
+	}
+	return { currentElos, rawSnapshots: rows };
 }
 ```
 
 In `+page.server.ts`, replace:
+
 ```ts
 const currentElos = await deriveCurrentElos(roomName);       // line 27
 // ...
 const rawSnapshots = await db.select(...).from(eloSnapshot)  // lines 71–76
 ```
+
 With:
+
 ```ts
 const { currentElos, rawSnapshots } = await deriveEloData(roomName);
 ```
@@ -148,9 +151,11 @@ const { currentElos, rawSnapshots } = await deriveEloData(roomName);
 ## Sources & References
 
 ### Origin
+
 - **Origin document:** [docs/brainstorms/2026-04-03-performance-hardening-requirements.md](../brainstorms/2026-04-03-performance-hardening-requirements.md) — Key decisions: (1) full chart history always, no capping; (2) fix write side of replayEloFrom only (read side already correct); (3) merge two snapshot queries via new `deriveEloData` function
 
 ### Internal References
+
 - `src/lib/server/eloReplay.ts:98–129` — current UPDATE loop being replaced
 - `src/routes/rooms/[name]/+page.server.ts:27` — `deriveCurrentElos` call
 - `src/routes/rooms/[name]/+page.server.ts:71–76` — `rawSnapshots` query being merged

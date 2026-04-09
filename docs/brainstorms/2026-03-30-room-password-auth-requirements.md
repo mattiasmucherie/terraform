@@ -6,6 +6,7 @@ topic: room-password-auth
 # Remove Auth, Room+Password Access
 
 ## Problem Frame
+
 Account creation is unnecessary friction for a friend-group game tracker. Users should be able to create and join rooms without signing up. Room name + password is sufficient access control for the trust-based model.
 
 ## Requirements
@@ -22,11 +23,13 @@ Account creation is unnecessary friction for a friend-group game tracker. Users 
 - R10. **Share links unchanged** — Read-only share links via token still work as before.
 
 ## Success Criteria
+
 - Zero sign-up friction — new user to logging a game in under 30 seconds
 - Friend shares room name + password out-of-band, recipient joins and is fully functional immediately
 - Clearing cookies is the only way to "lose" room access (re-enter password to regain)
 
 ## Scope Boundaries
+
 - No member-level auth (no PINs, no per-member passwords)
 - No account recovery — cookie loss = re-enter room password
 - No room deletion UI (defer)
@@ -34,6 +37,7 @@ Account creation is unnecessary friction for a friend-group game tracker. Users 
 - No rate limiting on password attempts (defer)
 
 ## Key Decisions
+
 - **No member ownership**: Members are names, not identities. Anyone with room access can act as/for any member. Trust-based.
 - **Cookie = session**: The cookie is the only thing linking a browser to rooms. No server-side sessions.
 - **Wipe over migrate**: Clean slate rather than migrating existing data to new schema.
@@ -41,13 +45,16 @@ Account creation is unnecessary friction for a friend-group game tracker. Users 
 ## Outstanding Questions
 
 ### Resolve Before Planning
+
 (none)
 
 ### Deferred to Planning
+
 - [Affects R3][Technical] Password hashing strategy for room passwords
 - [Affects R7][Technical] Cookie structure — single cookie with room list vs per-room cookies
 - [Affects R8][Needs research] How to handle cookie-remembered rooms that get deleted
 - [Affects R9][Technical] Seed script data shape for new schema
 
 ## Next Steps
+
 → `/ce:plan` for structured implementation planning

@@ -6,6 +6,7 @@ topic: animation-overhaul
 # Animation Overhaul — Spice to 11
 
 ## Problem Frame
+
 The app feels static and lifeless across most pages. The dashboard has some atmosphere (honeycomb bg, scanline, card entrance animations) but room pages, game log, history, and corp stats are flat. The design system ("Plasma Terminal") has strong visual identity but no motion layer. Need GSAP-powered animations everywhere — sci-fi HUD baseline with playful game-energy for stats and results.
 
 ## Requirements
@@ -21,6 +22,7 @@ The app feels static and lifeless across most pages. The dashboard has some atmo
 - R9. **Corps page** — stat table rows stagger in with scroll trigger.
 
 ## Success Criteria
+
 - Every page has visible motion on load (nothing appears instantly/statically)
 - Numbers feel alive — they tick up, not just appear
 - Scrolling reveals content progressively, not all-at-once
@@ -28,6 +30,7 @@ The app feels static and lifeless across most pages. The dashboard has some atmo
 - Performance: animations at 60fps, no jank on mobile
 
 ## Scope Boundaries
+
 - No page transition animations (between routes)
 - No sound effects
 - No particle effects or confetti
@@ -35,6 +38,7 @@ The app feels static and lifeless across most pages. The dashboard has some atmo
 - No changes to the existing design tokens or color scheme
 
 ## Key Decisions
+
 - **GSAP over CSS**: GSAP provides ScrollTrigger, number counters, staggered timelines, and spring physics that CSS can't match. Worth the ~25KB dependency for the ambition level.
 - **Sci-fi HUD + game energy**: Martian industrial feel for navigation/layout animations, playful number counters for stats/scores.
 - **One-shot scroll triggers**: Sections animate in once when scrolled to. Don't replay on scroll-back (avoids distraction).
@@ -42,12 +46,15 @@ The app feels static and lifeless across most pages. The dashboard has some atmo
 ## Outstanding Questions
 
 ### Resolve Before Planning
+
 (none)
 
 ### Deferred to Planning
+
 - [Affects R1][Technical] Best pattern for GSAP in SvelteKit — Svelte actions, onMount in components, or a shared utility
 - [Affects R4][Technical] ScrollTrigger cleanup on route navigation to avoid memory leaks
 - [Affects R2][Technical] Number counter approach — GSAP's built-in counter vs CountUp.js vs custom tween
 
 ## Next Steps
+
 → `/ce:plan` for structured implementation planning

@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
-	import type { PageData, ActionData } from "./$types";
-	import RoomLeaderboard from "$lib/components/room/RoomLeaderboard.svelte";
-	import RoomCorpStats from "$lib/components/room/RoomCorpStats.svelte";
-	import RoomHistory from "$lib/components/room/RoomHistory.svelte";
-	import RoomMapStats from "$lib/components/room/RoomMapStats.svelte";
-	import { animate } from "$lib/gsap/animate";
+	import { enhance } from '$app/forms';
+	import type { PageData, ActionData } from './$types';
+	import RoomLeaderboard from '$lib/components/room/RoomLeaderboard.svelte';
+	import RoomCorpStats from '$lib/components/room/RoomCorpStats.svelte';
+	import RoomHistory from '$lib/components/room/RoomHistory.svelte';
+	import RoomMapStats from '$lib/components/room/RoomMapStats.svelte';
+	import { animate } from '$lib/gsap/animate';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
-	let memberInput = $state("");
+	let memberInput = $state('');
 
 	$effect(() => {
-		if (form?.memberSuccess) memberInput = "";
+		if (form?.memberSuccess) memberInput = '';
 	});
 </script>
 
@@ -20,7 +20,9 @@
 	<a href="{data.roomPath}/games" class="action-link">LOG GAME →</a>
 </nav>
 
-<h1 class="page-title" use:animate={{ y: 15, duration: 0.4, delay: 0.1 }}>{data.room.displayName}</h1>
+<h1 class="page-title" use:animate={{ y: 15, duration: 0.4, delay: 0.1 }}>
+	{data.room.displayName}
+</h1>
 
 <RoomLeaderboard
 	members={data.members}
@@ -33,12 +35,7 @@
 {#if data.games.length > 0}
 	<section class="section" use:animate={{ scrollTrigger: true }}>
 		<h2 class="section-heading">HISTORY</h2>
-		<RoomHistory
-			games={data.games}
-			totalGames={data.totalGames}
-			roomPath={data.roomPath}
-			preview
-		/>
+		<RoomHistory games={data.games} totalGames={data.totalGames} roomPath={data.roomPath} preview />
 	</section>
 {/if}
 
@@ -86,8 +83,10 @@
 	<h2 class="section-heading">ELO MODE</h2>
 	<form method="post" action="?/updateEloMode" use:enhance class="inline-form">
 		<select name="eloMode" class="mode-select">
-			<option value="vp" selected={data.room.eloMode === "vp"}>VP — margins matter</option>
-			<option value="position" selected={data.room.eloMode === "position"}>RANK — position only</option>
+			<option value="vp" selected={data.room.eloMode === 'vp'}>VP — margins matter</option>
+			<option value="position" selected={data.room.eloMode === 'position'}
+				>RANK — position only</option
+			>
 		</select>
 		<button type="submit" class="inline-btn">SAVE</button>
 	</form>
@@ -98,7 +97,6 @@
 		<p class="success-msg">ELO mode updated.</p>
 	{/if}
 </section>
-
 
 <style>
 	.page-nav {
@@ -148,7 +146,9 @@
 		font-family: inherit;
 	}
 	.inline-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
 	.inline-btn {
 		background: var(--color-primary-container);
@@ -175,7 +175,9 @@
 		min-width: 0;
 	}
 	.mode-select:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 		outline: none;
 	}
 </style>

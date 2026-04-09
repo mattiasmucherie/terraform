@@ -1,5 +1,5 @@
 ---
-title: "feat: GSAP animation overhaul — spice to 11"
+title: 'feat: GSAP animation overhaul — spice to 11'
 type: feat
 status: completed
 date: 2026-03-31
@@ -91,12 +91,14 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 **Dependencies:** None
 
 **Files:**
+
 - Create: `src/lib/gsap/animate.ts`
 - Create: `src/lib/gsap/counter.ts`
 - Create: `src/lib/gsap/stagger.ts`
 - Modify: `src/routes/+layout.svelte`
 
 **Approach:**
+
 - `npm install gsap`
 - `animate` action: generic `gsap.from()` with optional ScrollTrigger config. SSR-guarded. Returns `{ destroy() }` that kills tween + ScrollTrigger.
 - `counter` action: tweens `innerText` from 0 to target with `snap`. Optional ScrollTrigger. Returns `{ destroy(), update() }` for reactive values.
@@ -104,14 +106,17 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 - Root layout: add `afterNavigate` handler that calls `ScrollTrigger.refresh()` after route changes.
 
 **Patterns to follow:**
+
 - Svelte action pattern: `export function name(node, options) { ... return { destroy() {} } }`
 - SSR guard: `import { browser } from "$app/environment"`
 
 **Test scenarios:**
+
 - `npm run build` succeeds (SSR doesn't crash on GSAP imports)
 - Actions are importable and type-safe
 
 **Verification:**
+
 - Three action files exist and export typed functions
 - Root layout has afterNavigate ScrollTrigger refresh
 - Build passes with no SSR errors
@@ -127,9 +132,11 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 **Dependencies:** Unit 1
 
 **Files:**
+
 - Modify: `src/routes/+page.svelte`
 
 **Approach:**
+
 - Replace the CSS `fadeSlideUp` animation on `.rooms-grid` with `use:stagger` action targeting `.room-card` children
 - Add `use:counter` to `.readout-val` elements (member count, game count) and `.section-count` (room count badge)
 - Add `use:animate` on `.command-section` for delayed slide-up entrance after cards
@@ -138,16 +145,19 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 - Keep all CSS looping animations (glowPulse, ledBlink, statusFlicker, scanMove)
 
 **Patterns to follow:**
+
 - Current room card structure in `+page.svelte` `.rooms-grid` section
 - `use:stagger` on the grid container, `use:counter` on individual number elements
 
 **Test scenarios:**
+
 - Dashboard loads with staggered card entrance (not all at once)
 - Numbers tick up from 0
 - Command terminal slides in after cards
 - Hero landing (no rooms) still works without GSAP errors
 
 **Verification:**
+
 - Dashboard visually animates on load
 - e2e tests still pass (room cards are present after animation completes)
 
@@ -162,28 +172,33 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 **Dependencies:** Unit 1
 
 **Files:**
+
 - Modify: `src/routes/rooms/[name]/+page.svelte`
 - Modify: `src/lib/components/room/RoomLeaderboard.svelte`
 - Modify: `src/lib/components/room/RoomCorpStats.svelte`
 - Modify: `src/lib/components/room/RoomMapStats.svelte`
 
 **Approach:**
+
 - Room `+page.svelte`: wrap each `<section>` with `use:animate` for staggered entrance. Sections below fold get ScrollTrigger config. Use increasing delay for cascade effect.
 - `RoomLeaderboard`: add `use:stagger` on the `<ol>` targeting `.lb-row` children. Add `use:counter` on `.lb-elo` elements for ELO tick-up. EloChart section gets `use:animate` with a slight delay after leaderboard.
 - `RoomCorpStats`: add `use:stagger` on `<tbody>` targeting `<tr>` children. Stat numbers get `use:counter`. Apply ScrollTrigger when used on room page (check `preview` prop).
 - `RoomMapStats`: same stagger pattern on table rows.
 
 **Patterns to follow:**
+
 - Leaderboard already sorts via `$derived` and renders an `<ol>` with `.lb-row` items
 - Corp/map stats render `<table>` with standard `<tr>` rows
 
 **Test scenarios:**
+
 - Room page loads with cascading section reveals
 - Leaderboard ELO numbers tick up from 0
 - Scrolling to corp/map/history sections triggers their entrance
 - Sections only animate once (no re-trigger on scroll back)
 
 **Verification:**
+
 - All room page sections animate on load or scroll
 - Numbers are readable after animation completes (final values correct)
 
@@ -198,24 +213,29 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 **Dependencies:** Unit 1
 
 **Files:**
+
 - Modify: `src/routes/rooms/[name]/games/+page.svelte`
 
 **Approach:**
+
 - Add `use:stagger` on `.member-list` targeting `.member-row` children for entrance animation
 - Meta fields (map/date row) get `use:animate` for fade-in
 - ELO preview: use `$effect` watching `eloPreviews` changes. When a preview value changes, tween the `.elo-preview` element's text to the new value using GSAP counter. Needs `bind:this` on each preview element.
 - Keep existing reactive `$derived.by` for computing previews — GSAP only animates the display
 
 **Patterns to follow:**
+
 - Existing `$effect` pattern in the games page for player defaults
 - Counter action's `update()` method for reactive re-tweening
 
 **Test scenarios:**
+
 - Player rows stagger in on form load
 - Typing VP triggers smooth ELO preview number tween (not instant jump)
 - Form still submits correctly after animations
 
 **Verification:**
+
 - Form visually animates on load
 - ELO preview numbers animate smoothly between values
 - e2e test for game logging still passes
@@ -231,25 +251,30 @@ The app feels static. The dashboard has some CSS animations (fadeSlideUp, glowPu
 **Dependencies:** Unit 1
 
 **Files:**
+
 - Modify: `src/routes/rooms/[name]/history/+page.svelte`
 - Modify: `src/routes/rooms/[name]/corps/+page.svelte`
 - Modify: `src/lib/components/room/RoomHistory.svelte`
 
 **Approach:**
+
 - History page: `RoomHistory` component gets `use:stagger` on its container targeting `.history-card` children. Use `ScrollTrigger.batch()` pattern via `$effect` for long lists (could be 30+ cards). VP scores (`.score-pts`) and ELO deltas (`.score-elo`) get `use:counter`.
 - Corps page: `RoomCorpStats` component already has stagger from Unit 3. The full page just needs the page title to animate in.
 - For very long lists, consider `ScrollTrigger.batch()` instead of individual triggers per card.
 
 **Patterns to follow:**
+
 - `RoomHistory` renders `.history-card` articles in a grid
 - `RoomCorpStats` renders a `<table>` — stagger on `<tr>` rows
 
 **Test scenarios:**
+
 - Scrolling through 30 history cards triggers batched entrance animations
 - VP scores tick up in each card as it enters viewport
 - Corps table rows stagger in
 
 **Verification:**
+
 - Long lists animate smoothly without jank
 - All numbers reach their correct final values
 - e2e tests pass

@@ -1,5 +1,5 @@
 ---
-title: "feat: Open invite, guest, and ELO mode actions to all members"
+title: 'feat: Open invite, guest, and ELO mode actions to all members'
 type: feat
 status: superseded
 date: 2026-03-30

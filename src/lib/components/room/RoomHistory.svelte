@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
-	import { stagger } from "$lib/gsap/stagger";
+	import { enhance } from '$app/forms';
+	import { stagger } from '$lib/gsap/stagger';
+	import { SvelteSet, SvelteMap } from 'svelte/reactivity';
 
 	type Score = {
 		memberId: string;
@@ -22,7 +23,7 @@
 		totalGames,
 		roomPath,
 		preview = false,
-		editable = false,
+		editable = false
 	}: {
 		games: Game[];
 		totalGames?: number;
@@ -31,35 +32,34 @@
 		editable?: boolean;
 	} = $props();
 
-	let expandedGames = $state(new Set<string>());
-	let deleteSteps = $state(new Map<string, number>());
+	let expandedGames = new SvelteSet<string>();
+	let deleteSteps = new SvelteMap<string, number>();
 
 	function toggleExpand(id: string) {
-		const next = new Set(expandedGames);
-		if (next.has(id)) next.delete(id);
-		else next.add(id);
-		expandedGames = next;
+		if (expandedGames.has(id)) expandedGames.delete(id);
+		else expandedGames.add(id);
 	}
 
 	function getDeleteStep(id: string) {
 		return deleteSteps.get(id) ?? 0;
 	}
 	function setDeleteStep(id: string, step: number) {
-		const next = new Map(deleteSteps);
-		next.set(id, step);
-		deleteSteps = next;
+		deleteSteps.set(id, step);
 	}
 
 	function formatDate(playedAt: Date | number) {
-		return new Date(playedAt).toLocaleString("sv-SE", { dateStyle: "short" });
+		return new Date(playedAt).toLocaleString('sv-SE', { dateStyle: 'short' });
 	}
 	function isoDate(playedAt: Date | number) {
-		return new Date(playedAt).toLocaleDateString("sv-SE");
+		return new Date(playedAt).toLocaleDateString('sv-SE');
 	}
 </script>
 
 {#if games.length > 0}
-	<div class="history-grid" use:stagger={{ selector: ".history-card", y: 20, duration: 0.4, staggerDelay: 0.06 }}>
+	<div
+		class="history-grid"
+		use:stagger={{ selector: '.history-card', y: 20, duration: 0.4, staggerDelay: 0.06 }}
+	>
 		{#each games as g (g.id)}
 			<article class="history-card">
 				<div class="history-header">
@@ -73,9 +73,9 @@
 						<button
 							class="edit-toggle-btn"
 							onclick={() => toggleExpand(g.id)}
-							aria-label={expandedGames.has(g.id) ? "Collapse" : "Edit"}
+							aria-label={expandedGames.has(g.id) ? 'Collapse' : 'Edit'}
 						>
-							{expandedGames.has(g.id) ? "✕" : "EDIT"}
+							{expandedGames.has(g.id) ? '✕' : 'EDIT'}
 						</button>
 					{/if}
 				</div>
@@ -97,7 +97,7 @@
 									class:pos={score.eloDelta > 0}
 									class:neg={score.eloDelta < 0}
 								>
-									{score.eloDelta > 0 ? "+" : ""}{score.eloDelta}
+									{score.eloDelta > 0 ? '+' : ''}{score.eloDelta}
 								</span>
 							</span>
 						</div>
@@ -109,10 +109,11 @@
 						<form
 							method="post"
 							action="?/editGame"
-							use:enhance={() => async ({ update }) => {
-								await update();
-								toggleExpand(g.id);
-							}}
+							use:enhance={() =>
+								async ({ update }) => {
+									await update();
+									toggleExpand(g.id);
+								}}
 							class="edit-form"
 						>
 							<input type="hidden" name="gameId" value={g.id} />
@@ -128,7 +129,7 @@
 									onchange={(e) => {
 										const el = e.currentTarget as HTMLInputElement;
 										if (el.value !== isoDate(g.playedAt)) {
-											el.title = "Changing the date may reorder this game in history";
+											el.title = 'Changing the date may reorder this game in history';
 										}
 									}}
 								/>
@@ -156,7 +157,7 @@
 													id="mc-{g.id}-{score.memberId}"
 													type="number"
 													name="mc_{score.memberId}"
-													value={score.megaCredits ?? ""}
+													value={score.megaCredits ?? ''}
 													min="0"
 													class="edit-input edit-num"
 												/>
@@ -167,7 +168,7 @@
 													id="corp-{g.id}-{score.memberId}"
 													type="text"
 													name="corp_{score.memberId}"
-													value={score.corporation ?? ""}
+													value={score.corporation ?? ''}
 													class="edit-input edit-corp"
 												/>
 											</div>
@@ -178,7 +179,9 @@
 
 							<div class="edit-actions">
 								<button type="submit" class="save-btn">SAVE</button>
-								<button type="button" class="cancel-btn" onclick={() => toggleExpand(g.id)}>CANCEL</button>
+								<button type="button" class="cancel-btn" onclick={() => toggleExpand(g.id)}
+									>CANCEL</button
+								>
 							</div>
 						</form>
 
@@ -188,7 +191,8 @@
 							{:else if getDeleteStep(g.id) === 1}
 								<div class="confirm-row">
 									<span class="confirm-label">Delete this game?</span>
-									<button class="confirm-btn" onclick={() => setDeleteStep(g.id, 2)}>CONFIRM</button>
+									<button class="confirm-btn" onclick={() => setDeleteStep(g.id, 2)}>CONFIRM</button
+									>
 									<button class="cancel-btn" onclick={() => setDeleteStep(g.id, 0)}>CANCEL</button>
 								</div>
 							{:else}
@@ -197,10 +201,11 @@
 									<form
 										method="post"
 										action="?/deleteGame"
-										use:enhance={() => async ({ update }) => {
-											await update();
-											setDeleteStep(g.id, 0);
-										}}
+										use:enhance={() =>
+											async ({ update }) => {
+												await update();
+												setDeleteStep(g.id, 0);
+											}}
 									>
 										<input type="hidden" name="gameId" value={g.id} />
 										<button type="submit" class="confirm-btn">YES, DELETE</button>
@@ -235,7 +240,9 @@
 		padding: 0.75rem;
 	}
 	@media (min-width: 640px) {
-		.history-card { padding: 1rem; }
+		.history-card {
+			padding: 1rem;
+		}
 	}
 	.history-header {
 		display: flex;
@@ -269,7 +276,9 @@
 		padding: 0.2rem 0.4rem;
 		border-radius: 0.25rem;
 		margin-left: auto;
-		transition: border-color 0.15s, color 0.15s;
+		transition:
+			border-color 0.15s,
+			color 0.15s;
 	}
 	.edit-toggle-btn:hover {
 		border-color: var(--color-outline-variant);
@@ -295,7 +304,9 @@
 		width: 1.25rem;
 		flex-shrink: 0;
 	}
-	.rank.winner { color: var(--color-primary); }
+	.rank.winner {
+		color: var(--color-primary);
+	}
 	.score-name {
 		color: var(--color-text);
 		font-size: 0.8rem;
@@ -311,8 +322,14 @@
 		font-size: 0.65rem;
 	}
 	@media (min-width: 640px) {
-		.score-name { font-size: 0.875rem; white-space: normal; }
-		.score-corp { display: inline; margin-left: 0.25rem; }
+		.score-name {
+			font-size: 0.875rem;
+			white-space: normal;
+		}
+		.score-corp {
+			display: inline;
+			margin-left: 0.25rem;
+		}
 	}
 	.score-values {
 		display: flex;
@@ -333,8 +350,12 @@
 		min-width: 2rem;
 		text-align: right;
 	}
-	.score-elo.pos { color: var(--color-pos-elo); }
-	.score-elo.neg { color: var(--color-neg-elo); }
+	.score-elo.pos {
+		color: var(--color-pos-elo);
+	}
+	.score-elo.neg {
+		color: var(--color-neg-elo);
+	}
 
 	/* Edit area */
 	.edit-area {
@@ -369,10 +390,18 @@
 		outline: none;
 		transition: border-color 0.15s;
 	}
-	.edit-input:focus { border-color: var(--color-primary); }
-	.edit-date { width: 8rem; }
-	.edit-num { width: 4.5rem; }
-	.edit-corp { width: 7rem; }
+	.edit-input:focus {
+		border-color: var(--color-primary);
+	}
+	.edit-date {
+		width: 8rem;
+	}
+	.edit-num {
+		width: 4.5rem;
+	}
+	.edit-corp {
+		width: 7rem;
+	}
 	.edit-scores {
 		display: grid;
 		gap: 0.5rem;
@@ -422,7 +451,9 @@
 		cursor: pointer;
 		transition: opacity 0.15s;
 	}
-	.save-btn:hover { opacity: 0.9; }
+	.save-btn:hover {
+		opacity: 0.9;
+	}
 
 	/* Delete area */
 	.delete-area {
@@ -441,7 +472,9 @@
 		cursor: pointer;
 		padding: 0.25rem 0.5rem;
 		border-radius: 0.25rem;
-		transition: border-color 0.15s, color 0.15s;
+		transition:
+			border-color 0.15s,
+			color 0.15s;
 	}
 	.delete-btn:hover {
 		border-color: var(--color-outline-variant);
@@ -470,7 +503,9 @@
 		cursor: pointer;
 		transition: opacity 0.15s;
 	}
-	.confirm-btn:hover { opacity: 0.9; }
+	.confirm-btn:hover {
+		opacity: 0.9;
+	}
 	.cancel-btn {
 		background: none;
 		border: 1px solid transparent;
@@ -482,7 +517,9 @@
 		padding: 0.25rem 0.75rem;
 		border-radius: 2px;
 		cursor: pointer;
-		transition: border-color 0.15s, color 0.15s;
+		transition:
+			border-color 0.15s,
+			color 0.15s;
 	}
 	.cancel-btn:hover {
 		border-color: var(--color-outline-variant);
@@ -498,5 +535,7 @@
 		text-decoration: none;
 		transition: opacity 0.15s;
 	}
-	.show-more-link:hover { opacity: 0.75; }
+	.show-more-link:hover {
+		opacity: 0.75;
+	}
 </style>

@@ -1,5 +1,5 @@
 ---
-title: "Computed ELO and Game Edit/Delete with Full History Replay"
+title: 'Computed ELO and Game Edit/Delete with Full History Replay'
 type: feat
 status: active
 date: 2026-04-02
@@ -31,7 +31,7 @@ Remove `roomMember.elo` as mutable stored state and make ELO a derived value com
 
 ```
 elo replay engine (pure function)
-├── input: roomName, startingGameId (or null for full replay)  
+├── input: roomName, startingGameId (or null for full replay)
 ├── reads: all games ordered [playedAt ASC, id ASC], gameScore, eloSnapshot
 ├── computes: new eloBefore/eloAfter per (memberId, gameId)
 └── writes: eloSnapshot rows + gameScore.eloDelta — in caller's transaction
@@ -86,10 +86,12 @@ erDiagram
 #### Phase 1: Schema Migration
 
 **Files:**
+
 - `src/lib/server/db/schema.ts`
 - `drizzle/` (generated migration files)
 
 **Tasks:**
+
 1. Add `eloMode: text("elo_mode").notNull().default("vp")` to `game` table in schema
 2. Remove `elo: integer("elo").notNull().default(1000)` from `roomMember` in schema
 3. Run `npm run db:generate` to generate migration SQL
@@ -103,6 +105,7 @@ erDiagram
 5. Verify migration runs cleanly against a copy of production DB
 
 **Notes:**
+
 - SQLite 3.35.0+ supports `ALTER TABLE ... DROP COLUMN` — Node.js ships a recent enough SQLite via better-sqlite3
 - The backfill sets all existing games to their room's current mode, which is the best available approximation; existing `eloSnapshot` values are already correct and are not recalculated
 - `roomMember` unique index `room_member_room_name` on `(roomName, name)` is unaffected
@@ -116,9 +119,7 @@ erDiagram
 
 // Returns current ELO per member for a room.
 // Members with no games return 1000 (default starting ELO).
-export async function deriveCurrentElos(
-  roomName: string
-): Promise<Map<string, number>>
+export async function deriveCurrentElos(roomName: string): Promise<Map<string, number>>;
 
 // Replays ELO from a given game forward (inclusive), updating
 // eloSnapshot.eloBefore, eloSnapshot.eloAfter, and gameScore.eloDelta.
@@ -126,14 +127,11 @@ export async function deriveCurrentElos(
 // Uses game.eloMode per game (NOT room's current mode) — see R7.
 // Canonical ordering: playedAt ASC, id ASC.
 // Members not in a given game carry their ELO unchanged through that game.
-export function replayEloFrom(
-  tx: DrizzleTransaction,
-  roomName: string,
-  fromGameId: string
-): void
+export function replayEloFrom(tx: DrizzleTransaction, roomName: string, fromGameId: string): void;
 ```
 
 **`deriveCurrentElos` implementation:**
+
 - SELECT `eloSnapshot.memberId, eloSnapshot.eloAfter, game.playedAt, game.id`
   FROM `eloSnapshot` JOIN `game` ON `game.id = eloSnapshot.gameId`
   WHERE `game.roomName = roomName`
@@ -141,6 +139,7 @@ export function replayEloFrom(
 - Walk results, keeping last `eloAfter` per `memberId` → `Map<memberId, number>`
 
 **`replayEloFrom` implementation:**
+
 1. Fetch all games for room, ordered `playedAt ASC, id ASC`
 2. Find `fromGameId` in the list → start index
 3. Build initial ELO state: for each member, find their `eloAfter` from the game immediately before `fromGameId` in the list (or 1000 if none)
@@ -154,6 +153,7 @@ export function replayEloFrom(
 5. Members not in a given game are untouched in the state map (they "carry through")
 
 **Edge cases to handle:**
+
 - `fromGameId` is the only game: replay just that one game, no subsequent games
 - Member added after some games: starts at ELO 1000 for their first game, correctly skipped before that
 - Two games with same `playedAt`: `id ASC` breaks the tie deterministically
@@ -163,6 +163,7 @@ export function replayEloFrom(
 **File:** `src/routes/rooms/[name]/games/+page.server.ts`
 
 **Changes:**
+
 1. Replace `members.map(m => m.elo)` → call `deriveCurrentElos(roomName)` and map member IDs
 2. Remove `SELECT roomMember.elo` from both the `load` and `logGame` fetches
 3. Add `eloMode: foundRoom.eloMode` to the `game` INSERT
@@ -171,6 +172,7 @@ export function replayEloFrom(
 6. Pass derived current ELOs to client for the ELO preview (currently passes `m.elo`)
 
 **Client-side ELO preview** (`games/+page.svelte`):
+
 - `members` prop no longer has `elo` field from DB — the server must provide it from derived query
 - Pattern: server computes preview ELOs in `load`, passes as `members: [{ id, displayName, currentElo }]`
 
@@ -181,6 +183,7 @@ export function replayEloFrom(
 All queries that order games must use the canonical order: `orderBy(asc(game.playedAt), asc(game.id))` (ascending for replay context) or `orderBy(desc(game.playedAt), desc(game.id))` (descending for display). The inconsistency between `rowid DESC` and `id ASC` must be resolved — use `game.id DESC` consistently.
 
 **Specific fixes:**
+
 - `deleteLatestGame` → will be replaced (Phase 5), so no fix needed here
 - ELO chart query (line 72): already `asc(game.playedAt), asc(game.id)` ✓
 - History load (no tie-break): add `desc(game.id)` as secondary sort
@@ -191,6 +194,7 @@ All queries that order games must use the canonical order: `orderBy(asc(game.pla
 **File:** `src/routes/rooms/[name]/history/+page.server.ts`
 
 Add `deleteGame` action:
+
 ```
 1. Parse gameId from form data
 2. Verify game belongs to this room (security check)
@@ -208,6 +212,7 @@ Remove `deleteLatestGame` action from `src/routes/rooms/[name]/+page.server.ts`.
 **File:** `src/routes/rooms/[name]/history/+page.server.ts`
 
 Add `editGame` action:
+
 ```
 1. Parse gameId, new VP per member, new MC per member, new corp per member, new playedAt
 2. Verify game belongs to this room
@@ -228,15 +233,18 @@ Add `editGame` action:
 #### Phase 7: History Page UI
 
 **Files:**
+
 - `src/routes/rooms/[name]/history/+page.server.ts` (add load data for edit forms)
 - `src/routes/rooms/[name]/history/+page.svelte`
 - `src/lib/components/room/RoomHistory.svelte`
 
 **Load changes:**
+
 - Add `eloSnapshot` data to history load so edit forms can show current values
 - Pass game-level `eloMode` to history rows (informational display)
 
 **RoomHistory.svelte changes:**
+
 - Each game row gains an expand toggle
 - Expanded row shows edit form: VP inputs per player, MC inputs per player, corp inputs per player, date input
 - Edit form pre-populated from current game values
@@ -247,6 +255,7 @@ Add `editGame` action:
 - On success (redirect): row collapses
 
 **Remove from `src/lib/components/room/RoomLeaderboard.svelte`** (or wherever the dashboard delete button lives):
+
 - The delete button and its `preview` prop logic in `RoomHistory.svelte`
 
 #### Phase 8: Update Leaderboard to Use Derived ELO
@@ -262,6 +271,7 @@ Replace SELECT `roomMember.elo` with `deriveCurrentElos(roomName)`, then merge i
 **File:** `e2e/rooms.spec.ts`
 
 New test cases:
+
 - `edit a game VP and verify ELO recalculates correctly`
 - `delete a non-latest game and verify subsequent ELO is replayed`
 - `edit a game date to reorder it and verify chain is correct`
@@ -272,12 +282,12 @@ Use a seed helper that logs N games in sequence (the `createRoomWithMembers` hel
 
 ## Alternative Approaches Considered
 
-| Approach | Why Rejected |
-|---|---|
-| Keep `roomMember.elo` as a cache, add replay on top | Two sources of truth; drift is the current problem. Half-measure. |
-| Option A: read latest `eloSnapshot.eloAfter` only (no per-game eloMode) | Doesn't unlock game editing — can't replay correctly without knowing which mode each game used |
-| Event sourcing / append-only events | Full replay benefit is already achieved by `eloSnapshot`; rewriting every query for a SQLite app with 5 users is disproportionate overhead |
-| Keep delete-latest only; add edit as a separate feature | Editing without per-game delete creates awkward UX where edit is possible but delete forces sequential unwinding. Both need replay so ship together. |
+| Approach                                                                | Why Rejected                                                                                                                                         |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep `roomMember.elo` as a cache, add replay on top                     | Two sources of truth; drift is the current problem. Half-measure.                                                                                    |
+| Option A: read latest `eloSnapshot.eloAfter` only (no per-game eloMode) | Doesn't unlock game editing — can't replay correctly without knowing which mode each game used                                                       |
+| Event sourcing / append-only events                                     | Full replay benefit is already achieved by `eloSnapshot`; rewriting every query for a SQLite app with 5 users is disproportionate overhead           |
+| Keep delete-latest only; add edit as a separate feature                 | Editing without per-game delete creates awkward UX where edit is possible but delete forces sequential unwinding. Both need replay so ship together. |
 
 ## System-Wide Impact
 
@@ -349,13 +359,13 @@ Room `eloMode` change → stored only on `room.eloMode` → no replay triggered 
 
 ## Risk Analysis & Mitigation
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Migration backfill uses wrong eloMode for rooms that changed mode | Low | Acceptable — existing snapshots are already correct; backfill mode only matters if someone edits a pre-migration game |
-| Replay is slow for large rooms | Low | Friend-group scale; add a comment noting the O(n) complexity for future reference |
-| `eloDelta` read path in corpStats breaks after replay | None | corpStats reads `gameScore.eloDelta` which is updated by replay — transparent |
-| `use:enhance` form not wired correctly on history page | Medium | History page currently has no actions — test form submission carefully during Phase 7 |
-| Two users simultaneously editing/deleting | Very Low | SQLite serialises writes; second request gets a stale page — no data corruption possible |
+| Risk                                                              | Likelihood | Mitigation                                                                                                            |
+| ----------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| Migration backfill uses wrong eloMode for rooms that changed mode | Low        | Acceptable — existing snapshots are already correct; backfill mode only matters if someone edits a pre-migration game |
+| Replay is slow for large rooms                                    | Low        | Friend-group scale; add a comment noting the O(n) complexity for future reference                                     |
+| `eloDelta` read path in corpStats breaks after replay             | None       | corpStats reads `gameScore.eloDelta` which is updated by replay — transparent                                         |
+| `use:enhance` form not wired correctly on history page            | Medium     | History page currently has no actions — test form submission carefully during Phase 7                                 |
+| Two users simultaneously editing/deleting                         | Very Low   | SQLite serialises writes; second request gets a stale page — no data corruption possible                              |
 
 ## Outstanding Questions
 

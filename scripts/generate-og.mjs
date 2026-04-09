@@ -2,28 +2,25 @@
  * Generates static/og-image.png (1200x630) using Playwright + Chromium.
  * Run once: node scripts/generate-og.mjs
  */
-import { chromium } from "@playwright/test";
-import { fileURLToPath } from "url";
-import path from "path";
-import fs from "fs";
+import { chromium } from '@playwright/test';
+import { fileURLToPath } from 'url';
+import path from 'path';
+import fs from 'fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outPath = path.resolve(__dirname, "../static/og-image.png");
+const outPath = path.resolve(__dirname, '../static/og-image.png');
 
 // Inline the mars-landscape SVG so it works without a server
-const marsLandscapePath = path.resolve(
-  __dirname,
-  "../static/illustrations/mars-landscape.svg"
-);
+const marsLandscapePath = path.resolve(__dirname, '../static/illustrations/mars-landscape.svg');
 const marsLandscapeSvg = fs.existsSync(marsLandscapePath)
-  ? fs.readFileSync(marsLandscapePath, "utf8")
-  : "";
+	? fs.readFileSync(marsLandscapePath, 'utf8')
+	: '';
 const marsLandscapeDataUri = marsLandscapeSvg
-  ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(marsLandscapeSvg)}`
-  : "";
+	? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(marsLandscapeSvg)}`
+	: '';
 
 const hexPattern = encodeURIComponent(
-  `<svg width="86" height="100" xmlns="http://www.w3.org/2000/svg"><g stroke="#ff9062" stroke-width="0.5" stroke-opacity="0.05" fill="none"><polygon points="43,0 86,25 86,75 43,100 0,75 0,25"/></g></svg>`
+	`<svg width="86" height="100" xmlns="http://www.w3.org/2000/svg"><g stroke="#ff9062" stroke-width="0.5" stroke-opacity="0.05" fill="none"><polygon points="43,0 86,25 86,75 43,100 0,75 0,25"/></g></svg>`
 );
 
 const html = `<!DOCTYPE html>
@@ -154,7 +151,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
   <div class="glow"></div>
-  ${marsLandscapeDataUri ? `<img class="mars-img" src="${marsLandscapeDataUri}" alt="" />` : ""}
+  ${marsLandscapeDataUri ? `<img class="mars-img" src="${marsLandscapeDataUri}" alt="" />` : ''}
   <div class="accent"></div>
   <div class="content">
     <span class="gen">Generation 1</span>
@@ -169,8 +166,8 @@ const html = `<!DOCTYPE html>
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.setViewportSize({ width: 1200, height: 630 });
-await page.setContent(html, { waitUntil: "networkidle" });
-await page.screenshot({ path: outPath, type: "png" });
+await page.setContent(html, { waitUntil: 'networkidle' });
+await page.screenshot({ path: outPath, type: 'png' });
 await browser.close();
 
 console.log(`OG image written to ${outPath}`);

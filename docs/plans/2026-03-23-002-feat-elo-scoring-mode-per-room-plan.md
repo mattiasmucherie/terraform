@@ -1,5 +1,5 @@
 ---
-title: "feat: ELO Scoring Mode per Room (VP vs. Position)"
+title: 'feat: ELO Scoring Mode per Room (VP vs. Position)'
 type: feat
 status: completed
 date: 2026-03-23
@@ -78,15 +78,15 @@ Reject any value other than `'vp'` or `'position'` with `fail(400, ...)`. Consis
 
 ## Files Changed
 
-| File | Change |
-|---|---|
-| `src/lib/server/db/schema.ts` | Add `eloMode` to `room` table |
-| `src/lib/elo.ts` | Add `mode` param; implement position scoring branch |
-| `src/lib/elo.test.ts` | Add position mode test cases |
+| File                                                | Change                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------ |
+| `src/lib/server/db/schema.ts`                       | Add `eloMode` to `room` table                                            |
+| `src/lib/elo.ts`                                    | Add `mode` param; implement position scoring branch                      |
+| `src/lib/elo.test.ts`                               | Add position mode test cases                                             |
 | `src/routes/(app)/rooms/[id]/games/+page.server.ts` | Fetch room in `logGame` (line ~50), pass `eloMode` to `elo()` (line ~77) |
-| `src/routes/(app)/rooms/[id]/games/+page.svelte` | Update `eloPreviews` derived (line 20-29) for position mode |
-| `src/routes/(app)/rooms/[id]/+page.server.ts` | Add `updateEloMode` action; ensure `eloMode` is in load return |
-| `src/routes/(app)/rooms/[id]/+page.svelte` | Owner toggle + mode badge for all members |
+| `src/routes/(app)/rooms/[id]/games/+page.svelte`    | Update `eloPreviews` derived (line 20-29) for position mode              |
+| `src/routes/(app)/rooms/[id]/+page.server.ts`       | Add `updateEloMode` action; ensure `eloMode` is in load return           |
+| `src/routes/(app)/rooms/[id]/+page.svelte`          | Owner toggle + mode badge for all members                                |
 
 ## Key Decisions
 

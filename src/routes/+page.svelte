@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
-	import type { PageData, ActionData } from "./$types";
-	import { animate } from "$lib/gsap/animate";
-	import { counter } from "$lib/gsap/counter";
-	import { stagger } from "$lib/gsap/stagger";
+	import { enhance } from '$app/forms';
+	import type { PageData, ActionData } from './$types';
+	import { animate } from '$lib/gsap/animate';
+	import { counter } from '$lib/gsap/counter';
+	import { stagger } from '$lib/gsap/stagger';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	let hasRooms = $derived(data.rooms.length > 0);
@@ -11,7 +11,10 @@
 
 <svelte:head>
 	<title>Terraranking — Track your conquest of Mars</title>
-	<meta name="description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<meta
+		name="description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
 	<link rel="canonical" href="https://terraranking.mucherie.com/" />
 
 	<!-- Open Graph -->
@@ -19,7 +22,10 @@
 	<meta property="og:url" content="https://terraranking.mucherie.com/" />
 	<meta property="og:site_name" content="Terraranking" />
 	<meta property="og:title" content="Terraranking — Track your conquest of Mars" />
-	<meta property="og:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<meta
+		property="og:description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
 	<meta property="og:image" content="https://terraranking.mucherie.com/og-image.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
@@ -27,7 +33,10 @@
 	<!-- Twitter / X -->
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="Terraranking — Track your conquest of Mars" />
-	<meta name="twitter:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
+	<meta
+		name="twitter:description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
 	<meta name="twitter:image" content="https://terraranking.mucherie.com/og-image.png" />
 </svelte:head>
 
@@ -51,10 +60,15 @@
 		<main class="dash-content">
 			<header class="dash-header" use:animate={{ y: 15, duration: 0.4 }}>
 				<h2 class="section-label">ACTIVE COLONIES</h2>
-				<span class="section-count" use:counter={{ target: data.rooms.length }}>{data.rooms.length}</span>
+				<span class="section-count" use:counter={{ target: data.rooms.length }}
+					>{data.rooms.length}</span
+				>
 			</header>
 
-			<section class="rooms-grid" use:stagger={{ selector: ".room-card", y: 25, duration: 0.5, staggerDelay: 0.1 }}>
+			<section
+				class="rooms-grid"
+				use:stagger={{ selector: '.room-card', y: 25, duration: 0.5, staggerDelay: 0.1 }}
+			>
 				{#each data.rooms as r (r.name)}
 					<a href="/rooms/{r.name}" class="room-card">
 						<div class="card-accent"></div>
@@ -66,11 +80,15 @@
 							<div class="card-readouts">
 								<span class="room-meta">
 									<span class="readout-label">MEMBERS</span>
-									<span class="readout-val" use:counter={{ target: r.memberCount, duration: 0.8 }}>{r.memberCount}</span>
+									<span class="readout-val" use:counter={{ target: r.memberCount, duration: 0.8 }}
+										>{r.memberCount}</span
+									>
 								</span>
 								<span class="room-meta">
 									<span class="readout-label">GAMES</span>
-									<span class="readout-val" use:counter={{ target: r.gameCount, duration: 1 }}>{r.gameCount}</span>
+									<span class="readout-val" use:counter={{ target: r.gameCount, duration: 1 }}
+										>{r.gameCount}</span
+									>
 								</span>
 								{#if r.lastPlayed}
 									<span class="room-meta">
@@ -92,7 +110,13 @@
 						<span class="cmd-label">JOIN EXISTING</span>
 						<form method="post" action="?/joinRoom" use:enhance class="form-row">
 							<input name="name" type="text" placeholder="room slug" class="form-input" required />
-							<input name="password" type="password" placeholder="password" class="form-input" required />
+							<input
+								name="password"
+								type="password"
+								placeholder="password"
+								class="form-input"
+								required
+							/>
 							<button type="submit" class="btn-primary">JOIN</button>
 						</form>
 						{#if form?.joinError}
@@ -105,8 +129,22 @@
 					<div class="cmd-group">
 						<span class="cmd-label">CREATE NEW</span>
 						<form method="post" action="?/createRoom" use:enhance class="form-row">
-							<input name="name" type="text" placeholder="room name" maxlength="60" class="form-input" required />
-							<input name="password" type="password" placeholder="set password" minlength="4" class="form-input" required />
+							<input
+								name="name"
+								type="text"
+								placeholder="room name"
+								maxlength="60"
+								class="form-input"
+								required
+							/>
+							<input
+								name="password"
+								type="password"
+								placeholder="set password"
+								minlength="4"
+								class="form-input"
+								required
+							/>
 							<button type="submit" class="btn-primary">CREATE</button>
 						</form>
 						{#if form?.createError}
@@ -119,7 +157,6 @@
 
 		<span class="coord coord-tl">SEC: OLYMPUS-7</span>
 		<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
-
 	</div>
 {:else}
 	<!-- First-time visitor: full hero landing -->
@@ -147,8 +184,22 @@
 			</div>
 
 			<form method="post" action="?/createRoom" use:enhance class="form-row">
-				<input name="name" type="text" placeholder="room name" maxlength="60" class="form-input" required />
-				<input name="password" type="password" placeholder="set password" minlength="4" class="form-input" required />
+				<input
+					name="name"
+					type="text"
+					placeholder="room name"
+					maxlength="60"
+					class="form-input"
+					required
+				/>
+				<input
+					name="password"
+					type="password"
+					placeholder="set password"
+					minlength="4"
+					class="form-input"
+					required
+				/>
 				<button type="submit" class="btn-primary">CREATE</button>
 			</form>
 			{#if form?.createError}
@@ -158,7 +209,6 @@
 
 		<span class="coord coord-tl">SEC: OLYMPUS-7</span>
 		<span class="coord coord-br">GRID: A-14 · HIGHLAND</span>
-
 	</section>
 {/if}
 
@@ -202,7 +252,9 @@
 		z-index: 1;
 	}
 	@media (min-width: 640px) {
-		.nav-inner { padding: 1rem 2rem; }
+		.nav-inner {
+			padding: 1rem 2rem;
+		}
 	}
 	.brand {
 		display: flex;
@@ -221,7 +273,9 @@
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-secondary);
-		box-shadow: 0 0 6px var(--color-secondary), 0 0 12px rgba(255, 215, 9, 0.3);
+		box-shadow:
+			0 0 6px var(--color-secondary),
+			0 0 12px rgba(255, 215, 9, 0.3);
 		animation: ledBlink 3s ease-in-out infinite;
 	}
 	.nav-status {
@@ -252,7 +306,9 @@
 		padding: 2rem 1rem;
 	}
 	@media (min-width: 640px) {
-		.dash-content { padding: 3rem 2rem; }
+		.dash-content {
+			padding: 3rem 2rem;
+		}
 	}
 
 	/* --- Section Header --- */
@@ -294,7 +350,9 @@
 		text-decoration: none;
 		border-radius: 2px;
 		overflow: hidden;
-		transition: box-shadow 0.3s ease, background-color 0.2s ease;
+		transition:
+			box-shadow 0.3s ease,
+			background-color 0.2s ease;
 	}
 	.room-card:hover {
 		background: #0a0604;
@@ -334,7 +392,9 @@
 		color: var(--color-primary);
 		font-size: 0.9rem;
 		opacity: 0.4;
-		transition: transform 0.2s ease, opacity 0.2s ease;
+		transition:
+			transform 0.2s ease,
+			opacity 0.2s ease;
 	}
 	.room-card:hover .card-arrow {
 		transform: translateX(4px);
@@ -412,31 +472,72 @@
 		pointer-events: none;
 		z-index: 1;
 	}
-	.coord-tl { top: 5.5rem; left: 1.75rem; }
-	.coord-br { bottom: 2rem; right: 1.75rem; }
-	@media (max-width: 639px) { .coord { display: none; } }
+	.coord-tl {
+		top: 5.5rem;
+		left: 1.75rem;
+	}
+	.coord-br {
+		bottom: 2rem;
+		right: 1.75rem;
+	}
+	@media (max-width: 639px) {
+		.coord {
+			display: none;
+		}
+	}
 
 	/* --- Animations --- */
-@keyframes glowPulse {
-		0%, 100% { text-shadow: 0 0 20px rgba(255, 144, 98, 0.4); }
-		50%      { text-shadow: 0 0 30px rgba(255, 144, 98, 0.6), 0 0 60px rgba(255, 144, 98, 0.15); }
+	@keyframes glowPulse {
+		0%,
+		100% {
+			text-shadow: 0 0 20px rgba(255, 144, 98, 0.4);
+		}
+		50% {
+			text-shadow:
+				0 0 30px rgba(255, 144, 98, 0.6),
+				0 0 60px rgba(255, 144, 98, 0.15);
+		}
 	}
 	@keyframes ledBlink {
-		0%, 100% { opacity: 1; }
-		50%      { opacity: 0.5; }
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.5;
+		}
 	}
 	@keyframes statusFlicker {
-		0%, 100% { opacity: 0.6; }
-		48%      { opacity: 0.6; }
-		50%      { opacity: 0.2; }
-		52%      { opacity: 0.6; }
-		80%      { opacity: 0.6; }
-		82%      { opacity: 0.3; }
-		84%      { opacity: 0.6; }
+		0%,
+		100% {
+			opacity: 0.6;
+		}
+		48% {
+			opacity: 0.6;
+		}
+		50% {
+			opacity: 0.2;
+		}
+		52% {
+			opacity: 0.6;
+		}
+		80% {
+			opacity: 0.6;
+		}
+		82% {
+			opacity: 0.3;
+		}
+		84% {
+			opacity: 0.6;
+		}
 	}
 	@keyframes scanMove {
-		0%   { transform: translateY(0); }
-		100% { transform: translateY(48px); }
+		0% {
+			transform: translateY(0);
+		}
+		100% {
+			transform: translateY(48px);
+		}
 	}
 
 	/* =========================================
@@ -457,7 +558,7 @@
 		background-repeat: repeat;
 	}
 	.hero::before {
-		content: "";
+		content: '';
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
@@ -475,8 +576,13 @@
 		z-index: 1;
 	}
 	@keyframes gen-pulse {
-		0%, 100% { opacity: 1; }
-		50%       { opacity: 0.5; }
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.5;
+		}
 	}
 	.gen-label {
 		color: var(--color-error);
@@ -528,7 +634,9 @@
 		font-family: inherit;
 	}
 	.form-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
 	.divider {
 		display: flex;
@@ -538,7 +646,7 @@
 	}
 	.divider::before,
 	.divider::after {
-		content: "";
+		content: '';
 		flex: 1;
 		height: 1px;
 		background: var(--color-outline-variant);

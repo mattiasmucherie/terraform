@@ -1,5 +1,5 @@
 ---
-title: "refactor: Unified share/app room components"
+title: 'refactor: Unified share/app room components'
 type: refactor
 status: completed
 date: 2026-03-23
@@ -36,18 +36,23 @@ Two parallel changes:
 ### Load Shape Changes
 
 **All share/ load functions change from:**
+
 ```
 { roomName: string, token: string, ... }
 ```
+
 **To:**
+
 ```
 { room: foundRoom, roomPath: `/share/${token}`, readOnly: true, isOwner: false, ... }
 ```
 
 **All (app)/ load functions add:**
+
 ```
 roomPath: `/rooms/${roomId}`, readOnly: false
 ```
+
 (All other existing fields stay as-is.)
 
 **History load alignment:** `share/[token]/history/+page.server.ts` currently returns games as `{ id, playedAt, map, scores }` explicit pick. Change to spread `...g` to match app shape.
@@ -55,58 +60,73 @@ roomPath: `/rooms/${roomId}`, readOnly: false
 ### Shared Component API
 
 **`$lib/components/room/RoomLeaderboard.svelte`**
+
 ```typescript
 // Props
 { members, playerStats, chartData, room, readOnly: boolean, isOwner: boolean, roomPath: string }
 ```
+
 Contains: leaderboard table, ELO chart, ELO mode badge (hidden in read-only). Used on main page only.
 
 **`$lib/components/room/RoomCorpStats.svelte`**
+
 ```typescript
 // Props
 { corpStats, totalCorps?: number, roomPath: string, preview?: boolean }
 // preview=true: show top 3 rows + "ALL CORPS →" link
 // preview=false: show full table (used on corps sub-page)
 ```
+
 Used on: main page (preview) + `corps/` sub-page (full).
 
 **`$lib/components/room/RoomHistory.svelte`**
+
 ```typescript
 // Props
 { games, totalGames?: number, roomPath: string, readOnly: boolean, isOwner: boolean, preview?: boolean }
 // preview=true: top 5 + "ALL GAMES →" link + delete button (when !readOnly && isOwner)
 // preview=false: full list (used on history sub-page)
 ```
+
 History cards use `<article>` (share already used this; adopt it). Used on: main page (preview) + `history/` sub-page (full).
 
 **`$lib/components/room/RoomMapStats.svelte`**
+
 ```typescript
 // Props
-{ mapStats }
+{
+	mapStats;
+}
 ```
+
 Used on: main page only. No preview/full split needed (map table already self-contained).
 
 ### Route Shell Changes After Refactor
 
 **`(app)/rooms/[id]/+page.svelte`** — thin wrapper:
+
 - Imports all 4 components
 - Renders owner-only sections inline (invite form, add guest form, ELO mode toggle, share link — these remain in the route shell since they involve form actions specific to `(app)`)
 - Passes `roomPath`, `readOnly=false`, `isOwner` to components
 
 **`share/[token]/+page.svelte`** — very thin wrapper:
+
 - Imports all 4 components, passes `readOnly=true`, `isOwner=false`
 - No owner sections
 - ~25–30 lines total
 
 **`(app)/rooms/[id]/corps/+page.svelte`**:
+
 - Imports `RoomCorpStats`, passes `preview=false`
 - ~12 lines
 
 **`share/[token]/corps/+page.svelte`**:
+
 - Same as above
 - ~10 lines
 
 **`(app)/rooms/[id]/history/+page.svelte`** and **`share/[token]/history/+page.svelte`**:
+
 - Same pattern as corps
 
 ### CSS Strategy
@@ -127,24 +147,24 @@ Used on: main page only. No preview/full split needed (map table already self-co
 
 ## Files Changed
 
-| File | Change |
-|---|---|
-| `src/lib/components/room/RoomLeaderboard.svelte` | **NEW** — leaderboard + chart + mode badge |
-| `src/lib/components/room/RoomCorpStats.svelte` | **NEW** — corps table (preview + full mode) |
-| `src/lib/components/room/RoomHistory.svelte` | **NEW** — history cards (preview + full mode) |
-| `src/lib/components/room/RoomMapStats.svelte` | **NEW** — maps table |
-| `src/routes/(app)/rooms/[id]/+page.server.ts` | Add `roomPath`, `readOnly: false` to return |
-| `src/routes/(app)/rooms/[id]/+page.svelte` | Import shared components; keep owner-only sections inline |
-| `src/routes/(app)/rooms/[id]/corps/+page.server.ts` | Add `roomPath`, `readOnly: false` |
-| `src/routes/(app)/rooms/[id]/corps/+page.svelte` | Replace with thin wrapper using `RoomCorpStats` |
-| `src/routes/(app)/rooms/[id]/history/+page.server.ts` | Add `roomPath`, `readOnly: false` |
-| `src/routes/(app)/rooms/[id]/history/+page.svelte` | Replace with thin wrapper using `RoomHistory` |
-| `src/routes/share/[token]/+page.server.ts` | Return `room`, `roomPath`, `readOnly: true`; expand member fields |
-| `src/routes/share/[token]/+page.svelte` | Replace with thin wrapper; no owner sections |
-| `src/routes/share/[token]/corps/+page.server.ts` | Return `room`, `roomPath`, `readOnly: true` |
-| `src/routes/share/[token]/corps/+page.svelte` | Replace with thin wrapper using `RoomCorpStats` |
-| `src/routes/share/[token]/history/+page.server.ts` | Return `room`, `roomPath`, `readOnly: true`; spread game shape |
-| `src/routes/share/[token]/history/+page.svelte` | Replace with thin wrapper using `RoomHistory` |
+| File                                                  | Change                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `src/lib/components/room/RoomLeaderboard.svelte`      | **NEW** — leaderboard + chart + mode badge                        |
+| `src/lib/components/room/RoomCorpStats.svelte`        | **NEW** — corps table (preview + full mode)                       |
+| `src/lib/components/room/RoomHistory.svelte`          | **NEW** — history cards (preview + full mode)                     |
+| `src/lib/components/room/RoomMapStats.svelte`         | **NEW** — maps table                                              |
+| `src/routes/(app)/rooms/[id]/+page.server.ts`         | Add `roomPath`, `readOnly: false` to return                       |
+| `src/routes/(app)/rooms/[id]/+page.svelte`            | Import shared components; keep owner-only sections inline         |
+| `src/routes/(app)/rooms/[id]/corps/+page.server.ts`   | Add `roomPath`, `readOnly: false`                                 |
+| `src/routes/(app)/rooms/[id]/corps/+page.svelte`      | Replace with thin wrapper using `RoomCorpStats`                   |
+| `src/routes/(app)/rooms/[id]/history/+page.server.ts` | Add `roomPath`, `readOnly: false`                                 |
+| `src/routes/(app)/rooms/[id]/history/+page.svelte`    | Replace with thin wrapper using `RoomHistory`                     |
+| `src/routes/share/[token]/+page.server.ts`            | Return `room`, `roomPath`, `readOnly: true`; expand member fields |
+| `src/routes/share/[token]/+page.svelte`               | Replace with thin wrapper; no owner sections                      |
+| `src/routes/share/[token]/corps/+page.server.ts`      | Return `room`, `roomPath`, `readOnly: true`                       |
+| `src/routes/share/[token]/corps/+page.svelte`         | Replace with thin wrapper using `RoomCorpStats`                   |
+| `src/routes/share/[token]/history/+page.server.ts`    | Return `room`, `roomPath`, `readOnly: true`; spread game shape    |
+| `src/routes/share/[token]/history/+page.svelte`       | Replace with thin wrapper using `RoomHistory`                     |
 
 ## Dependencies & Risks
 

@@ -1,5 +1,5 @@
 ---
-title: "feat: Add startup env var validation"
+title: 'feat: Add startup env var validation'
 type: feat
 status: completed
 date: 2026-04-01
@@ -17,12 +17,13 @@ Add module-level env var validation to `src/hooks.server.ts` that runs once at s
 **One file to modify: `src/hooks.server.ts`**
 
 Current state (trivial passthrough):
+
 ```ts
 // src/hooks.server.ts
-import type { Handle } from "@sveltejs/kit";
+import type { Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
-  return resolve(event);
+	return resolve(event);
 };
 ```
 
@@ -30,21 +31,22 @@ Add module-level validation before the export:
 
 ```ts
 // src/hooks.server.ts
-import { env } from "$env/dynamic/private";
-import type { Handle } from "@sveltejs/kit";
+import { env } from '$env/dynamic/private';
+import type { Handle } from '@sveltejs/kit';
 
-const REQUIRED = ["DATABASE_URL", "COOKIE_SECRET", "ORIGIN"] as const;
+const REQUIRED = ['DATABASE_URL', 'COOKIE_SECRET', 'ORIGIN'] as const;
 const missing = REQUIRED.filter((key) => !env[key]);
 if (missing.length > 0) {
-  throw new Error(`Missing required env vars: ${missing.join(", ")}`);
+	throw new Error(`Missing required env vars: ${missing.join(', ')}`);
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-  return resolve(event);
+	return resolve(event);
 };
 ```
 
 Key decisions (see origin: `docs/brainstorms/2026-04-01-env-var-validation-requirements.md`):
+
 - **`src/hooks.server.ts` at module level**: adapter-node loads this before accepting any requests. Module-level code runs exactly once at startup — same pattern already used in `src/lib/server/db/index.ts:6`.
 - **`$env/dynamic/private`**: correct for adapter-node runtime env. `$env/static/private` is inlined at build time from `.env` and would not reflect production values.
 - **List all missing vars at once**: `filter` collects all missing keys before throwing — doesn't stop at the first one.

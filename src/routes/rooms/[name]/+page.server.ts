@@ -1,25 +1,25 @@
-import { error, fail, redirect } from "@sveltejs/kit";
-import type { Actions, PageServerLoad } from "./$types";
-import { db } from "$lib/server/db";
-import { room, roomMember, game, gameScore } from "$lib/server/db/schema";
-import { eq, desc, sql, inArray } from "drizzle-orm";
-import { computeCorpStats } from "$lib/corpStats";
-import { computePlayerStats } from "$lib/playerStats";
-import { computeMapStats } from "$lib/mapStats";
-import { deriveEloData } from "$lib/server/eloReplay";
-import { computeFormBadges } from "$lib/formBadge";
+import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { db } from '$lib/server/db';
+import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
+import { eq, desc, sql, inArray } from 'drizzle-orm';
+import { computeCorpStats } from '$lib/corpStats';
+import { computePlayerStats } from '$lib/playerStats';
+import { computeMapStats } from '$lib/mapStats';
+import { deriveEloData } from '$lib/server/eloReplay';
+import { computeFormBadges } from '$lib/formBadge';
 
 export const load: PageServerLoad = async (event) => {
 	const roomName = event.params.name;
 
 	const [foundRoom] = await db.select().from(room).where(eq(room.name, roomName));
-	if (!foundRoom) error(404, "Room not found");
+	if (!foundRoom) error(404, 'Room not found');
 
 	const members = await db
 		.select({
 			id: roomMember.id,
 			name: roomMember.name,
-			joinedAt: roomMember.joinedAt,
+			joinedAt: roomMember.joinedAt
 		})
 		.from(roomMember)
 		.where(eq(roomMember.roomName, roomName));
@@ -32,19 +32,25 @@ export const load: PageServerLoad = async (event) => {
 		.where(eq(game.roomName, roomName))
 		.orderBy(desc(game.playedAt), desc(game.id));
 
-	const allScores = games.length > 0
-		? await db
-			.select({
-				gameId: gameScore.gameId,
-				memberId: gameScore.memberId,
-				points: gameScore.points,
-				megaCredits: gameScore.megaCredits,
-				eloDelta: gameScore.eloDelta,
-				corporation: gameScore.corporation,
-			})
-			.from(gameScore)
-			.where(inArray(gameScore.gameId, games.map((g) => g.id)))
-		: [];
+	const allScores =
+		games.length > 0
+			? await db
+					.select({
+						gameId: gameScore.gameId,
+						memberId: gameScore.memberId,
+						points: gameScore.points,
+						megaCredits: gameScore.megaCredits,
+						eloDelta: gameScore.eloDelta,
+						corporation: gameScore.corporation
+					})
+					.from(gameScore)
+					.where(
+						inArray(
+							gameScore.gameId,
+							games.map((g) => g.id)
+						)
+					)
+			: [];
 
 	const memberMap = new Map(members.map((m) => [m.id, m.name]));
 
@@ -52,15 +58,18 @@ export const load: PageServerLoad = async (event) => {
 		...g,
 		scores: allScores
 			.filter((s) => s.gameId === g.id)
-			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? "?" }))
+			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? '?' }))
 			.sort((a, b) => {
 				if (b.points !== a.points) return b.points - a.points;
 				return (b.megaCredits ?? 0) - (a.megaCredits ?? 0);
-			}),
+			})
 	}));
 
 	const totalGames = games.length;
-	const namedScores = allScores.map((s) => ({ ...s, memberName: memberMap.get(s.memberId) ?? s.memberId }));
+	const namedScores = allScores.map((s) => ({
+		...s,
+		memberName: memberMap.get(s.memberId) ?? s.memberId
+	}));
 	const corpStats = computeCorpStats(namedScores);
 	const totalCorps = corpStats.length;
 	const playerStats = computePlayerStats(allScores);
@@ -78,13 +87,14 @@ export const load: PageServerLoad = async (event) => {
 		byMember.get(snap.memberId)!.push({ gameId: snap.gameId, eloAfter: snap.eloAfter });
 	}
 	const memberDisplayMap = new Map(members.map((m) => [m.id, m.name]));
-	const chartData = gameOrder.length >= MIN_CHART_GAMES
-		? [...byMember.entries()].map(([memberId, points]) => ({
-			memberId,
-			displayName: memberDisplayMap.get(memberId) ?? "?",
-			points: points.map((p) => ({ x: gameOrder.indexOf(p.gameId) + 1, y: p.eloAfter })),
-		}))
-		: [];
+	const chartData =
+		gameOrder.length >= MIN_CHART_GAMES
+			? [...byMember.entries()].map(([memberId, points]) => ({
+					memberId,
+					displayName: memberDisplayMap.get(memberId) ?? '?',
+					points: points.map((p) => ({ x: gameOrder.indexOf(p.gameId) + 1, y: p.eloAfter }))
+				}))
+			: [];
 
 	const formBadges = computeFormBadges(gamesWithScores);
 	const memberForms = Object.fromEntries(formBadges);
@@ -95,7 +105,7 @@ export const load: PageServerLoad = async (event) => {
 		members: members.map((m) => ({
 			...m,
 			displayName: m.name,
-			elo: currentElos.get(m.id) ?? 1000,
+			elo: currentElos.get(m.id) ?? 1000
 		})),
 		games: gamesWithScores.slice(0, 5),
 		totalGames,
@@ -104,7 +114,7 @@ export const load: PageServerLoad = async (event) => {
 		totalCorps,
 		playerStats,
 		memberForms,
-		mapStats,
+		mapStats
 	};
 };
 
@@ -112,17 +122,17 @@ export const actions: Actions = {
 	addMember: async (event) => {
 		const roomName = event.params.name;
 		const data = await event.request.formData();
-		const memberName = (data.get("name") as string | null)?.trim() ?? "";
+		const memberName = (data.get('name') as string | null)?.trim() ?? '';
 
-		if (!memberName) return fail(400, { memberError: "Name required" });
-		if (memberName.length > 40) return fail(400, { memberError: "Name too long (max 40)" });
+		if (!memberName) return fail(400, { memberError: 'Name required' });
+		if (memberName.length > 40) return fail(400, { memberError: 'Name too long (max 40)' });
 
 		const existing = await db
 			.select()
 			.from(roomMember)
 			.where(sql`${roomMember.roomName} = ${roomName} AND ${roomMember.name} = ${memberName}`);
 
-		if (existing.length > 0) return fail(400, { memberError: "Name already exists" });
+		if (existing.length > 0) return fail(400, { memberError: 'Name already exists' });
 
 		await db.insert(roomMember).values({ roomName, name: memberName });
 
@@ -132,12 +142,12 @@ export const actions: Actions = {
 	updateEloMode: async (event) => {
 		const roomName = event.params.name;
 		const data = await event.request.formData();
-		const mode = data.get("eloMode") as string | null;
+		const mode = data.get('eloMode') as string | null;
 
-		if (mode !== "vp" && mode !== "position") return fail(400, { eloModeMessage: "Invalid mode" });
+		if (mode !== 'vp' && mode !== 'position') return fail(400, { eloModeMessage: 'Invalid mode' });
 
 		await db.update(room).set({ eloMode: mode }).where(eq(room.name, roomName));
 
 		return { eloModeSuccess: true };
-	},
+	}
 };

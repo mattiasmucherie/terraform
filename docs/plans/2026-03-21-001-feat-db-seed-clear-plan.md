@@ -32,6 +32,7 @@ Add two npm scripts for local dev: `db:seed` populates the DB with loggable dev 
 ### New files
 
 **`scripts/seed.ts`**
+
 ```
 1. Open DB: new Database(process.env.DATABASE_URL!)
 2. Re-run guard: query user table for alice@dev.local — if exists, log + exit 0
@@ -46,6 +47,7 @@ Add two npm scripts for local dev: `db:seed` populates the DB with loggable dev 
 ```
 
 **`scripts/clear.ts`**
+
 ```
 1. Open DB: new Database(process.env.DATABASE_URL!)
 2. client.pragma('foreign_keys = OFF')
@@ -56,6 +58,7 @@ Add two npm scripts for local dev: `db:seed` populates the DB with loggable dev 
 ```
 
 ### `package.json` additions
+
 ```json
 "db:seed": "node --env-file=.env --experimental-strip-types scripts/seed.ts",
 "db:clear": "node --env-file=.env --experimental-strip-types scripts/clear.ts"
@@ -63,10 +66,10 @@ Add two npm scripts for local dev: `db:seed` populates the DB with loggable dev 
 
 ### Seed data
 
-| User | Email | Password |
-|------|-------|----------|
-| Alice | alice@dev.local | password |
-| Bob | bob@dev.local | password |
+| User    | Email             | Password |
+| ------- | ----------------- | -------- |
+| Alice   | alice@dev.local   | password |
+| Bob     | bob@dev.local     | password |
 | Charlie | charlie@dev.local | password |
 
 - 1 room: "Dev Room" (owner: Alice)

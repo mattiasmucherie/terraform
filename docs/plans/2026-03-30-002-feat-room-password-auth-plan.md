@@ -1,5 +1,5 @@
 ---
-title: "feat: Replace auth with room+password access"
+title: 'feat: Replace auth with room+password access'
 type: feat
 status: completed
 date: 2026-03-30
@@ -95,7 +95,7 @@ Account creation is unnecessary friction for a friend-group game tracker. Room n
 
 ## High-Level Technical Design
 
-> *This illustrates the intended approach and is directional guidance for review, not implementation specification.*
+> _This illustrates the intended approach and is directional guidance for review, not implementation specification._
 
 ```
 User Flow:
@@ -148,6 +148,7 @@ Route structure:
 **Dependencies:** None
 
 **Files:**
+
 - Delete: `src/lib/server/db/auth.schema.ts`
 - Delete: `src/lib/server/auth.ts`
 - Modify: `src/lib/server/db/schema.ts`
@@ -155,6 +156,7 @@ Route structure:
 - Modify: `src/lib/server/db/index.ts` (if auth.schema re-export needs cleanup)
 
 **Approach:**
+
 - Drop all auth tables (user, session, account, verification) and dead `task` table
 - `room`: PK is `name` (text, slug format). Add `passwordHash` (text, not null). Remove `id`, `ownerId`, `shareToken`. Keep `createdAt`, `eloMode`
 - `roomMember`: remove `userId`, rename `guestName` → `name` (text, not null). Change `roomId` → `roomName` (FK to room.name). Single unique index on `(roomName, name)`
@@ -164,15 +166,18 @@ Route structure:
 - Password utility: `hashPassword(plain)` → `salt:hash` hex, `verifyPassword(plain, stored)` → boolean. Use `crypto.scryptSync` + `crypto.randomBytes` + `crypto.timingSafeEqual`
 
 **Patterns to follow:**
+
 - Existing Drizzle schema style in `schema.ts`
 - `$defaultFn(() => crypto.randomUUID())` for member/game IDs (not room — room PK is the name)
 
 **Test scenarios:**
+
 - `hashPassword` produces different output each call (random salt)
 - `verifyPassword` returns true for correct password, false for wrong
 - Schema compiles and `drizzle-kit push` succeeds against empty DB
 
 **Verification:**
+
 - `drizzle-kit push` applies cleanly to a fresh SQLite file
 - No imports of `auth.schema` or `user` table remain in codebase
 
@@ -187,24 +192,29 @@ Route structure:
 **Dependencies:** Unit 1
 
 **Files:**
+
 - Create: `src/lib/server/cookies.ts`
 - Modify: `src/hooks.server.ts`
 - Modify: `src/app.d.ts`
 
 **Approach:**
+
 - Cookie utility: `getRoomNames(cookies)` → `string[]`, `addRoomName(cookies, name)` → void. Cookie name: `"rooms"`, value: JSON array of room name strings. Options: `httpOnly: true, path: "/", sameSite: "lax", maxAge: 365 * 24 * 60 * 60`
 - Hooks: strip out better-auth entirely. Can be deleted or become minimal passthrough. No session resolution needed.
 - `app.d.ts`: remove `User`/`Session` imports from `better-auth/minimal`, remove `user`/`session` from `Locals`. Locals can be empty.
 
 **Patterns to follow:**
+
 - SvelteKit `cookies.get()`/`cookies.set()` API
 
 **Test scenarios:**
+
 - `addRoomName` to empty cookie creates `["friday-crew"]`
 - `addRoomName` with existing names appends without duplicates
 - `getRoomNames` returns `[]` for missing/malformed cookie
 
 **Verification:**
+
 - App starts without errors (no better-auth imports remain)
 - No `event.locals.user` or `event.locals.session` references in codebase
 
@@ -219,6 +229,7 @@ Route structure:
 **Dependencies:** Unit 1, Unit 2
 
 **Files:**
+
 - Modify: `src/routes/+page.svelte` (merge landing vibe + dashboard functionality)
 - Create: `src/routes/+page.server.ts` (load rooms from cookie, join/create actions)
 - Delete: `src/routes/(auth)/+layout.svelte`
@@ -230,6 +241,7 @@ Route structure:
 - Delete: `src/routes/(app)/dashboard/+page.svelte`
 
 **Approach:**
+
 - `+page.server.ts` load: read room names from cookie, query DB for those rooms (filter out deleted), return room list with memberCount/gameCount/lastPlayed
 - `createRoom` action: validate name (slug format: lowercase+numbers+hyphens, 3-30 chars, unique), validate password (min 4 chars), hash password, insert room, add name to cookie, redirect to `/rooms/[name]`
 - `joinRoom` action: lookup room by name, verify password hash, add name to cookie, redirect to `/rooms/[name]`
@@ -237,11 +249,13 @@ Route structure:
 - Delete all `(auth)` route files and old dashboard files
 
 **Patterns to follow:**
+
 - Current landing page styling from `src/routes/+page.svelte`
 - Dashboard card layout from `(app)/dashboard/+page.svelte`
 - SvelteKit form actions with `use:enhance` and `fail()`
 
 **Test scenarios:**
+
 - Create room with valid slug → created, cookie updated, redirected
 - Create room with taken name → validation error
 - Create room with invalid chars (spaces, uppercase) → validation error
@@ -252,6 +266,7 @@ Route structure:
 - Visit root with cookie rooms → shows hero + forms + room list
 
 **Verification:**
+
 - Can create a room and land on the room page
 - Can join a room by name + password from a fresh browser
 - Room list shows on return visits without re-entering password
@@ -268,6 +283,7 @@ Route structure:
 **Dependencies:** Unit 1, Unit 2, Unit 3
 
 **Files:**
+
 - Delete: `src/routes/(app)/+layout.server.ts`
 - Delete: `src/routes/(app)/+layout.svelte`
 - Create: `src/routes/rooms/[name]/+layout.svelte` (room nav)
@@ -283,6 +299,7 @@ Route structure:
 - Delete: all files under `src/routes/(app)/`
 
 **Approach:**
+
 - `+layout.server.ts`: cookie guard. Read cookie, check if `params.name` is in list. If not, redirect to `/`.
 - `+layout.svelte`: navbar with brand link to `/`, room name display. Simplified from old `(app)` layout (no username, no signout).
 - Room `+page.server.ts`:
@@ -303,10 +320,12 @@ Route structure:
 - History/corps: room lookup by `params.name`, no user JOIN.
 
 **Patterns to follow:**
+
 - Existing room load/action structure
 - Existing form validation pattern with `fail(400, { message })` and `use:enhance`
 
 **Test scenarios:**
+
 - `/rooms/friday-crew` with valid cookie → room loads
 - `/rooms/friday-crew` without cookie → redirect to `/`
 - Add member → name appears in member list
@@ -316,6 +335,7 @@ Route structure:
 - Change ELO mode → any accessor can do it
 
 **Verification:**
+
 - All room features accessible to anyone with the cookie
 - No `event.locals.user`, `userId`, `ownerId`, or `isOwner` references anywhere
 - No `(app)` route group remains
@@ -331,6 +351,7 @@ Route structure:
 **Dependencies:** Unit 4
 
 **Files:**
+
 - Modify: `src/lib/components/room/RoomHistory.svelte` (remove `isOwner`, `readOnly` props)
 - Modify: `src/lib/components/room/RoomLeaderboard.svelte` (remove `readOnly` prop if present)
 - Modify: `src/lib/components/room/RoomCorpStats.svelte` (remove `roomPath` if share-specific)
@@ -344,20 +365,24 @@ Route structure:
 - Delete: `src/routes/share/[token]/history/+page.svelte`
 
 **Approach:**
+
 - `RoomHistory`: remove `isOwner` and `readOnly` props. Delete button always shown.
 - `RoomLeaderboard`: remove `readOnly` prop if it gates any UI.
 - `RoomCorpStats`/`RoomMapStats`: simplify `roomPath` usage — always `/rooms/[name]` pattern now.
 - Delete entire `share/[token]` route tree.
 
 **Patterns to follow:**
+
 - Existing component prop patterns
 
 **Test scenarios:**
+
 - Room page shows delete button for all users
 - No 404 errors from missing component props
 - `/share/anything` returns 404
 
 **Verification:**
+
 - No references to `isOwner`, `readOnly`, or `shareToken` in codebase
 - No `share` route files remain
 
@@ -372,6 +397,7 @@ Route structure:
 **Dependencies:** Unit 1 through Unit 5
 
 **Files:**
+
 - Modify: `scripts/seed.js`
 - Modify: `scripts/clear.js`
 - Modify: `package.json` (remove better-auth)
@@ -379,6 +405,7 @@ Route structure:
 - Mark superseded: `docs/plans/2026-03-30-001-feat-member-permissions-plan.md`
 
 **Approach:**
+
 - `seed.js`: remove user/account creation, remove `better-auth/crypto` import. Create rooms with name (slug) as PK and hashed passwords (use same `crypto.scryptSync` approach — inline or import from a shared util). Create members as names. Keep 30-game dataset. Update re-run guard to check for room by name. Remove `created_by` from game inserts.
 - `clear.js`: update table list — remove `user`, `session`, `account`, `verification`, `task`. Keep: `elo_snapshot`, `game_score`, `game`, `room_member`, `room`.
 - Remove `better-auth` from `package.json`. Run `npm install`.
@@ -386,16 +413,19 @@ Route structure:
 - Mark member-permissions plan as superseded.
 
 **Patterns to follow:**
+
 - Existing seed.js structure: direct SQL via better-sqlite3, `--env-file=.env`
 - Existing clear.js: `PRAGMA foreign_keys = OFF`, delete loop
 
 **Test scenarios:**
+
 - `npm run db:clear` clears all tables without FK errors
 - `npm run db:seed` creates rooms, members, games with correct ELO
 - `npm run dev` starts without better-auth import errors
 - Re-run seed guard works
 
 **Verification:**
+
 - `npm ls better-auth` returns "not installed"
 - Seed data visible in app after running seed + dev server
 - Full flow: create room → add members → log game → view stats

@@ -1,5 +1,5 @@
 ---
-title: "feat: Per-player recent form badge on leaderboard"
+title: 'feat: Per-player recent form badge on leaderboard'
 type: feat
 status: active
 date: 2026-04-02
@@ -14,7 +14,7 @@ Add a 5-slot W/L/· sequence badge to each leaderboard row showing the player's 
 
 ## Problem Statement
 
-The leaderboard shows cumulative ELO and aggregate win rate but nothing about recent momentum. The "you always beat me" dynamic — the primary social hook in repeated-play friend groups — requires knowing who is hot or cold *right now*. The badge surfaces that at a glance.
+The leaderboard shows cumulative ELO and aggregate win rate but nothing about recent momentum. The "you always beat me" dynamic — the primary social hook in repeated-play friend groups — requires knowing who is hot or cold _right now_. The badge surfaces that at a glance.
 
 ## Proposed Solution
 
@@ -34,9 +34,11 @@ The leaderboard shows cumulative ELO and aggregate win rate but nothing about re
 ### Data Pipeline
 
 `+page.server.ts` currently returns `games: gamesWithScores.slice(0, 5)`. Form computation must use the **full** `games` array (variable `gamesWithScores` in scope at line 50) before slicing. Return a new key:
+
 ```
 memberForms: Record<string, ('W' | 'L' | '·')[]>
 ```
+
 converted from the `Map` returned by `computeFormBadges`.
 
 ### Layout
@@ -47,11 +49,11 @@ The badge slots in after `.lb-name` as a fixed-width `flex-shrink: 0` span. Beca
 
 ### CSS Tokens
 
-| Slot | Token |
-|------|-------|
-| W | `--color-pos-elo` |
-| L | `--color-neg-elo` |
-| · | `--color-text-muted` |
+| Slot | Token                |
+| ---- | -------------------- |
+| W    | `--color-pos-elo`    |
+| L    | `--color-neg-elo`    |
+| ·    | `--color-text-muted` |
 
 No new tokens needed.
 
@@ -78,6 +80,7 @@ export function computeFormBadges(
 ```
 
 Logic:
+
 1. Walk `games` (already desc). For each game with ≥ 2 players:
    - Determine winner: `scores[0].memberId` only if `scores[0]` is strictly above `scores[1]` (VP, then MC). Full VP+MC tie → no winner.
    - For each participating `memberId`: push `W` if winner, else `L` to their per-member list.
@@ -101,33 +104,37 @@ Logic:
 - In the `.lb-main` button, after `.lb-name` span and before `.lb-elo` span:
   ```svelte
   {#if memberForms}
-    {@const form = memberForms[member.id] ?? ['·','·','·','·','·']}
-    <span
-      class="form-badge"
-      aria-label="Recent form: {form.map(s => s === '·' ? '-' : s).join(' ')}"
-    >
-      {#each form as slot}
-        <span class="form-slot" class:win={slot === 'W'} class:loss={slot === 'L'}>{slot}</span>
-      {/each}
-    </span>
+  	{@const form = memberForms[member.id] ?? ['·', '·', '·', '·', '·']}
+  	<span
+  		class="form-badge"
+  		aria-label="Recent form: {form.map((s) => (s === '·' ? '-' : s)).join(' ')}"
+  	>
+  		{#each form as slot}
+  			<span class="form-slot" class:win={slot === 'W'} class:loss={slot === 'L'}>{slot}</span>
+  		{/each}
+  	</span>
   {/if}
   ```
 - CSS additions to the component `<style>`:
   ```css
   .form-badge {
-    display: flex;
-    gap: 0.15rem;
-    flex-shrink: 0;
+  	display: flex;
+  	gap: 0.15rem;
+  	flex-shrink: 0;
   }
   .form-slot {
-    font-size: 0.6rem;
-    font-weight: 700;
-    color: var(--color-text-muted);
-    width: 0.65rem;
-    text-align: center;
+  	font-size: 0.6rem;
+  	font-weight: 700;
+  	color: var(--color-text-muted);
+  	width: 0.65rem;
+  	text-align: center;
   }
-  .form-slot.win  { color: var(--color-pos-elo); }
-  .form-slot.loss { color: var(--color-neg-elo); }
+  .form-slot.win {
+  	color: var(--color-pos-elo);
+  }
+  .form-slot.loss {
+  	color: var(--color-neg-elo);
+  }
   ```
 
 ### Phase 4 — `src/routes/rooms/[name]/+page.svelte`
@@ -137,6 +144,7 @@ Logic:
 ### Phase 5 — e2e test in `e2e/rooms.spec.ts`
 
 Add to `game logging` or a new `form badge` describe block:
+
 - Log 3 games with Alice always winning → her badge should show `· · W W W`.
 - Log 1 game with Bob winning → Bob shows `· · · · W`.
 - New room with 0 games → all badges show 5 dots.

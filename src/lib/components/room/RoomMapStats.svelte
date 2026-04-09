@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { stagger } from "$lib/gsap/stagger";
-	import type { MapStat } from "$lib/mapStats";
+	import { stagger } from '$lib/gsap/stagger';
+	import type { MapStat } from '$lib/mapStats';
 
 	let { mapStats }: { mapStats: MapStat[] } = $props();
 </script>
@@ -14,13 +14,13 @@
 			<th class="corp-th">TOP CORP</th>
 		</tr>
 	</thead>
-	<tbody use:stagger={{ selector: "tr", y: 10, duration: 0.3, staggerDelay: 0.05 }}>
+	<tbody use:stagger={{ selector: 'tr', y: 10, duration: 0.3, staggerDelay: 0.05 }}>
 		{#each mapStats as row, i (row.map)}
 			<tr class="corp-row" class:even={i % 2 === 1}>
 				<td class="corp-name">{row.map}</td>
 				<td class="corp-cell">{row.played}</td>
-				<td class="corp-cell">{row.topPlayer ?? "—"}</td>
-				<td class="corp-cell">{row.topCorp ?? "—"}</td>
+				<td class="corp-cell">{row.topPlayer ?? '—'}</td>
+				<td class="corp-cell">{row.topCorp ?? '—'}</td>
 			</tr>
 		{/each}
 	</tbody>

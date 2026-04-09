@@ -1,5 +1,5 @@
 ---
-title: "feat: Add ELO history snapshots and chart"
+title: 'feat: Add ELO history snapshots and chart'
 type: feat
 status: completed
 date: 2026-03-18
@@ -36,15 +36,24 @@ Schema change is additive — `db:push` is all that is needed (no migration file
 
 ```ts
 // src/lib/server/db/schema.ts
-export const eloSnapshot = sqliteTable('elo_snapshot', {
-  memberId: text('member_id').notNull().references(() => roomMember.id, { onDelete: 'cascade' }),
-  gameId:   text('game_id').notNull().references(() => game.id, { onDelete: 'cascade' }),
-  eloBefore: integer('elo_before').notNull(),
-  eloAfter:  integer('elo_after').notNull(),
-}, (table) => [primaryKey({ columns: [table.memberId, table.gameId] })]);
+export const eloSnapshot = sqliteTable(
+	'elo_snapshot',
+	{
+		memberId: text('member_id')
+			.notNull()
+			.references(() => roomMember.id, { onDelete: 'cascade' }),
+		gameId: text('game_id')
+			.notNull()
+			.references(() => game.id, { onDelete: 'cascade' }),
+		eloBefore: integer('elo_before').notNull(),
+		eloAfter: integer('elo_after').notNull()
+	},
+	(table) => [primaryKey({ columns: [table.memberId, table.gameId] })]
+);
 ```
 
 Both `onDelete: 'cascade'` cascades are required:
+
 - `gameId` cascade: deleting a game automatically removes its snapshots (needed by `deleteLatestGame`).
 - `memberId` cascade: matches the existing `gameScore.memberId` cascade pattern.
 
@@ -83,6 +92,7 @@ erDiagram
 ### Transaction correctness
 
 All five writes in `logGame` must be inside a single awaited transaction:
+
 1. `insert game`
 2. `insert gameScore` rows
 3. `update roomMember.elo` for each player
@@ -100,20 +110,20 @@ const snapshots = await db.select().from(eloSnapshot).where(eq(eloSnapshot.gameI
 
 // 2. Then transaction: restore ELO + delete game
 await db.transaction(async (tx) => {
-  for (const s of snapshots) {
-    const eloToRestore = s.eloBefore; // use snapshot if available
-    tx.update(roomMember).set({ elo: eloToRestore }).where(eq(roomMember.id, s.memberId)).run();
-  }
-  // Fallback: members not in snapshots (pre-deploy games) — keep old subtraction from scores
-  for (const score of scores) {
-    if (!snapshots.find(s => s.memberId === score.memberId)) {
-      tx.update(roomMember)
-        .set({ elo: sql`${roomMember.elo} - ${score.eloDelta}` })
-        .where(eq(roomMember.id, score.memberId))
-        .run();
-    }
-  }
-  tx.delete(game).where(eq(game.id, latestGame.id)).run();
+	for (const s of snapshots) {
+		const eloToRestore = s.eloBefore; // use snapshot if available
+		tx.update(roomMember).set({ elo: eloToRestore }).where(eq(roomMember.id, s.memberId)).run();
+	}
+	// Fallback: members not in snapshots (pre-deploy games) — keep old subtraction from scores
+	for (const score of scores) {
+		if (!snapshots.find((s) => s.memberId === score.memberId)) {
+			tx.update(roomMember)
+				.set({ elo: sql`${roomMember.elo} - ${score.eloDelta}` })
+				.where(eq(roomMember.id, score.memberId))
+				.run();
+		}
+	}
+	tx.delete(game).where(eq(game.id, latestGame.id)).run();
 });
 ```
 
@@ -125,10 +135,10 @@ Server load functions should return snapshots in this shape:
 // Array of { memberId, memberName, points: [{ gameIndex, eloAfter }] }
 // Sorted by game.playedAt ASC, X-axis is game index (1-based)
 chartData: Array<{
-  memberId: string;
-  displayName: string;
-  points: Array<{ x: number; y: number }>; // x = game index, y = eloAfter
-}>
+	memberId: string;
+	displayName: string;
+	points: Array<{ x: number; y: number }>; // x = game index, y = eloAfter
+}>;
 ```
 
 Only members with ≥1 snapshot are included. Chart section is hidden if distinct games with snapshots < 2.
@@ -142,9 +152,26 @@ Use dynamic import inside `onMount` to avoid SSR canvas crash:
 ```ts
 // EloChart.svelte
 onMount(async () => {
-  const { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Legend } = await import('chart.js');
-  Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Legend);
-  // instantiate chart on canvas ref
+	const {
+		Chart,
+		LineController,
+		LineElement,
+		PointElement,
+		LinearScale,
+		CategoryScale,
+		Tooltip,
+		Legend
+	} = await import('chart.js');
+	Chart.register(
+		LineController,
+		LineElement,
+		PointElement,
+		LinearScale,
+		CategoryScale,
+		Tooltip,
+		Legend
+	);
+	// instantiate chart on canvas ref
 });
 ```
 
@@ -186,12 +213,12 @@ Hidden when `COUNT(DISTINCT gameId) < 2` across all snapshot rows for the room. 
 
 ## Dependencies & Risks
 
-| Item | Detail |
-|---|---|
-| `db:push` | Must be run in production after deploy to create the table. |
-| chart.js bundle size | ~200KB minified. Acceptable for a friend-group tracker; dynamic import keeps it out of SSR bundle. |
-| Pre-deploy game fallback | Tested manually by deleting a game logged before the feature ships. |
-| SQLite cascade | `better-sqlite3` respects FK constraints only if `PRAGMA foreign_keys = ON` — verify this is set in `db/index.ts`. |
+| Item                     | Detail                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `db:push`                | Must be run in production after deploy to create the table.                                                        |
+| chart.js bundle size     | ~200KB minified. Acceptable for a friend-group tracker; dynamic import keeps it out of SSR bundle.                 |
+| Pre-deploy game fallback | Tested manually by deleting a game logged before the feature ships.                                                |
+| SQLite cascade           | `better-sqlite3` respects FK constraints only if `PRAGMA foreign_keys = ON` — verify this is set in `db/index.ts`. |
 
 ## Implementation Steps
 
@@ -206,16 +233,16 @@ Hidden when `COUNT(DISTINCT gameId) < 2` across all snapshot rows for the room. 
 
 ## Files Changed
 
-| File | Change |
-|---|---|
-| `src/lib/server/db/schema.ts` | Add `eloSnapshot` table + relation |
-| `src/routes/(app)/rooms/[id]/games/+page.server.ts` | Await tx, insert snapshots |
-| `src/routes/(app)/rooms/[id]/+page.server.ts` | Await tx, snapshot-based ELO restore, snapshot query in load |
-| `src/routes/(app)/rooms/[id]/+page.svelte` | Add `<EloChart>` |
-| `src/routes/share/[token]/+page.server.ts` | Add snapshot query to load |
-| `src/routes/share/[token]/+page.svelte` | Add `<EloChart>` |
-| `src/lib/components/EloChart.svelte` | New — Chart.js multi-line component |
-| `package.json` | Add `chart.js` |
+| File                                                | Change                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `src/lib/server/db/schema.ts`                       | Add `eloSnapshot` table + relation                           |
+| `src/routes/(app)/rooms/[id]/games/+page.server.ts` | Await tx, insert snapshots                                   |
+| `src/routes/(app)/rooms/[id]/+page.server.ts`       | Await tx, snapshot-based ELO restore, snapshot query in load |
+| `src/routes/(app)/rooms/[id]/+page.svelte`          | Add `<EloChart>`                                             |
+| `src/routes/share/[token]/+page.server.ts`          | Add snapshot query to load                                   |
+| `src/routes/share/[token]/+page.svelte`             | Add `<EloChart>`                                             |
+| `src/lib/components/EloChart.svelte`                | New — Chart.js multi-line component                          |
+| `package.json`                                      | Add `chart.js`                                               |
 
 ## Sources & References
 

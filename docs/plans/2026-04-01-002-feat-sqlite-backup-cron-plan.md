@@ -1,5 +1,5 @@
 ---
-title: "feat: Add SQLite backup script and cron"
+title: 'feat: Add SQLite backup script and cron'
 type: feat
 status: completed
 date: 2026-04-01
@@ -20,17 +20,17 @@ Follows the exact pattern of `scripts/clear.js` and `scripts/seed.js` — ESM, `
 
 ```js
 // scripts/backup.js
-import Database from "better-sqlite3";
-import { mkdirSync, readdirSync, statSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import Database from 'better-sqlite3';
+import { mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
 
 const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set");
+if (!url) throw new Error('DATABASE_URL is not set');
 
-const backupsDir = join(process.cwd(), "backups");
+const backupsDir = join(process.cwd(), 'backups');
 mkdirSync(backupsDir, { recursive: true });
 
-const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
 const dest = join(backupsDir, `${timestamp}.db`);
 
 const db = new Database(url);
@@ -40,18 +40,19 @@ db.close();
 // Prune backups older than 7 days
 const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 for (const file of readdirSync(backupsDir)) {
-  const filePath = join(backupsDir, file);
-  if (!file.endsWith(".db")) continue;
-  if (statSync(filePath).mtimeMs < cutoff) {
-    unlinkSync(filePath);
-    console.log(`Pruned: ${file}`);
-  }
+	const filePath = join(backupsDir, file);
+	if (!file.endsWith('.db')) continue;
+	if (statSync(filePath).mtimeMs < cutoff) {
+		unlinkSync(filePath);
+		console.log(`Pruned: ${file}`);
+	}
 }
 
 console.log(`Backup created: ${dest}`);
 ```
 
 Key choices (see origin: `docs/brainstorms/2026-04-01-sqlite-backup-cron-requirements.md`):
+
 - **`db.backup(dest)`** — better-sqlite3's online backup API. Safe without WAL mode, no extra CLI tools.
 - **`backups/` in project root** — same directory as `local.db`, easy to find.
 - **7-day pruning** — runs after each backup; old files deleted by mtime.
@@ -80,6 +81,7 @@ crontab -e
 ```
 
 Add:
+
 ```
 0 2 * * * cd /path/to/app && node --env-file=.env scripts/backup.js >> backups/backup.log 2>&1
 ```
@@ -90,7 +92,7 @@ Runs nightly at 2am. Logs to `backups/backup.log` (also gitignored via `backups/
 
 Under the Deploying section, add:
 
-```markdown
+````markdown
 ### Backups
 
 Schedule a nightly backup via cron:
@@ -100,10 +102,12 @@ crontab -e
 # Add:
 0 2 * * * cd /path/to/app && node --env-file=.env scripts/backup.js >> backups/backup.log 2>&1
 ```
+````
 
 Run manually: `npm run db:backup`
 
 Backups are stored in `backups/` and pruned after 7 days.
+
 ```
 
 ## Acceptance Criteria
@@ -126,3 +130,4 @@ Backups are stored in `backups/` and pruned after 7 days.
 - **Origin document:** [docs/brainstorms/2026-04-01-sqlite-backup-cron-requirements.md](../brainstorms/2026-04-01-sqlite-backup-cron-requirements.md)
 - Script patterns: `scripts/clear.js`, `scripts/seed.js`
 - better-sqlite3 backup API: `db.backup(destination)` returns a Promise
+```

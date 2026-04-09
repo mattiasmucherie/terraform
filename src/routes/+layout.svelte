@@ -1,14 +1,14 @@
 <script lang="ts">
-	import "./layout.css";
-	import type { Snippet } from "svelte";
-	import { afterNavigate } from "$app/navigation";
-	import { browser } from "$app/environment";
+	import './layout.css';
+	import type { Snippet } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { browser } from '$app/environment';
 
 	let { children }: { children: Snippet } = $props();
 
 	afterNavigate(() => {
 		if (!browser) return;
-		import("gsap/ScrollTrigger").then(({ ScrollTrigger }) => {
+		import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
 			ScrollTrigger.refresh();
 		});
 	});

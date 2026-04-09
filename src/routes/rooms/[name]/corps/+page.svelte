@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { PageData } from "./$types";
-	import RoomCorpStats from "$lib/components/room/RoomCorpStats.svelte";
-	import { animate } from "$lib/gsap/animate";
+	import type { PageData } from './$types';
+	import RoomCorpStats from '$lib/components/room/RoomCorpStats.svelte';
+	import { animate } from '$lib/gsap/animate';
 
 	let { data }: { data: PageData } = $props();
 </script>

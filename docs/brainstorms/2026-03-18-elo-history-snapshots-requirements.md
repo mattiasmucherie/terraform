@@ -9,7 +9,7 @@ topic: elo-history-snapshots
 
 `roomMember.elo` is a single mutable integer overwritten on every game. There is no record of how a player's rating changed over time. `deleteLatestGame` reverses ELO via raw `elo - eloDelta` subtraction — fragile if the formula ever changes and silently wrong if the transaction fails (it is currently not awaited).
 
-Players want to know: *am I improving?* The data to answer this is being generated on every game log and immediately discarded.
+Players want to know: _am I improving?_ The data to answer this is being generated on every game log and immediately discarded.
 
 ## Requirements
 

@@ -1,9 +1,10 @@
 <script lang="ts">
-	import EloChart from "$lib/components/EloChart.svelte";
-	import type { PlayerStat } from "$lib/playerStats";
-	import { stagger } from "$lib/gsap/stagger";
-	import { counter } from "$lib/gsap/counter";
-	import { animate } from "$lib/gsap/animate";
+	import EloChart from '$lib/components/EloChart.svelte';
+	import type { PlayerStat } from '$lib/playerStats';
+	import { stagger } from '$lib/gsap/stagger';
+	import { counter } from '$lib/gsap/counter';
+	import { animate } from '$lib/gsap/animate';
+	import { SvelteSet } from 'svelte/reactivity';
 
 	type Member = { id: string; displayName: string; elo: number };
 	type ChartEntry = { memberId: string; displayName: string; points: { x: number; y: number }[] };
@@ -13,31 +14,32 @@
 		playerStats,
 		chartData,
 		room,
-		memberForms,
+		memberForms
 	}: {
 		members: Member[];
 		playerStats: PlayerStat[];
 		chartData: ChartEntry[];
 		room: { eloMode: string };
-		memberForms?: Record<string, ("W" | "L" | "·")[]>;
+		memberForms?: Record<string, ('W' | 'L' | '·')[]>;
 	} = $props();
 
 	let ranked = $derived([...members].sort((a, b) => b.elo - a.elo));
-	let openRows = $state(new Set<string>());
+	let openRows = new SvelteSet<string>();
 	function toggleRow(id: string) {
-		const next = new Set(openRows);
-		if (next.has(id)) next.delete(id);
-		else next.add(id);
-		openRows = next;
+		if (openRows.has(id)) openRows.delete(id);
+		else openRows.add(id);
 	}
 </script>
 
 <section class="section">
 	<div class="section-heading-row">
 		<h2 class="section-heading lb-heading">LEADERBOARD</h2>
-		<span class="elo-mode-badge">{room.eloMode === "position" ? "RANK" : "VP"}</span>
+		<span class="elo-mode-badge">{room.eloMode === 'position' ? 'RANK' : 'VP'}</span>
 	</div>
-	<ol class="leaderboard" use:stagger={{ selector: ".lb-row", y: 15, duration: 0.4, staggerDelay: 0.06 }}>
+	<ol
+		class="leaderboard"
+		use:stagger={{ selector: '.lb-row', y: 15, duration: 0.4, staggerDelay: 0.06 }}
+	>
 		{#each ranked as member, i (member.id)}
 			{@const stat = playerStats.find((p) => p.memberId === member.id)}
 			<li class="lb-row">
@@ -46,22 +48,24 @@
 					<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
 					<span class="lb-name">{member.displayName}</span>
 					{#if memberForms}
-						{@const form = memberForms[member.id] ?? ["·", "·", "·", "·", "·"]}
+						{@const form = memberForms[member.id] ?? ['·', '·', '·', '·', '·']}
 						<span
 							class="form-badge"
 							aria-label="Recent form: {form.map((s) => (s === '·' ? '-' : s)).join(' ')}"
 						>
-							{#each form as slot}
-								<span
-									class="form-slot"
-									class:win={slot === "W"}
-									class:loss={slot === "L"}
-								>{slot}</span>
+							{#each form as slot, i (i)}
+								<span class="form-slot" class:win={slot === 'W'} class:loss={slot === 'L'}
+									>{slot}</span
+								>
 							{/each}
 						</span>
 					{/if}
-					<span class="lb-elo" class:leader={i === 0} use:counter={{ target: member.elo, duration: 1.2 }}>{member.elo}</span>
-					<span class="lb-chevron">{openRows.has(member.id) ? "▲" : "▼"}</span>
+					<span
+						class="lb-elo"
+						class:leader={i === 0}
+						use:counter={{ target: member.elo, duration: 1.2 }}>{member.elo}</span
+					>
+					<span class="lb-chevron">{openRows.has(member.id) ? '▲' : '▼'}</span>
 				</button>
 				{#if openRows.has(member.id) && stat}
 					<div class="lb-detail">
@@ -116,8 +120,12 @@
 		padding: 0;
 		margin: 0;
 	}
-	.lb-row:nth-child(odd) { background: var(--color-surface-med); }
-	.lb-row:nth-child(even) { background: var(--color-surface-low); }
+	.lb-row:nth-child(odd) {
+		background: var(--color-surface-med);
+	}
+	.lb-row:nth-child(even) {
+		background: var(--color-surface-low);
+	}
 	.lb-main {
 		display: flex;
 		align-items: center;
@@ -131,7 +139,10 @@
 		color: inherit;
 	}
 	@media (min-width: 640px) {
-		.lb-main { gap: 0.75rem; padding: 0.75rem 1rem; }
+		.lb-main {
+			gap: 0.75rem;
+			padding: 0.75rem 1rem;
+		}
 	}
 	.lb-chevron {
 		font-size: 0.5rem;
@@ -163,7 +174,9 @@
 		width: 1.5rem;
 		flex-shrink: 0;
 	}
-	.lb-rank.leader { color: var(--color-primary); }
+	.lb-rank.leader {
+		color: var(--color-primary);
+	}
 	.lb-elo {
 		font-weight: 700;
 		font-size: 0.75rem;
@@ -213,6 +226,10 @@
 		width: 0.75rem;
 		text-align: center;
 	}
-	.form-slot.win  { color: var(--color-pos-elo); }
-	.form-slot.loss { color: var(--color-neg-elo); }
+	.form-slot.win {
+		color: var(--color-pos-elo);
+	}
+	.form-slot.loss {
+		color: var(--color-neg-elo);
+	}
 </style>

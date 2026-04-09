@@ -1,5 +1,5 @@
 ---
-title: "feat: Add PM2 ecosystem.config.js"
+title: 'feat: Add PM2 ecosystem.config.js'
 type: feat
 status: completed
 date: 2026-04-01
@@ -18,19 +18,19 @@ Create `ecosystem.config.js` at the repo root and commit it. Gives PM2 a stable,
 
 ```js
 module.exports = {
-  apps: [
-    {
-      name: "terraform",
-      script: "build/index.js",
-      node_args: "--env-file=.env",
-      env: {
-        NODE_ENV: "production",
-      },
-      autorestart: true,
-      watch: false,
-      max_memory_restart: "500M",
-    },
-  ],
+	apps: [
+		{
+			name: 'terraform',
+			script: 'build/index.js',
+			node_args: '--env-file=.env',
+			env: {
+				NODE_ENV: 'production'
+			},
+			autorestart: true,
+			watch: false,
+			max_memory_restart: '500M'
+		}
+	]
 };
 ```
 
@@ -44,12 +44,12 @@ Key decisions (see origin: `docs/brainstorms/2026-04-01-pm2-ecosystem-config-req
 
 ## Env vars in use (as of codebase scan)
 
-| Var | Required | Source |
-|-----|----------|--------|
-| `DATABASE_URL` | yes | `src/lib/server/db/index.ts:6-8` |
-| `COOKIE_SECRET` | yes | `src/lib/server/cookies.ts:16-18` |
-| `ORIGIN` | yes (prod) | adapter-node CSRF protection |
-| `PORT` | no | defaults to `3000` if absent |
+| Var             | Required   | Source                            |
+| --------------- | ---------- | --------------------------------- |
+| `DATABASE_URL`  | yes        | `src/lib/server/db/index.ts:6-8`  |
+| `COOKIE_SECRET` | yes        | `src/lib/server/cookies.ts:16-18` |
+| `ORIGIN`        | yes (prod) | adapter-node CSRF protection      |
+| `PORT`          | no         | defaults to `3000` if absent      |
 
 > Note: `BETTER_AUTH_SECRET` appears in `.env.example` but is not imported anywhere in the current codebase — likely stale from a prior auth experiment. Omit from `.env` on the server.
 

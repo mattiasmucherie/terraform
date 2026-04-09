@@ -35,12 +35,12 @@ This backs up the DB, pulls latest, installs, builds, migrates, and reloads PM2.
 
 ### .env vars
 
-| Var | Required | Notes |
-|-----|----------|-------|
-| `DATABASE_URL` | yes | Path to SQLite file, e.g. `local.db` |
-| `COOKIE_SECRET` | yes | Random string, min 32 chars |
-| `ORIGIN` | yes | Public URL, e.g. `https://example.com` — required for CSRF |
-| `PORT` | no | Defaults to `3000` |
+| Var             | Required | Notes                                                      |
+| --------------- | -------- | ---------------------------------------------------------- |
+| `DATABASE_URL`  | yes      | Path to SQLite file, e.g. `local.db`                       |
+| `COOKIE_SECRET` | yes      | Random string, min 32 chars                                |
+| `ORIGIN`        | yes      | Public URL, e.g. `https://example.com` — required for CSRF |
+| `PORT`          | no       | Defaults to `3000`                                         |
 
 ### Backups
 

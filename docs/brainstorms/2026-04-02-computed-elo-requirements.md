@@ -55,6 +55,7 @@ This feature resolves both by making ELO a derived value and enabling full-histo
 ## Outstanding Questions
 
 ### Resolve Before Planning
+
 _(none)_
 
 ### Deferred to Planning
@@ -65,4 +66,5 @@ _(none)_
 - [Affects R5][Needs research] Does the existing history row component support in-place expansion, or does this need a new Svelte component?
 
 ## Next Steps
+
 → `/ce:plan` for structured implementation planning

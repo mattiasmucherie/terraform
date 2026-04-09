@@ -1,5 +1,5 @@
 ---
-title: "feat: Landing Page Atmospheric Depth"
+title: 'feat: Landing Page Atmospheric Depth'
 type: feat
 status: completed
 date: 2026-03-20
@@ -52,25 +52,32 @@ File: `src/routes/+page.svelte`
 - [ ] Add `.hero::before` — radial plasma glow:
   ```css
   .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      ellipse 60% 50% at 50% 45%,
-      rgba(255, 183, 125, 0.08) 0%,
-      transparent 70%
-    );
+  	content: '';
+  	position: absolute;
+  	inset: 0;
+  	pointer-events: none;
+  	background: radial-gradient(
+  		ellipse 60% 50% at 50% 45%,
+  		rgba(255, 183, 125, 0.08) 0%,
+  		transparent 70%
+  	);
   }
   ```
 - [ ] Add `z-index: 1` + `position: relative` to `.gen-label`, `.hero-title`, `.hero-sub`, `.cta` so they render above the pseudo-element layer
 - [ ] Add `@keyframes gen-pulse` and apply to `.gen-label`:
   ```css
   @keyframes gen-pulse {
-    0%, 100% { opacity: 1; }
-    50%       { opacity: 0.55; }
+  	0%,
+  	100% {
+  		opacity: 1;
+  	}
+  	50% {
+  		opacity: 0.55;
+  	}
   }
-  .gen-label { animation: gen-pulse 3s ease-in-out infinite; }
+  .gen-label {
+  	animation: gen-pulse 3s ease-in-out infinite;
+  }
   ```
 - [ ] Add two coordinate overlay spans as last children of `.hero`:
   ```html
@@ -79,18 +86,28 @@ File: `src/routes/+page.svelte`
   ```
   ```css
   .coord {
-    position: absolute;
-    font-size: 0.6rem;
-    letter-spacing: 0.18em;
-    color: var(--color-text-muted);
-    opacity: 0.4;
-    text-transform: uppercase;
-    pointer-events: none;
-    z-index: 1;
+  	position: absolute;
+  	font-size: 0.6rem;
+  	letter-spacing: 0.18em;
+  	color: var(--color-text-muted);
+  	opacity: 0.4;
+  	text-transform: uppercase;
+  	pointer-events: none;
+  	z-index: 1;
   }
-  .coord-tl { top: 5rem; left: 1.5rem; }
-  .coord-br { bottom: 2rem; right: 1.5rem; }
-  @media (max-width: 640px) { .coord { display: none; } }
+  .coord-tl {
+  	top: 5rem;
+  	left: 1.5rem;
+  }
+  .coord-br {
+  	bottom: 2rem;
+  	right: 1.5rem;
+  }
+  @media (max-width: 640px) {
+  	.coord {
+  		display: none;
+  	}
+  }
   ```
 
 #### Phase 2: Feature Cards Industrial Redesign
@@ -100,9 +117,9 @@ File: `src/routes/+page.svelte`
 - [ ] Remove emoji `icon` field from the `features` array; replace with a short `tag` label:
   ```js
   const features = [
-    { tag: '01', title: 'TRACK GAMES',   desc: '...', colorClass: 'red'    },
-    { tag: '02', title: 'RECORD SCORES', desc: '...', colorClass: 'orange' },
-    { tag: '03', title: 'VIEW STATS',    desc: '...', colorClass: 'green'  },
+  	{ tag: '01', title: 'TRACK GAMES', desc: '...', colorClass: 'red' },
+  	{ tag: '02', title: 'RECORD SCORES', desc: '...', colorClass: 'orange' },
+  	{ tag: '03', title: 'VIEW STATS', desc: '...', colorClass: 'green' }
   ];
   ```
 - [ ] Update template: remove `<div class="feature-icon">` div; add `<span class="feature-tag">{f.tag}</span>` above the title
@@ -114,19 +131,25 @@ File: `src/routes/+page.svelte`
   - Remove `.feature-icon` rule; add `.feature-tag` rule
 - [ ] Color variants for left border:
   ```css
-  .feature-card--red    { border-left-color: var(--color-error); }
-  .feature-card--orange { border-left-color: var(--color-primary); }
-  .feature-card--green  { border-left-color: var(--color-success); }
+  .feature-card--red {
+  	border-left-color: var(--color-error);
+  }
+  .feature-card--orange {
+  	border-left-color: var(--color-primary);
+  }
+  .feature-card--green {
+  	border-left-color: var(--color-success);
+  }
   ```
 - [ ] `.feature-tag`:
   ```css
   .feature-tag {
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    color: var(--color-text-muted);
-    margin-bottom: 0.5rem;
-    display: block;
+  	font-size: 0.6rem;
+  	font-weight: 700;
+  	letter-spacing: 0.2em;
+  	color: var(--color-text-muted);
+  	margin-bottom: 0.5rem;
+  	display: block;
   }
   ```
 - [ ] Remove per-color `.feature-card--* .feature-icon` rules (no longer needed)
@@ -153,17 +176,19 @@ File: `src/routes/+page.svelte`
 
 ## Files Changed
 
-| File | Change |
-|------|--------|
+| File                      | Change                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `src/routes/+page.svelte` | Hero pseudo-element glow, hex grid background, coordinate overlays, gen-label pulse, feature card redesign |
 
 ## Sources & References
 
 ### Origin
+
 - **Origin document:** [docs/brainstorms/2026-03-20-landing-page-atmosphere-requirements.md](docs/brainstorms/2026-03-20-landing-page-atmosphere-requirements.md)
   - Key decisions carried forward: atmospheric depth over layout restructure; CSS-only hex grid; left-border feature cards
 
 ### Internal References
+
 - Design system spec: `DESIGN.md`
 - Existing scanline pattern (reference): `src/routes/layout.css:41-54`
 - Existing `.btn-secondary` left-border pattern: `src/routes/layout.css:111-129`

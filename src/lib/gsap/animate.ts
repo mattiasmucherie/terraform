@@ -1,6 +1,6 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { browser } from "$app/environment";
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { browser } from '$app/environment';
 
 if (browser) {
 	gsap.registerPlugin(ScrollTrigger);
@@ -27,8 +27,8 @@ export function animate(node: HTMLElement, options: AnimateOptions) {
 		scale,
 		duration = 0.6,
 		delay = 0,
-		ease = "power2.out",
-		scrollTrigger,
+		ease = 'power2.out',
+		scrollTrigger
 	} = options;
 
 	const vars: gsap.TweenVars = {
@@ -37,15 +37,21 @@ export function animate(node: HTMLElement, options: AnimateOptions) {
 		opacity,
 		duration,
 		delay,
-		ease,
+		ease
 	};
 
 	if (scale !== undefined) vars.scale = scale;
 
 	if (scrollTrigger) {
-		vars.scrollTrigger = scrollTrigger === true
-			? { trigger: node, start: "top 80%", toggleActions: "play none none none" }
-			: { trigger: node, start: "top 80%", toggleActions: "play none none none", ...scrollTrigger };
+		vars.scrollTrigger =
+			scrollTrigger === true
+				? { trigger: node, start: 'top 80%', toggleActions: 'play none none none' }
+				: {
+						trigger: node,
+						start: 'top 80%',
+						toggleActions: 'play none none none',
+						...scrollTrigger
+					};
 	}
 
 	const tween = gsap.from(node, vars);
@@ -54,6 +60,6 @@ export function animate(node: HTMLElement, options: AnimateOptions) {
 		destroy() {
 			tween.scrollTrigger?.kill();
 			tween.kill();
-		},
+		}
 	};
 }

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { CorpStat } from "$lib/corpStats";
-	import { stagger } from "$lib/gsap/stagger";
+	import type { CorpStat } from '$lib/corpStats';
+	import { stagger } from '$lib/gsap/stagger';
 
 	let {
 		corpStats,
 		totalCorps,
 		roomPath,
-		preview = false,
+		preview = false
 	}: {
 		corpStats: CorpStat[];
 		totalCorps?: number;
@@ -25,13 +25,13 @@
 				<th class="corp-th corp-top-col">TOP</th>
 			</tr>
 		</thead>
-		<tbody use:stagger={{ selector: "tr", y: 10, duration: 0.3, staggerDelay: 0.05 }}>
+		<tbody use:stagger={{ selector: 'tr', y: 10, duration: 0.3, staggerDelay: 0.05 }}>
 			{#each corpStats as row, i (row.corp)}
 				<tr class="corp-row" class:even={i % 2 === 1}>
 					<td class="corp-name">{row.corp}</td>
 					<td class="corp-cell">{row.played}</td>
 					<td class="corp-cell corp-winrate">{row.adjustedWinRate}%</td>
-					<td class="corp-cell corp-top">{row.topPlayer ?? "—"}</td>
+					<td class="corp-cell corp-top">{row.topPlayer ?? '—'}</td>
 				</tr>
 			{/each}
 		</tbody>

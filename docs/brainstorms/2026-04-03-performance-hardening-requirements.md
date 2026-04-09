@@ -47,9 +47,11 @@ Two silent degradation paths exist that will become perceptible as rooms accumul
 ## Outstanding Questions
 
 ### Deferred to Planning
+
 - [Affects R1][Technical] What is the most idiomatic way to batch UPDATE in Drizzle ORM with better-sqlite3? Options: loop with prepared statement, raw SQL CASE WHEN, or INSERT OR REPLACE.
 - [Affects R1][Needs research] Does Drizzle support multi-row UPDATE with different values per row, or is raw SQL required?
 - [Affects R3][Technical] How many games does `computeFormBadges` actually need? Read the implementation to confirm the minimum N.
 
 ## Next Steps
+
 → `/ce:plan` for structured implementation planning

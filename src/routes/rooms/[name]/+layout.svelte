@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from "svelte";
+	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet<[]> } = $props();
 </script>
@@ -63,7 +63,9 @@
 		z-index: 1;
 	}
 	@media (min-width: 640px) {
-		.nav-inner { padding: 1rem 2rem; }
+		.nav-inner {
+			padding: 1rem 2rem;
+		}
 	}
 	.brand {
 		display: flex;
@@ -83,7 +85,9 @@
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-secondary);
-		box-shadow: 0 0 6px var(--color-secondary), 0 0 12px rgba(255, 215, 9, 0.3);
+		box-shadow:
+			0 0 6px var(--color-secondary),
+			0 0 12px rgba(255, 215, 9, 0.3);
 		animation: ledBlink 3s ease-in-out infinite;
 	}
 	.nav-status {
@@ -114,7 +118,9 @@
 		padding: 1.5rem 1rem;
 	}
 	@media (min-width: 640px) {
-		.content { padding: 2.5rem 2rem; }
+		.content {
+			padding: 2.5rem 2rem;
+		}
 	}
 
 	/* Coordinates */
@@ -128,30 +134,71 @@
 		pointer-events: none;
 		z-index: 1;
 	}
-	.coord-tl { top: 5.5rem; left: 1.75rem; }
-	.coord-br { bottom: 2rem; right: 1.75rem; }
-	@media (max-width: 639px) { .coord { display: none; } }
+	.coord-tl {
+		top: 5.5rem;
+		left: 1.75rem;
+	}
+	.coord-br {
+		bottom: 2rem;
+		right: 1.75rem;
+	}
+	@media (max-width: 639px) {
+		.coord {
+			display: none;
+		}
+	}
 
 	/* Animations */
 	@keyframes glowPulse {
-		0%, 100% { text-shadow: 0 0 20px rgba(255, 144, 98, 0.4); }
-		50%      { text-shadow: 0 0 30px rgba(255, 144, 98, 0.6), 0 0 60px rgba(255, 144, 98, 0.15); }
+		0%,
+		100% {
+			text-shadow: 0 0 20px rgba(255, 144, 98, 0.4);
+		}
+		50% {
+			text-shadow:
+				0 0 30px rgba(255, 144, 98, 0.6),
+				0 0 60px rgba(255, 144, 98, 0.15);
+		}
 	}
 	@keyframes ledBlink {
-		0%, 100% { opacity: 1; }
-		50%      { opacity: 0.5; }
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.5;
+		}
 	}
 	@keyframes statusFlicker {
-		0%, 100% { opacity: 0.6; }
-		48%      { opacity: 0.6; }
-		50%      { opacity: 0.2; }
-		52%      { opacity: 0.6; }
-		80%      { opacity: 0.6; }
-		82%      { opacity: 0.3; }
-		84%      { opacity: 0.6; }
+		0%,
+		100% {
+			opacity: 0.6;
+		}
+		48% {
+			opacity: 0.6;
+		}
+		50% {
+			opacity: 0.2;
+		}
+		52% {
+			opacity: 0.6;
+		}
+		80% {
+			opacity: 0.6;
+		}
+		82% {
+			opacity: 0.3;
+		}
+		84% {
+			opacity: 0.6;
+		}
 	}
 	@keyframes scanMove {
-		0%   { transform: translateY(0); }
-		100% { transform: translateY(48px); }
+		0% {
+			transform: translateY(0);
+		}
+		100% {
+			transform: translateY(48px);
+		}
 	}
 </style>

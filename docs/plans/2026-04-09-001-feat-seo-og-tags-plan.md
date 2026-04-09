@@ -32,6 +32,7 @@ Create `static/og-image.png` (1200×630 px).
 
 **Approach A — Figma/manual (recommended for design fidelity):**
 Export a 1200×630 frame from Figma using the plasma terminal palette:
+
 - Background: `#140d09` with the hexagon SVG texture
 - Radial orange glow overlay (match hero `::before`)
 - "TERRARANKING" in Space Grotesk 700, ~80px, color `#ff9062`
@@ -48,34 +49,45 @@ Either way, the output is a single committed PNG at `static/og-image.png`.
 **File:** `src/routes/+page.svelte` — lines 12-14 (current head block)
 
 Replace:
+
 ```svelte
 <svelte:head>
-  <title>Terraranking</title>
+	<title>Terraranking</title>
 </svelte:head>
 ```
 
 With:
+
 ```svelte
 <svelte:head>
-  <title>Terraranking — Track your conquest of Mars</title>
-  <meta name="description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
-  <link rel="canonical" href="https://terraranking.mucherie.com/" />
+	<title>Terraranking — Track your conquest of Mars</title>
+	<meta
+		name="description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
+	<link rel="canonical" href="https://terraranking.mucherie.com/" />
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://terraranking.mucherie.com/" />
-  <meta property="og:title" content="Terraranking — Track your conquest of Mars" />
-  <meta property="og:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
-  <meta property="og:image" content="https://terraranking.mucherie.com/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:site_name" content="Terraranking" />
+	<!-- Open Graph -->
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://terraranking.mucherie.com/" />
+	<meta property="og:title" content="Terraranking — Track your conquest of Mars" />
+	<meta
+		property="og:description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
+	<meta property="og:image" content="https://terraranking.mucherie.com/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:site_name" content="Terraranking" />
 
-  <!-- Twitter / X -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Terraranking — Track your conquest of Mars" />
-  <meta name="twitter:description" content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time." />
-  <meta name="twitter:image" content="https://terraranking.mucherie.com/og-image.png" />
+	<!-- Twitter / X -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Terraranking — Track your conquest of Mars" />
+	<meta
+		name="twitter:description"
+		content="Log Terraforming Mars games, track ELO rankings, and watch the red planet turn green — one session at a time."
+	/>
+	<meta name="twitter:image" content="https://terraranking.mucherie.com/og-image.png" />
 </svelte:head>
 ```
 

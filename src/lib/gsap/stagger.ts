@@ -1,6 +1,6 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { browser } from "$app/environment";
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { browser } from '$app/environment';
 
 if (browser) {
 	gsap.registerPlugin(ScrollTrigger);
@@ -29,8 +29,8 @@ export function stagger(node: HTMLElement, options: StaggerOptions) {
 		duration = 0.5,
 		delay = 0,
 		staggerDelay = 0.08,
-		ease = "power2.out",
-		scrollTrigger,
+		ease = 'power2.out',
+		scrollTrigger
 	} = options;
 
 	const children = node.querySelectorAll(selector);
@@ -43,13 +43,19 @@ export function stagger(node: HTMLElement, options: StaggerOptions) {
 		duration,
 		delay,
 		ease,
-		stagger: staggerDelay,
+		stagger: staggerDelay
 	};
 
 	if (scrollTrigger) {
-		vars.scrollTrigger = scrollTrigger === true
-			? { trigger: node, start: "top 80%", toggleActions: "play none none none" }
-			: { trigger: node, start: "top 80%", toggleActions: "play none none none", ...scrollTrigger };
+		vars.scrollTrigger =
+			scrollTrigger === true
+				? { trigger: node, start: 'top 80%', toggleActions: 'play none none none' }
+				: {
+						trigger: node,
+						start: 'top 80%',
+						toggleActions: 'play none none none',
+						...scrollTrigger
+					};
 	}
 
 	const tween = gsap.from(children, vars);
@@ -58,6 +64,6 @@ export function stagger(node: HTMLElement, options: StaggerOptions) {
 		destroy() {
 			tween.scrollTrigger?.kill();
 			tween.kill();
-		},
+		}
 	};
 }

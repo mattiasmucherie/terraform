@@ -1,5 +1,5 @@
 ---
-title: "feat: Martian Industrialism Visual Redesign"
+title: 'feat: Martian Industrialism Visual Redesign'
 type: feat
 status: completed
 date: 2026-03-20
@@ -21,6 +21,7 @@ The current UI reads as a generic dark theme. `DESIGN.md` defines a distinct "Ma
 ## Proposed Solution
 
 Three-layer implementation:
+
 1. **Token layer** — CSS custom properties in `layout.css` defining the full color system, replacing all raw hex values in page files.
 2. **Utility class layer** — Rewrite global utility classes (buttons, inputs, cards, typography) against the new tokens.
 3. **Per-page update pass** — Update each route to use the new classes and remove any inline styles or old utility class names.
@@ -30,92 +31,96 @@ Three-layer implementation:
 The following were deferred during brainstorming and are resolved here:
 
 ### Surface Tier Hex Values
+
 Derived from background `#131313` with ~6–7 unit luminance steps:
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `--color-surface-lowest` | `#0d0d0d` | Recessed input fields |
-| `--color-bg` | `#131313` | Viewport base |
-| `--color-surface` | `#1b1b1b` | Foundation layer |
-| `--color-surface-low` | `#212121` | Sub-panels, sidebar |
-| `--color-surface-med` | `#272727` | Medium cards |
-| `--color-surface-high` | `#2d2d2d` | Elevated cards |
-| `--color-surface-highest` | `#363636` | Active terminal modules |
+| Token                     | Hex       | Use                         |
+| ------------------------- | --------- | --------------------------- |
+| `--color-surface-lowest`  | `#0d0d0d` | Recessed input fields       |
+| `--color-bg`              | `#131313` | Viewport base               |
+| `--color-surface`         | `#1b1b1b` | Foundation layer            |
+| `--color-surface-low`     | `#212121` | Sub-panels, sidebar         |
+| `--color-surface-med`     | `#272727` | Medium cards                |
+| `--color-surface-high`    | `#2d2d2d` | Elevated cards              |
+| `--color-surface-highest` | `#363636` | Active terminal modules     |
 | `--color-surface-variant` | `#3a3a3a` | LED off-state, misc variant |
 
 ### Full Token Set
 
 ```css
 :root {
-  /* Palette */
-  --color-bg:                #131313;
-  --color-surface:           #1b1b1b;
-  --color-surface-lowest:    #0d0d0d;
-  --color-surface-low:       #212121;
-  --color-surface-med:       #272727;
-  --color-surface-high:      #2d2d2d;
-  --color-surface-highest:   #363636;
-  --color-surface-variant:   #3a3a3a;
+	/* Palette */
+	--color-bg: #131313;
+	--color-surface: #1b1b1b;
+	--color-surface-lowest: #0d0d0d;
+	--color-surface-low: #212121;
+	--color-surface-med: #272727;
+	--color-surface-high: #2d2d2d;
+	--color-surface-highest: #363636;
+	--color-surface-variant: #3a3a3a;
 
-  /* Primary */
-  --color-primary:           #FFB77D;
-  --color-primary-container: #FF8C00;
-  --color-primary-gradient:  linear-gradient(to bottom, #FFB77D, #FF8C00);
-  --color-primary-glow:      rgba(255, 183, 125, 0.10);
-  --color-outline-variant:   rgba(255, 183, 125, 0.15);
+	/* Primary */
+	--color-primary: #ffb77d;
+	--color-primary-container: #ff8c00;
+	--color-primary-gradient: linear-gradient(to bottom, #ffb77d, #ff8c00);
+	--color-primary-glow: rgba(255, 183, 125, 0.1);
+	--color-outline-variant: rgba(255, 183, 125, 0.15);
 
-  /* Text */
-  --color-text:              #F0E6D3;
-  --color-text-muted:        #9A8878;
-  --color-text-on-primary:   #1A0800;
+	/* Text */
+	--color-text: #f0e6d3;
+	--color-text-muted: #9a8878;
+	--color-text-on-primary: #1a0800;
 
-  /* Semantic */
-  --color-error:             #D4583A;
-  --color-success:           #4A9C6D;
-  --color-neg-elo:           #C44040;
-  --color-pos-elo:           #4A9C6D;
+	/* Semantic */
+	--color-error: #d4583a;
+	--color-success: #4a9c6d;
+	--color-neg-elo: #c44040;
+	--color-pos-elo: #4a9c6d;
 }
 ```
 
 ### Scanline Implementation
+
 CSS `::after` on `body` in `layout.css` — no Svelte component needed, no z-index coordination issue with Chart.js tooltips (pointer-events: none, fixed position):
 
 ```css
 body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.05) 0px,
-    rgba(0, 0, 0, 0.05) 1px,
-    transparent 1px,
-    transparent 3px
-  );
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	background-image: repeating-linear-gradient(
+		0deg,
+		rgba(0, 0, 0, 0.05) 0px,
+		rgba(0, 0, 0, 0.05) 1px,
+		transparent 1px,
+		transparent 3px
+	);
 }
 ```
 
 ### LED Component
+
 New `src/lib/components/LED.svelte` with a boolean `active` prop. Scoped styles, no utility class. Used on room cards and player leaderboard rows.
 
 ### Space Grotesk Subsets
+
 Load weights 400, 500, 600, 700: `family=Space+Grotesk:wght@400;500;600;700&display=swap`
 
 ### Gaps Identified by SpecFlow (and resolution)
 
-| Gap | Resolution |
-|-----|-----------|
-| `.btn-primary`/`.btn-secondary` name collision between landing page and new 3-variant system | Landing page local classes renamed to `.btn-cta` and `.btn-cta-outline` |
-| Landing `+page.svelte` uses `style="--accent: {hex}"` per feature card | Replace with data-driven CSS class suffixes: `.feature-card--red`, `--orange`, `--green` |
-| Landing page has its own `<svelte:head>` Orbitron `<link>` | Remove both: root layout `<link>` and landing page `<svelte:head>` block |
-| Error/success message colors not in spec | `--color-error: #D4583A`, `--color-success: #4A9C6D` |
-| `EloChart.svelte` uses raw hex player line colors | Update to new 6-color palette using tokens |
-| Input focus ring not specified | `box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow)` |
-| Auth submit buttons use red — which variant? | Primary variant (gradient CTA) |
-| Tables in corp/history pages — alternating rows? | Yes: `--color-surface-low` / `--color-surface-med` alternating, no border |
-| Owner/guest info tags | Ghost border fallback: `border: 1px solid var(--color-outline-variant)` |
+| Gap                                                                                          | Resolution                                                                               |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `.btn-primary`/`.btn-secondary` name collision between landing page and new 3-variant system | Landing page local classes renamed to `.btn-cta` and `.btn-cta-outline`                  |
+| Landing `+page.svelte` uses `style="--accent: {hex}"` per feature card                       | Replace with data-driven CSS class suffixes: `.feature-card--red`, `--orange`, `--green` |
+| Landing page has its own `<svelte:head>` Orbitron `<link>`                                   | Remove both: root layout `<link>` and landing page `<svelte:head>` block                 |
+| Error/success message colors not in spec                                                     | `--color-error: #D4583A`, `--color-success: #4A9C6D`                                     |
+| `EloChart.svelte` uses raw hex player line colors                                            | Update to new 6-color palette using tokens                                               |
+| Input focus ring not specified                                                               | `box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow)` |
+| Auth submit buttons use red — which variant?                                                 | Primary variant (gradient CTA)                                                           |
+| Tables in corp/history pages — alternating rows?                                             | Yes: `--color-surface-low` / `--color-surface-med` alternating, no border                |
+| Owner/guest info tags                                                                        | Ghost border fallback: `border: 1px solid var(--color-outline-variant)`                  |
 
 ## Technical Approach
 
@@ -126,16 +131,18 @@ Single CSS token file (`layout.css` `:root` block) drives all visual changes. No
 ### EloChart Color Update
 
 Replace the hardcoded `CHART_COLORS` array with:
+
 ```js
 const CHART_COLORS = [
-  '#FFB77D', // primary
-  '#FF8C00', // primary-container
-  '#D4583A', // error/red
-  '#4A9C6D', // success/green
-  '#8BA4B8', // martian sky blue-gray
-  '#C49A6C', // dust/sand
+	'#FFB77D', // primary
+	'#FF8C00', // primary-container
+	'#D4583A', // error/red
+	'#4A9C6D', // success/green
+	'#8BA4B8', // martian sky blue-gray
+	'#C49A6C' // dust/sand
 ];
 ```
+
 Chart background, grid, and tooltip config updated to use `#131313` / `#1b1b1b` / `#F0E6D3`.
 
 ### Implementation Phases
@@ -197,31 +204,36 @@ This is the most complex file — uses no tokens and has inline styles.
 
 - [ ] `EloChart.svelte` — update `CHART_COLORS`, update Chart.js config (`backgroundColor`, `borderColor`, tooltip bg/text, grid color)
 - [ ] Create `src/lib/components/LED.svelte`:
+
   ```svelte
   <script lang="ts">
-    let { active = false }: { active?: boolean } = $props();
+  	let { active = false }: { active?: boolean } = $props();
   </script>
+
   <span class="led" class:active></span>
+
   <style>
-    .led {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--color-surface-variant);
-      flex-shrink: 0;
-    }
-    .led.active {
-      background: var(--color-primary);
-      box-shadow: 0 0 0 4px var(--color-primary-glow);
-    }
+  	.led {
+  		display: inline-block;
+  		width: 8px;
+  		height: 8px;
+  		border-radius: 50%;
+  		background: var(--color-surface-variant);
+  		flex-shrink: 0;
+  	}
+  	.led.active {
+  		background: var(--color-primary);
+  		box-shadow: 0 0 0 4px var(--color-primary-glow);
+  	}
   </style>
   ```
+
 - [ ] Import and use `<LED active={...}>` in leaderboard rows and room cards where online/active status is indicated
 
 ## Acceptance Criteria
 
 ### Visual Correctness
+
 - [ ] R1: All pages use `#131313` background; surface tiers applied through nested containers
 - [ ] R2: Space Grotesk renders on all pages; no Orbitron remaining (confirm via DevTools network tab)
 - [ ] R3: Zero `1px solid` borders used for sectioning (ghost borders at 15% opacity allowed per R4)
@@ -234,10 +246,12 @@ This is the most complex file — uses no tokens and has inline styles.
 - [ ] R11: Scanline overlay visible across all pages at low opacity
 
 ### Token Hygiene
+
 - [ ] No raw hex values in any Svelte page file (only in `layout.css` `:root` block)
 - [ ] All colors reference `var(--color-*)` tokens
 
 ### No Regressions
+
 - [ ] Responsive layout preserved at 640px breakpoint on all routes
 - [ ] EloChart renders with updated colors; no JS errors
 - [ ] Auth flow (login → register → dashboard) works end to end visually
@@ -246,18 +260,23 @@ This is the most complex file — uses no tokens and has inline styles.
 ## System-Wide Impact
 
 ### Interaction Graph
+
 CSS token changes in `layout.css` cascade to every page. The `body::after` scanline is a fixed overlay affecting the entire viewport stack. The LED component fires no side effects — purely presentational.
 
 ### Error & Failure Propagation
+
 Visual only — no error propagation paths affected. The only risk is a missing CSS variable reference rendering as `transparent` or the browser default instead of the intended value. Catch this during visual check.
 
 ### State Lifecycle Risks
+
 No state mutations. CSS class toggling (`.pos`, `.neg`, `.active`, `.leader`) already in place — just updating what those classes render.
 
 ### API Surface Parity
+
 None — no API surface changes.
 
 ### Integration Test Scenarios
+
 1. Log a game → submit form → success message renders with `--color-success` green (not hardcoded)
 2. Leaderboard with 6 players → EloChart renders with 6 distinct `CHART_COLORS` entries
 3. Share page visited without auth → all styles load from same `layout.css`; no auth-specific style dependencies
@@ -277,32 +296,32 @@ None — no API surface changes.
 
 ## Risk Analysis & Mitigation
 
-| Risk | Mitigation |
-|------|-----------|
-| Landing page `style="--accent"` inline system is deeply coupled | Phase 4 plan resolves it with CSS class variants |
-| Missing CSS variable renders as transparent (invisible text/bg) | Visual check each route after Phase 2; catch early |
-| Two Orbitron `<link>` tags in codebase (root layout + landing page `<svelte:head>`) | Phase 1 removes root layout; Phase 4 removes landing page — both must complete |
-| Scanline z-index collides with Chart.js tooltip | `pointer-events: none` on `::after` — tooltips still capture mouse events; no collision |
-| Responsive regression | Existing `640px` media queries preserved; only color/typography changes in most rules |
+| Risk                                                                                | Mitigation                                                                              |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Landing page `style="--accent"` inline system is deeply coupled                     | Phase 4 plan resolves it with CSS class variants                                        |
+| Missing CSS variable renders as transparent (invisible text/bg)                     | Visual check each route after Phase 2; catch early                                      |
+| Two Orbitron `<link>` tags in codebase (root layout + landing page `<svelte:head>`) | Phase 1 removes root layout; Phase 4 removes landing page — both must complete          |
+| Scanline z-index collides with Chart.js tooltip                                     | `pointer-events: none` on `::after` — tooltips still capture mouse events; no collision |
+| Responsive regression                                                               | Existing `640px` media queries preserved; only color/typography changes in most rules   |
 
 ## Files Changed
 
-| File | Change Type |
-|------|------------|
-| `src/routes/layout.css` | Complete overhaul (tokens + utility classes) |
-| `src/routes/+layout.svelte` | Font import swap |
-| `src/routes/+page.svelte` | Landing page: remove inline styles, rename classes, remove Orbitron head |
-| `src/routes/(app)/+layout.svelte` | Navbar: token-based, no border-bottom |
-| `src/routes/(auth)/+layout.svelte` | Auth card: token-based, no border |
-| `src/routes/(auth)/login/+page.svelte` | Input/button class updates |
-| `src/routes/(auth)/register/+page.svelte` | Input/button class updates |
-| `src/routes/(app)/dashboard/+page.svelte` | Room cards: surface tiers, btn-primary |
-| `src/routes/(app)/rooms/[id]/+page.svelte` | Leaderboard: slotted rows, LED component |
-| `src/routes/(app)/rooms/[id]/games/+page.svelte` | Form inputs, btn-primary |
-| `src/routes/share/[token]/+layout.svelte` | Navbar: token-based |
-| `src/routes/share/[token]/+page.svelte` | Cards/tables: surface tiers |
-| `src/lib/components/EloChart.svelte` | Chart color config update |
-| `src/lib/components/LED.svelte` | **NEW** — LED indicator component |
+| File                                             | Change Type                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| `src/routes/layout.css`                          | Complete overhaul (tokens + utility classes)                             |
+| `src/routes/+layout.svelte`                      | Font import swap                                                         |
+| `src/routes/+page.svelte`                        | Landing page: remove inline styles, rename classes, remove Orbitron head |
+| `src/routes/(app)/+layout.svelte`                | Navbar: token-based, no border-bottom                                    |
+| `src/routes/(auth)/+layout.svelte`               | Auth card: token-based, no border                                        |
+| `src/routes/(auth)/login/+page.svelte`           | Input/button class updates                                               |
+| `src/routes/(auth)/register/+page.svelte`        | Input/button class updates                                               |
+| `src/routes/(app)/dashboard/+page.svelte`        | Room cards: surface tiers, btn-primary                                   |
+| `src/routes/(app)/rooms/[id]/+page.svelte`       | Leaderboard: slotted rows, LED component                                 |
+| `src/routes/(app)/rooms/[id]/games/+page.svelte` | Form inputs, btn-primary                                                 |
+| `src/routes/share/[token]/+layout.svelte`        | Navbar: token-based                                                      |
+| `src/routes/share/[token]/+page.svelte`          | Cards/tables: surface tiers                                              |
+| `src/lib/components/EloChart.svelte`             | Chart color config update                                                |
+| `src/lib/components/LED.svelte`                  | **NEW** — LED indicator component                                        |
 
 ## Sources & References
 

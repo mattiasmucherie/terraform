@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
-	import type { PageData, ActionData } from "./$types";
-	import { CORPORATIONS } from "$lib/corporations";
-	import { elo } from "$lib/elo";
-	import { animate } from "$lib/gsap/animate";
+	import { enhance } from '$app/forms';
+	import type { PageData, ActionData } from './$types';
+	import { CORPORATIONS } from '$lib/corporations';
+	import { elo } from '$lib/elo';
+	import { animate } from '$lib/gsap/animate';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	let playedAt = $state(new Date().toLocaleDateString("sv-SE"));
+	let playedAt = $state(new Date().toLocaleDateString('sv-SE'));
 
 	const CORP_LIST = Object.values(CORPORATIONS).flat();
 
 	let corpInputs = $state<Record<string, string>>(
-		Object.fromEntries(data.members.map((m) => [m.id, ""]))
+		Object.fromEntries(data.members.map((m) => [m.id, '']))
 	);
 	let corpOpenMap = $state<Record<string, boolean>>(
 		Object.fromEntries(data.members.map((m) => [m.id, false]))
@@ -22,7 +22,7 @@
 	);
 
 	function getCorpSuggestions(memberId: string): string[] {
-		const q = (corpInputs[memberId] ?? "").toLowerCase().trim();
+		const q = (corpInputs[memberId] ?? '').toLowerCase().trim();
 		if (!q) return [];
 		return CORP_LIST.filter((c) => c.toLowerCase().includes(q)).slice(0, 8);
 	}
@@ -36,35 +36,37 @@
 	function handleCorpKeydown(e: KeyboardEvent, memberId: string) {
 		const suggestions = getCorpSuggestions(memberId);
 		if (!corpOpenMap[memberId] || suggestions.length === 0) return;
-		if (e.key === "ArrowDown") {
+		if (e.key === 'ArrowDown') {
 			e.preventDefault();
 			corpFocusIdx[memberId] = Math.min(corpFocusIdx[memberId] + 1, suggestions.length - 1);
-		} else if (e.key === "ArrowUp") {
+		} else if (e.key === 'ArrowUp') {
 			e.preventDefault();
 			corpFocusIdx[memberId] = Math.max(corpFocusIdx[memberId] - 1, -1);
-		} else if (e.key === "Enter" && corpFocusIdx[memberId] >= 0) {
+		} else if (e.key === 'Enter' && corpFocusIdx[memberId] >= 0) {
 			e.preventDefault();
 			selectCorp(memberId, suggestions[corpFocusIdx[memberId]]);
-		} else if (e.key === "Escape") {
+		} else if (e.key === 'Escape') {
 			corpOpenMap[memberId] = false;
 		}
 	}
 
 	const MAPS = [
-		{ name: "Tharsis", slug: "tharsis" },
-		{ name: "Hellas", slug: "hellas" },
-		{ name: "Elysium", slug: "elysium" },
-		{ name: "Utopia Planitia", slug: "utopia-planitia" },
-		{ name: "Terra Cimmeria", slug: "terra-cimmeria" },
-		{ name: "Vastitas Borealis", slug: "vastitas-borealis" },
-		{ name: "Arabia Terra", slug: "arabia-terra" },
+		{ name: 'Tharsis', slug: 'tharsis' },
+		{ name: 'Hellas', slug: 'hellas' },
+		{ name: 'Elysium', slug: 'elysium' },
+		{ name: 'Utopia Planitia', slug: 'utopia-planitia' },
+		{ name: 'Terra Cimmeria', slug: 'terra-cimmeria' },
+		{ name: 'Vastitas Borealis', slug: 'vastitas-borealis' },
+		{ name: 'Arabia Terra', slug: 'arabia-terra' }
 	];
-	let selectedMap = $state("");
+	let selectedMap = $state('');
 
 	// R3: smart defaults — pre-select last game's players, or all if no history
 	const hasLastGame = data.lastPlayerIds.length > 0;
 	let selected = $state<Record<string, boolean>>(
-		Object.fromEntries(data.members.map((m) => [m.id, hasLastGame ? data.lastPlayerIds.includes(m.id) : true]))
+		Object.fromEntries(
+			data.members.map((m) => [m.id, hasLastGame ? data.lastPlayerIds.includes(m.id) : true])
+		)
 	);
 	let points = $state<Record<string, number | null>>(
 		Object.fromEntries(data.members.map((m) => [m.id, null]))
@@ -75,11 +77,9 @@
 		if (active.length < 2) return {} as Record<string, number>;
 		const currentElos = active.map((m) => m.elo);
 		const vps = active.map((m) => points[m.id] ?? 0);
-		const mode = data.room.eloMode === "position" ? "position" : "vp";
+		const mode = data.room.eloMode === 'position' ? 'position' : 'vp';
 		const newElos = elo(currentElos, vps, mode);
-		return Object.fromEntries(
-			active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo])
-		);
+		return Object.fromEntries(active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo]));
 	});
 </script>
 
@@ -100,7 +100,7 @@
 						type="button"
 						class="map-card"
 						class:active={selectedMap === m.name}
-						onclick={() => selectedMap = selectedMap === m.name ? "" : m.name}
+						onclick={() => (selectedMap = selectedMap === m.name ? '' : m.name)}
 						aria-pressed={selectedMap === m.name}
 					>
 						<img src="/illustrations/maps/{m.slug}.svg" alt={m.name} class="map-icon" />
@@ -140,9 +140,18 @@
 						name="corp_{member.id}"
 						class="corp-input"
 						value={corpInputs[member.id]}
-						oninput={(e) => { corpInputs[member.id] = e.currentTarget.value; corpOpenMap[member.id] = true; corpFocusIdx[member.id] = -1; }}
-						onfocus={() => { corpOpenMap[member.id] = !!corpInputs[member.id]; }}
-						onblur={() => setTimeout(() => { corpOpenMap[member.id] = false; }, 150)}
+						oninput={(e) => {
+							corpInputs[member.id] = e.currentTarget.value;
+							corpOpenMap[member.id] = true;
+							corpFocusIdx[member.id] = -1;
+						}}
+						onfocus={() => {
+							corpOpenMap[member.id] = !!corpInputs[member.id];
+						}}
+						onblur={() =>
+							setTimeout(() => {
+								corpOpenMap[member.id] = false;
+							}, 150)}
 						onkeydown={(e) => handleCorpKeydown(e, member.id)}
 						placeholder="Corp"
 						disabled={!selected[member.id]}
@@ -189,7 +198,7 @@
 					class:hidden={eloPreviews[member.id] === undefined}
 				>
 					{#if eloPreviews[member.id] !== undefined}
-						{eloPreviews[member.id] > 0 ? "+" : ""}{eloPreviews[member.id]}
+						{eloPreviews[member.id] > 0 ? '+' : ''}{eloPreviews[member.id]}
 					{/if}
 				</span>
 			</div>
@@ -244,7 +253,9 @@
 		cursor: pointer;
 		flex-shrink: 0;
 		width: 4.5rem;
-		transition: border-color 0.15s, background-color 0.15s;
+		transition:
+			border-color 0.15s,
+			background-color 0.15s;
 	}
 	.map-card:hover {
 		border-color: var(--color-outline-variant);
@@ -290,9 +301,11 @@
 		font-family: inherit;
 	}
 	.meta-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
-	input[type="date"]::-webkit-calendar-picker-indicator {
+	input[type='date']::-webkit-calendar-picker-indicator {
 		filter: invert(0.6);
 		cursor: pointer;
 	}
@@ -359,7 +372,9 @@
 		opacity: 0.4;
 	}
 	.corp-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
 	.corp-dropdown {
 		position: absolute;
@@ -401,7 +416,9 @@
 		opacity: 0.4;
 	}
 	.points-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
 	.mc-input {
 		background: var(--color-surface-lowest);
@@ -418,7 +435,9 @@
 		opacity: 0.4;
 	}
 	.mc-input:focus {
-		box-shadow: 0 0 0 2px var(--color-outline-variant), 0 0 12px var(--color-primary-glow);
+		box-shadow:
+			0 0 0 2px var(--color-outline-variant),
+			0 0 12px var(--color-primary-glow);
 	}
 	/* ELO preview — always occupies space to prevent shift */
 	.elo-preview {
@@ -433,8 +452,12 @@
 	.elo-preview.hidden {
 		visibility: hidden;
 	}
-	.elo-preview.pos { color: var(--color-primary); }
-	.elo-preview.neg { color: var(--color-neg-elo); }
+	.elo-preview.pos {
+		color: var(--color-primary);
+	}
+	.elo-preview.neg {
+		color: var(--color-neg-elo);
+	}
 	.submit-btn {
 		background: var(--color-primary-container);
 		color: var(--color-text-on-primary);
@@ -451,7 +474,9 @@
 		opacity: 0.9;
 	}
 	@media (min-width: 640px) {
-		.submit-btn { width: auto; }
+		.submit-btn {
+			width: auto;
+		}
 	}
 	@media (max-width: 639px) {
 		.member-row {

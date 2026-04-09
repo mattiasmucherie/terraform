@@ -1,5 +1,5 @@
 ---
-title: "feat: Live ELO Delta Preview in Log Form"
+title: 'feat: Live ELO Delta Preview in Log Form'
 type: feat
 status: completed
 date: 2026-03-19
@@ -17,6 +17,7 @@ Show projected ELO deltas (`+12 / -8`) inline next to each player's VP input as 
 ## Files
 
 ### Modified
+
 - `src/routes/(app)/rooms/[id]/games/+page.server.ts` — add `elo` to member select + return
 - `src/routes/(app)/rooms/[id]/games/+page.svelte` — reactive points state, `$derived.by` preview, inline delta element + CSS
 
@@ -31,24 +32,24 @@ In the `load` function's member select, add `elo: roomMember.elo`:
 ```ts
 // src/routes/(app)/rooms/[id]/games/+page.server.ts
 const members = await db
-  .select({
-    id: roomMember.id,
-    userId: roomMember.userId,
-    guestName: roomMember.guestName,
-    name: user.name,
-    elo: roomMember.elo,   // ADD
-  })
-  .from(roomMember)
-  .leftJoin(user, eq(roomMember.userId, user.id))
-  .where(eq(roomMember.roomId, roomId));
+	.select({
+		id: roomMember.id,
+		userId: roomMember.userId,
+		guestName: roomMember.guestName,
+		name: user.name,
+		elo: roomMember.elo // ADD
+	})
+	.from(roomMember)
+	.leftJoin(user, eq(roomMember.userId, user.id))
+	.where(eq(roomMember.roomId, roomId));
 
 return {
-  room: foundRoom,
-  members: members.map((m) => ({
-    id: m.id,
-    displayName: m.guestName ?? m.name ?? '?',
-    elo: m.elo,   // ADD
-  })),
+	room: foundRoom,
+	members: members.map((m) => ({
+		id: m.id,
+		displayName: m.guestName ?? m.name ?? '?',
+		elo: m.elo // ADD
+	}))
 };
 ```
 
@@ -76,10 +77,10 @@ Extend the existing effect — do not create a second one:
 
 ```ts
 $effect(() => {
-  for (const m of data.members) {
-    if (!(m.id in selected)) selected[m.id] = true;
-    if (!(m.id in points)) points[m.id] = 0;   // ADD
-  }
+	for (const m of data.members) {
+		if (!(m.id in selected)) selected[m.id] = true;
+		if (!(m.id in points)) points[m.id] = 0; // ADD
+	}
 });
 ```
 
@@ -87,14 +88,12 @@ $effect(() => {
 
 ```ts
 let eloPreviews = $derived.by(() => {
-  const active = data.members.filter((m) => selected[m.id]);
-  if (active.length < 2) return {} as Record<string, number>;
-  const currentElos = active.map((m) => m.elo);
-  const vps = active.map((m) => points[m.id] ?? 0);
-  const newElos = elo(currentElos, vps);
-  return Object.fromEntries(
-    active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo])
-  );
+	const active = data.members.filter((m) => selected[m.id]);
+	if (active.length < 2) return {} as Record<string, number>;
+	const currentElos = active.map((m) => m.elo);
+	const vps = active.map((m) => points[m.id] ?? 0);
+	const newElos = elo(currentElos, vps);
+	return Object.fromEntries(active.map((m, i) => [m.id, Math.round(newElos[i]) - m.elo]));
 });
 ```
 
@@ -110,12 +109,12 @@ Change the existing `value="0"` to a reactive bind:
 
 ```svelte
 <input
-  type="number"
-  name="points_{member.id}"
-  bind:value={points[member.id]}
-  min="0"
-  class="points-input"
-  placeholder="Pts"
+	type="number"
+	name="points_{member.id}"
+	bind:value={points[member.id]}
+	min="0"
+	class="points-input"
+	placeholder="Pts"
 />
 ```
 
@@ -123,13 +122,13 @@ Change the existing `value="0"` to a reactive bind:
 
 ```svelte
 {#if eloPreviews[member.id] !== undefined}
-  <span
-    class="elo-preview"
-    class:pos={eloPreviews[member.id] > 0}
-    class:neg={eloPreviews[member.id] < 0}
-  >
-    {eloPreviews[member.id] > 0 ? '+' : ''}{eloPreviews[member.id]}
-  </span>
+	<span
+		class="elo-preview"
+		class:pos={eloPreviews[member.id] > 0}
+		class:neg={eloPreviews[member.id] < 0}
+	>
+		{eloPreviews[member.id] > 0 ? '+' : ''}{eloPreviews[member.id]}
+	</span>
 {/if}
 ```
 
@@ -145,17 +144,21 @@ Add after existing `.points-input` rule:
 
 ```css
 .elo-preview {
-  font-family: Orbitron, sans-serif;
-  font-size: 0.75rem;
-  color: var(--tm-muted);
-  width: 2.75rem;
-  text-align: right;
-  flex-shrink: 0;
-  letter-spacing: 0.05em;
-  align-self: center;
+	font-family: Orbitron, sans-serif;
+	font-size: 0.75rem;
+	color: var(--tm-muted);
+	width: 2.75rem;
+	text-align: right;
+	flex-shrink: 0;
+	letter-spacing: 0.05em;
+	align-self: center;
 }
-.elo-preview.pos { color: var(--tm-orange); }
-.elo-preview.neg { color: #a04040; }
+.elo-preview.pos {
+	color: var(--tm-orange);
+}
+.elo-preview.neg {
+	color: #a04040;
+}
 ```
 
 Fixed `width: 2.75rem` prevents layout shift as the delta transitions between 1–3 digit values (e.g. `+8` → `+12` → `+128`).

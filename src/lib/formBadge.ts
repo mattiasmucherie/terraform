@@ -1,4 +1,4 @@
-type FormSlot = "W" | "L" | "·";
+type FormSlot = 'W' | 'L' | '·';
 
 type GameForBadge = {
 	scores: { memberId: string; points: number; megaCredits: number | null }[];
@@ -8,7 +8,7 @@ type GameForBadge = {
 // Win = strict rank 1 by VP then MC. Full VP+MC tie → all participants get L.
 // 1-player games are skipped (non-competitive).
 export function computeFormBadges(
-	games: GameForBadge[], // desc order (most-recent first)
+	games: GameForBadge[] // desc order (most-recent first)
 ): Map<string, FormSlot[]> {
 	// Per-member list of results in most-recent-first order (up to 5)
 	const recentResults = new Map<string, FormSlot[]>();
@@ -33,7 +33,7 @@ export function computeFormBadges(
 			const list = recentResults.get(score.memberId) ?? [];
 			if (list.length >= 5) continue; // already have 5 — no need to look further back
 
-			list.push(score.memberId === winnerId ? "W" : "L");
+			list.push(score.memberId === winnerId ? 'W' : 'L');
 			recentResults.set(score.memberId, list);
 		}
 	}
@@ -42,7 +42,7 @@ export function computeFormBadges(
 	for (const [memberId, slots] of recentResults) {
 		// slots are most-recent-first; reverse to chronological, then left-pad
 		const chronological = slots.reverse();
-		const padded: FormSlot[] = Array(5 - chronological.length).fill("·" as FormSlot);
+		const padded: FormSlot[] = Array(5 - chronological.length).fill('·' as FormSlot);
 		result.set(memberId, [...padded, ...chronological]);
 	}
 

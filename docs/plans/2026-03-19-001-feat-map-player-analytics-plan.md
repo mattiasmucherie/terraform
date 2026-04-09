@@ -1,5 +1,5 @@
 ---
-title: "feat: Add Map Analytics + Expandable Player Stats"
+title: 'feat: Add Map Analytics + Expandable Player Stats'
 type: feat
 status: completed
 date: 2026-03-19
@@ -30,10 +30,12 @@ Add two pure lib functions following the `computeCorpStats` pattern, call them i
 ## Files
 
 ### New files
+
 - `src/lib/playerStats.ts` — `computePlayerStats(scores)`
 - `src/lib/mapStats.ts` — `computeMapStats(games, scores, members)`
 
 ### Modified files
+
 - `src/routes/share/[token]/+page.server.ts`
 - `src/routes/(app)/rooms/[id]/+page.server.ts`
 - `src/routes/share/[token]/+page.svelte`
@@ -46,19 +48,19 @@ Add two pure lib functions following the `computeCorpStats` pattern, call them i
 ### Step 1 — `src/lib/playerStats.ts`
 
 ```ts
-type Score = { gameId: string; memberId: string; points: number; corporation: string | null }
+type Score = { gameId: string; memberId: string; points: number; corporation: string | null };
 
 export type PlayerStat = {
-  memberId: string
-  played: number
-  winRate: number        // 0–100, rounded
-  favCorp: string | null // most-played corp; null if no corps logged
-  bestCorp: string | null // corp with highest win rate (MIN_PLAYS); null if none qualify
-}
+	memberId: string;
+	played: number;
+	winRate: number; // 0–100, rounded
+	favCorp: string | null; // most-played corp; null if no corps logged
+	bestCorp: string | null; // corp with highest win rate (MIN_PLAYS); null if none qualify
+};
 
-const MIN_CORP_PLAYS = 2  // matches corpStats.ts
+const MIN_CORP_PLAYS = 2; // matches corpStats.ts
 
-export function computePlayerStats(scores: Score[]): PlayerStat[]
+export function computePlayerStats(scores: Score[]): PlayerStat[];
 ```
 
 **Algorithm:**
@@ -79,18 +81,18 @@ export function computePlayerStats(scores: Score[]): PlayerStat[]
 ### Step 2 — `src/lib/mapStats.ts`
 
 ```ts
-type Score = { gameId: string; memberId: string; points: number; corporation: string | null }
-type Game  = { id: string; map: string | null }
-type Member = { id: string; displayName: string }
+type Score = { gameId: string; memberId: string; points: number; corporation: string | null };
+type Game = { id: string; map: string | null };
+type Member = { id: string; displayName: string };
 
 export type MapStat = {
-  map: string
-  played: number
-  topPlayer: string | null  // displayName of player with most wins on this map
-  topCorp: string | null    // corp with most wins on this map
-}
+	map: string;
+	played: number;
+	topPlayer: string | null; // displayName of player with most wins on this map
+	topCorp: string | null; // corp with most wins on this map
+};
 
-export function computeMapStats(games: Game[], scores: Score[], members: Member[]): MapStat[]
+export function computeMapStats(games: Game[], scores: Score[], members: Member[]): MapStat[];
 ```
 
 **Algorithm:**
@@ -112,15 +114,15 @@ export function computeMapStats(games: Game[], scores: Score[], members: Member[
 ### Step 3 — Update `src/routes/share/[token]/+page.server.ts`
 
 ```ts
-import { computePlayerStats } from "$lib/playerStats"
-import { computeMapStats } from "$lib/mapStats"
+import { computePlayerStats } from '$lib/playerStats';
+import { computeMapStats } from '$lib/mapStats';
 ```
 
 After the existing `computeCorpStats` call, add:
 
 ```ts
-const playerStats = computePlayerStats(allScores)
-const mapStats = computeMapStats(games, allScores, members)
+const playerStats = computePlayerStats(allScores);
+const mapStats = computeMapStats(games, allScores, members);
 ```
 
 `allScores` on the share page is already scoped to the room's games via `inArray`.
@@ -134,17 +136,17 @@ The `members` array passed to `computeMapStats` must already have `displayName` 
 ### Step 4 — Update `src/routes/(app)/rooms/[id]/+page.server.ts`
 
 ```ts
-import { computePlayerStats } from "$lib/playerStats"
-import { computeMapStats } from "$lib/mapStats"
+import { computePlayerStats } from '$lib/playerStats';
+import { computeMapStats } from '$lib/mapStats';
 ```
 
 The room loader fetches `allScores` without a DB filter but then filters in-memory using `gameIdSet`. Pass the filtered set to both new functions, matching how `computeCorpStats` is called:
 
 ```ts
-const filteredScores = allScores.filter(s => gameIdSet.has(s.gameId))
+const filteredScores = allScores.filter((s) => gameIdSet.has(s.gameId));
 // existing: const corpStats = computeCorpStats(filteredScores)
-const playerStats = computePlayerStats(filteredScores)
-const mapStats = computeMapStats(games, filteredScores, members)
+const playerStats = computePlayerStats(filteredScores);
+const mapStats = computeMapStats(games, filteredScores, members);
 ```
 
 Add `playerStats` and `mapStats` to the return object.
@@ -156,13 +158,13 @@ Add `playerStats` and `mapStats` to the return object.
 #### 5a. Script block — add expand state
 
 ```ts
-let openRows = $state(new Set<string>())
+let openRows = $state(new Set<string>());
 
 function toggleRow(id: string) {
-  const next = new Set(openRows)
-  if (next.has(id)) next.delete(id)
-  else next.add(id)
-  openRows = next
+	const next = new Set(openRows);
+	if (next.has(id)) next.delete(id);
+	else next.add(id);
+	openRows = next;
 }
 ```
 
@@ -172,28 +174,28 @@ Replace the existing `<li class="lb-row">` with:
 
 ```svelte
 {#each ranked as member, i (member.id)}
-  {@const stat = data.playerStats.find(p => p.memberId === member.id)}
-  <li class="lb-row" class:expanded={openRows.has(member.id)}>
-    <button class="lb-main" onclick={() => toggleRow(member.id)}>
-      <span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
-      <div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
-      <span class="lb-name">{member.displayName}</span>
-      <span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
-      <span class="lb-chevron">{openRows.has(member.id) ? "▲" : "▼"}</span>
-    </button>
-    {#if openRows.has(member.id) && stat}
-      <div class="lb-detail">
-        <span class="lb-stat"><span class="lb-stat-val">{stat.played}</span> GAMES</span>
-        <span class="lb-stat"><span class="lb-stat-val">{stat.winRate}%</span> WIN</span>
-        {#if stat.favCorp}
-          <span class="lb-stat"><span class="lb-stat-label">FAV</span> {stat.favCorp}</span>
-        {/if}
-        {#if stat.bestCorp}
-          <span class="lb-stat"><span class="lb-stat-label">BEST</span> {stat.bestCorp}</span>
-        {/if}
-      </div>
-    {/if}
-  </li>
+	{@const stat = data.playerStats.find((p) => p.memberId === member.id)}
+	<li class="lb-row" class:expanded={openRows.has(member.id)}>
+		<button class="lb-main" onclick={() => toggleRow(member.id)}>
+			<span class="lb-rank" class:leader={i === 0}>{i + 1}</span>
+			<div class="avatar" class:leader={i === 0}>{member.displayName[0].toUpperCase()}</div>
+			<span class="lb-name">{member.displayName}</span>
+			<span class="lb-elo" class:leader={i === 0}>{member.elo}</span>
+			<span class="lb-chevron">{openRows.has(member.id) ? '▲' : '▼'}</span>
+		</button>
+		{#if openRows.has(member.id) && stat}
+			<div class="lb-detail">
+				<span class="lb-stat"><span class="lb-stat-val">{stat.played}</span> GAMES</span>
+				<span class="lb-stat"><span class="lb-stat-val">{stat.winRate}%</span> WIN</span>
+				{#if stat.favCorp}
+					<span class="lb-stat"><span class="lb-stat-label">FAV</span> {stat.favCorp}</span>
+				{/if}
+				{#if stat.bestCorp}
+					<span class="lb-stat"><span class="lb-stat-label">BEST</span> {stat.bestCorp}</span>
+				{/if}
+			</div>
+		{/if}
+	</li>
 {/each}
 ```
 
@@ -201,43 +203,45 @@ Replace the existing `<li class="lb-row">` with:
 
 ```css
 .lb-main {
-  /* replaces the flex row that was on lb-row */
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  text-align: left;
-  color: inherit;
+	/* replaces the flex row that was on lb-row */
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 100%;
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 0;
+	text-align: left;
+	color: inherit;
 }
 @media (min-width: 640px) {
-  .lb-main { gap: 0.75rem; }
+	.lb-main {
+		gap: 0.75rem;
+	}
 }
 .lb-chevron {
-  font-size: 0.5rem;
-  color: var(--tm-muted);
-  margin-left: auto;   /* pushes to far right alongside lb-elo */
-  padding-left: 0.5rem;
+	font-size: 0.5rem;
+	color: var(--tm-muted);
+	margin-left: auto; /* pushes to far right alongside lb-elo */
+	padding-left: 0.5rem;
 }
 .lb-detail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.5rem 0.5rem 0.5rem 3.5rem; /* indent past rank+avatar */
-  border-top: 1px solid var(--tm-border);
-  font-size: 0.65rem;
-  color: var(--tm-muted);
-  letter-spacing: 0.05em;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	padding: 0.5rem 0.5rem 0.5rem 3.5rem; /* indent past rank+avatar */
+	border-top: 1px solid var(--tm-border);
+	font-size: 0.65rem;
+	color: var(--tm-muted);
+	letter-spacing: 0.05em;
 }
 .lb-stat-val {
-  font-family: Orbitron, sans-serif;
-  color: var(--tm-text);
+	font-family: Orbitron, sans-serif;
+	color: var(--tm-text);
 }
 .lb-stat-label {
-  color: var(--tm-muted);
+	color: var(--tm-muted);
 }
 ```
 
@@ -247,29 +251,29 @@ Note: `lb-row` keeps its existing background/border styles. `lb-main` takes over
 
 ```svelte
 {#if data.mapStats.length > 0}
-<section class="section">
-  <h2 class="section-heading">MAPS</h2>
-  <table class="corp-table">
-    <thead>
-      <tr>
-        <th class="corp-th corp-name-col">MAP</th>
-        <th class="corp-th">PLAYED</th>
-        <th class="corp-th">TOP PLAYER</th>
-        <th class="corp-th">TOP CORP</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each data.mapStats as row (row.map)}
-        <tr class="corp-row">
-          <td class="corp-name">{row.map}</td>
-          <td class="corp-cell">{row.played}</td>
-          <td class="corp-cell">{row.topPlayer ?? "—"}</td>
-          <td class="corp-cell">{row.topCorp ?? "—"}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-</section>
+	<section class="section">
+		<h2 class="section-heading">MAPS</h2>
+		<table class="corp-table">
+			<thead>
+				<tr>
+					<th class="corp-th corp-name-col">MAP</th>
+					<th class="corp-th">PLAYED</th>
+					<th class="corp-th">TOP PLAYER</th>
+					<th class="corp-th">TOP CORP</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.mapStats as row (row.map)}
+					<tr class="corp-row">
+						<td class="corp-name">{row.map}</td>
+						<td class="corp-cell">{row.played}</td>
+						<td class="corp-cell">{row.topPlayer ?? '—'}</td>
+						<td class="corp-cell">{row.topCorp ?? '—'}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</section>
 {/if}
 ```
 

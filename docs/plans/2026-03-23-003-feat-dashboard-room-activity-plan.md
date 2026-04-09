@@ -1,5 +1,5 @@
 ---
-title: "feat: Dashboard Room Cards — Last Activity"
+title: 'feat: Dashboard Room Cards — Last Activity'
 type: feat
 status: completed
 date: 2026-03-23
@@ -30,30 +30,35 @@ import { room, roomMember, game } from '$lib/server/db/schema';
 
 // After the memberCounts block:
 const gameRows =
-  allRooms.length > 0
-    ? await db
-        .select({ roomId: game.roomId, playedAt: game.playedAt })
-        .from(game)
-        .where(inArray(game.roomId, allRooms.map((r) => r.id)))
-    : [];
+	allRooms.length > 0
+		? await db
+				.select({ roomId: game.roomId, playedAt: game.playedAt })
+				.from(game)
+				.where(
+					inArray(
+						game.roomId,
+						allRooms.map((r) => r.id)
+					)
+				)
+		: [];
 
 const gameCountMap: Record<string, number> = {};
 const lastPlayedMap: Record<string, number | null> = {};
 for (const { roomId, playedAt } of gameRows) {
-  gameCountMap[roomId] = (gameCountMap[roomId] ?? 0) + 1;
-  if (lastPlayedMap[roomId] == null || playedAt > lastPlayedMap[roomId]!) {
-    lastPlayedMap[roomId] = playedAt;
-  }
+	gameCountMap[roomId] = (gameCountMap[roomId] ?? 0) + 1;
+	if (lastPlayedMap[roomId] == null || playedAt > lastPlayedMap[roomId]!) {
+		lastPlayedMap[roomId] = playedAt;
+	}
 }
 
 // In the return map:
 return {
-  rooms: allRooms.map((r) => ({
-    ...r,
-    memberCount: countMap[r.id] ?? 0,
-    gameCount: gameCountMap[r.id] ?? 0,
-    lastPlayedAt: lastPlayedMap[r.id] ?? null,
-  }))
+	rooms: allRooms.map((r) => ({
+		...r,
+		memberCount: countMap[r.id] ?? 0,
+		gameCount: gameCountMap[r.id] ?? 0,
+		lastPlayedAt: lastPlayedMap[r.id] ?? null
+	}))
 };
 ```
 
@@ -63,8 +68,8 @@ Format server-side to avoid client JS time logic (see origin decision: absolute 
 
 ```typescript
 function formatShortDate(ts: number): string {
-  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  // → "Mar 21"
+	return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+	// → "Mar 21"
 }
 ```
 
@@ -76,12 +81,13 @@ Replace the single `.room-meta` span content. Inline format: `"5 games · Mar 21
 
 ```svelte
 <span class="room-meta">
-  {#if r.gameCount === 0}
-    no games ·
-  {:else}
-    {r.gameCount} {r.gameCount === 1 ? 'game' : 'games'} · {r.lastPlayed} ·
-  {/if}
-  {r.memberCount} {r.memberCount === 1 ? 'member' : 'members'} →
+	{#if r.gameCount === 0}
+		no games ·
+	{:else}
+		{r.gameCount} {r.gameCount === 1 ? 'game' : 'games'} · {r.lastPlayed} ·
+	{/if}
+	{r.memberCount}
+	{r.memberCount === 1 ? 'member' : 'members'} →
 </span>
 ```
 
@@ -107,10 +113,10 @@ No layout or CSS changes required — the existing single-line flex card handles
 
 ## Files Changed
 
-| File | Change |
-|---|---|
+| File                                         | Change                                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `src/routes/(app)/dashboard/+page.server.ts` | Add `game` import; add game rows query + count/lastPlayed maps; extend return shape |
-| `src/routes/(app)/dashboard/+page.svelte` | Update `.room-meta` content to include game count, last-played date, "no games" |
+| `src/routes/(app)/dashboard/+page.svelte`    | Update `.room-meta` content to include game count, last-played date, "no games"     |
 
 ## Sources & References
 

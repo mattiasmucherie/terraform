@@ -45,7 +45,8 @@ Every room feature ships twice: once in `(app)/rooms/[id]/` (authenticated) and 
 ## Outstanding Questions
 
 ### Resolve Before Planning
-*(none)*
+
+_(none)_
 
 ### Deferred to Planning
 

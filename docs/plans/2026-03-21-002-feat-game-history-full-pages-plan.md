@@ -1,5 +1,5 @@
 ---
-title: "feat: Game history cap + full history pages"
+title: 'feat: Game history cap + full history pages'
 type: feat
 status: completed
 date: 2026-03-21
@@ -48,15 +48,14 @@ In `+page.svelte`: below the `{#each data.games ...}` block, add the link:
 
 ```svelte
 {#if data.totalGames > 5}
-  <a href={resolve(`/rooms/${data.room.id}/history`)} class="show-more-link">
-    ALL GAMES →
-  </a>
+	<a href={resolve(`/rooms/${data.room.id}/history`)} class="show-more-link"> ALL GAMES → </a>
 {/if}
 ```
 
 Style `show-more-link` to match existing `action-link` (same font, color-primary, subtle border on hover).
 
 **Patterns to follow:**
+
 - `src/routes/(app)/rooms/[id]/+page.server.ts:39–66` — existing game + score loading
 - `src/routes/(app)/rooms/[id]/+page.svelte:30–31` — existing `action-link` style for nav links
 
@@ -84,6 +83,7 @@ return {
 In `+page.svelte`, add "ALL GAMES →" link below history section pointing to `/share/${data.token}/history` when `totalGames > 5`. Share page will need to expose `token` (params.token) from the load — currently it only returns `roomName`, not the token. Either pass it through, or reference `page.params.token` via `$app/state`.
 
 **Patterns to follow:**
+
 - `src/routes/share/[token]/+page.server.ts:30–65` — existing game loading
 
 ---
@@ -91,6 +91,7 @@ In `+page.svelte`, add "ALL GAMES →" link below history section pointing to `/
 ### Unit 3 — New `/rooms/[id]/history` page (auth, member-only)
 
 **Files (new):**
+
 - `src/routes/(app)/rooms/[id]/history/+page.server.ts`
 - `src/routes/(app)/rooms/[id]/history/+page.svelte`
 
@@ -98,55 +99,72 @@ In `+page.svelte`, add "ALL GAMES →" link below history section pointing to `/
 
 ```ts
 // +page.server.ts
-import { error } from "@sveltejs/kit";
-import type { PageServerLoad } from "./$types";
-import { db } from "$lib/server/db";
-import { room, roomMember, game, gameScore } from "$lib/server/db/schema";
-import { user } from "$lib/server/db/auth.schema";
-import { eq, and, desc, inArray } from "drizzle-orm";
+import { error } from '@sveltejs/kit';
+import type { PageServerLoad } from './$types';
+import { db } from '$lib/server/db';
+import { room, roomMember, game, gameScore } from '$lib/server/db/schema';
+import { user } from '$lib/server/db/auth.schema';
+import { eq, and, desc, inArray } from 'drizzle-orm';
 
 export const load: PageServerLoad = async (event) => {
-  const userId = event.locals.user!.id;
-  const roomId = event.params.id;
+	const userId = event.locals.user!.id;
+	const roomId = event.params.id;
 
-  const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
-  if (!foundRoom) error(404, "Room not found");
+	const [foundRoom] = await db.select().from(room).where(eq(room.id, roomId));
+	if (!foundRoom) error(404, 'Room not found');
 
-  const membership = await db.select().from(roomMember)
-    .where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
-  if (membership.length === 0) error(403, "Not a member");
+	const membership = await db
+		.select()
+		.from(roomMember)
+		.where(and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)));
+	if (membership.length === 0) error(403, 'Not a member');
 
-  const members = await db
-    .select({ id: roomMember.id, guestName: roomMember.guestName, name: user.name })
-    .from(roomMember)
-    .leftJoin(user, eq(roomMember.userId, user.id))
-    .where(eq(roomMember.roomId, roomId));
+	const members = await db
+		.select({ id: roomMember.id, guestName: roomMember.guestName, name: user.name })
+		.from(roomMember)
+		.leftJoin(user, eq(roomMember.userId, user.id))
+		.where(eq(roomMember.roomId, roomId));
 
-  const games = await db.select().from(game)
-    .where(eq(game.roomId, roomId))
-    .orderBy(desc(game.playedAt));
+	const games = await db
+		.select()
+		.from(game)
+		.where(eq(game.roomId, roomId))
+		.orderBy(desc(game.playedAt));
 
-  const allScores = games.length > 0
-    ? await db.select({ gameId: gameScore.gameId, memberId: gameScore.memberId,
-        points: gameScore.points, eloDelta: gameScore.eloDelta, corporation: gameScore.corporation })
-      .from(gameScore)
-      .where(inArray(gameScore.gameId, games.map((g) => g.id)))
-    : [];
+	const allScores =
+		games.length > 0
+			? await db
+					.select({
+						gameId: gameScore.gameId,
+						memberId: gameScore.memberId,
+						points: gameScore.points,
+						eloDelta: gameScore.eloDelta,
+						corporation: gameScore.corporation
+					})
+					.from(gameScore)
+					.where(
+						inArray(
+							gameScore.gameId,
+							games.map((g) => g.id)
+						)
+					)
+			: [];
 
-  const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
-  const gamesWithScores = games.map((g) => ({
-    ...g,
-    scores: allScores
-      .filter((s) => s.gameId === g.id)
-      .map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? "?" }))
-      .sort((a, b) => b.points - a.points),
-  }));
+	const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
+	const gamesWithScores = games.map((g) => ({
+		...g,
+		scores: allScores
+			.filter((s) => s.gameId === g.id)
+			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? '?' }))
+			.sort((a, b) => b.points - a.points)
+	}));
 
-  return { room: foundRoom, games: gamesWithScores };
+	return { room: foundRoom, games: gamesWithScores };
 };
 ```
 
 **Svelte page:**
+
 - Back link: `← ROOM NAME` pointing to `/rooms/${data.room.id}`
 - Page title: `ALL GAMES` (or `{data.room.name.toUpperCase()} — GAMES`)
 - Render `{#each data.games}` with the same `history-card` markup as the room page
@@ -154,6 +172,7 @@ export const load: PageServerLoad = async (event) => {
 - Reuse `history-grid`, `history-card`, `history-header`, `scores-grid`, `score-row` class names and styles (copy the relevant CSS from room page)
 
 **Patterns to follow:**
+
 - `src/routes/(app)/rooms/[id]/+page.server.ts:11–66` — auth + membership check + game loading
 - `src/routes/(app)/rooms/[id]/games/+page.svelte:32–34` — back-link nav pattern
 - `src/routes/(app)/rooms/[id]/+page.svelte:158–228` — history card markup (without delete block)
@@ -163,6 +182,7 @@ export const load: PageServerLoad = async (event) => {
 ### Unit 4 — New `/share/[token]/history` page (public)
 
 **Files (new):**
+
 - `src/routes/share/[token]/history/+page.server.ts`
 - `src/routes/share/[token]/history/+page.svelte`
 
@@ -171,44 +191,63 @@ export const load: PageServerLoad = async (event) => {
 ```ts
 // +page.server.ts
 export const load: PageServerLoad = async ({ params }) => {
-  const [foundRoom] = await db.select({ id: room.id, name: room.name })
-    .from(room).where(eq(room.shareToken, params.token));
-  if (!foundRoom) error(404, "Not found");
+	const [foundRoom] = await db
+		.select({ id: room.id, name: room.name })
+		.from(room)
+		.where(eq(room.shareToken, params.token));
+	if (!foundRoom) error(404, 'Not found');
 
-  const members = await db
-    .select({ id: roomMember.id, guestName: roomMember.guestName, name: user.name })
-    .from(roomMember).leftJoin(user, eq(roomMember.userId, user.id))
-    .where(eq(roomMember.roomId, foundRoom.id));
+	const members = await db
+		.select({ id: roomMember.id, guestName: roomMember.guestName, name: user.name })
+		.from(roomMember)
+		.leftJoin(user, eq(roomMember.userId, user.id))
+		.where(eq(roomMember.roomId, foundRoom.id));
 
-  const games = await db.select().from(game)
-    .where(eq(game.roomId, foundRoom.id)).orderBy(desc(game.playedAt));
+	const games = await db
+		.select()
+		.from(game)
+		.where(eq(game.roomId, foundRoom.id))
+		.orderBy(desc(game.playedAt));
 
-  const gameIds = games.map((g) => g.id);
-  const allScores = gameIds.length > 0
-    ? await db.select({ gameId: gameScore.gameId, memberId: gameScore.memberId,
-        points: gameScore.points, eloDelta: gameScore.eloDelta, corporation: gameScore.corporation })
-      .from(gameScore).where(inArray(gameScore.gameId, gameIds))
-    : [];
+	const gameIds = games.map((g) => g.id);
+	const allScores =
+		gameIds.length > 0
+			? await db
+					.select({
+						gameId: gameScore.gameId,
+						memberId: gameScore.memberId,
+						points: gameScore.points,
+						eloDelta: gameScore.eloDelta,
+						corporation: gameScore.corporation
+					})
+					.from(gameScore)
+					.where(inArray(gameScore.gameId, gameIds))
+			: [];
 
-  const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
-  const gamesWithScores = games.map((g) => ({
-    id: g.id, playedAt: g.playedAt, map: g.map,
-    scores: allScores.filter((s) => s.gameId === g.id)
-      .map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? "?" }))
-      .sort((a, b) => b.points - a.points),
-  }));
+	const memberMap = new Map(members.map((m) => [m.id, m.guestName ?? m.name]));
+	const gamesWithScores = games.map((g) => ({
+		id: g.id,
+		playedAt: g.playedAt,
+		map: g.map,
+		scores: allScores
+			.filter((s) => s.gameId === g.id)
+			.map((s) => ({ ...s, name: memberMap.get(s.memberId) ?? '?' }))
+			.sort((a, b) => b.points - a.points)
+	}));
 
-  return { roomName: foundRoom.name, token: params.token, games: gamesWithScores };
+	return { roomName: foundRoom.name, token: params.token, games: gamesWithScores };
 };
 ```
 
 **Svelte page:**
+
 - Back link: `← {data.roomName.toUpperCase()}` pointing to `/share/${data.token}`
 - Page title: `ALL GAMES`
 - Same read-only history card markup as share index page (`article.history-card`)
 - No delete button
 
 **Patterns to follow:**
+
 - `src/routes/share/[token]/+page.server.ts:11–65` — token lookup + game loading
 - `src/routes/share/[token]/+page.svelte` — read-only card markup (`article` element, no delete)
 
