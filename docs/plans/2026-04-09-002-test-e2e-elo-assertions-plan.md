@@ -1,5 +1,5 @@
 ---
-title: "test: Add e2e assertions for ELO updates and leaderboard ordering"
+title: 'test: Add e2e assertions for ELO updates and leaderboard ordering'
 type: test
 status: completed
 date: 2026-04-09
@@ -33,13 +33,13 @@ All changes in `e2e/rooms.spec.ts`. Add a `test.describe('elo updates')` block a
 ```typescript
 // Wait for GSAP counter animations to finish (duration: 1.2s)
 async function waitForEloCounters(page: import('@playwright/test').Page) {
-  await page.waitForFunction(
-    () => {
-      const els = [...document.querySelectorAll('.lb-elo')];
-      return els.length > 0 && els.every((el) => el.textContent !== '0');
-    },
-    { timeout: 3000 }
-  );
+	await page.waitForFunction(
+		() => {
+			const els = [...document.querySelectorAll('.lb-elo')];
+			return els.length > 0 && els.every((el) => el.textContent !== '0');
+		},
+		{ timeout: 3000 }
+	);
 }
 ```
 
@@ -47,22 +47,22 @@ async function waitForEloCounters(page: import('@playwright/test').Page) {
 
 ```typescript
 test('VP mode: winner ELO increases, loser decreases, winner ranks first', async ({ page }) => {
-  const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
-  // Alice (index 0) wins with higher VP
-  await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
+	const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
+	// Alice (index 0) wins with higher VP
+	await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
 
-  await waitForEloCounters(page);
+	await waitForEloCounters(page);
 
-  const rows = page.locator('.lb-row');
-  const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
-  const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
+	const rows = page.locator('.lb-row');
+	const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
+	const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
 
-  // R1: ELO moved in the right direction
-  expect(winnerElo).toBeGreaterThan(1000);
-  expect(loserElo).toBeLessThan(1000);
+	// R1: ELO moved in the right direction
+	expect(winnerElo).toBeGreaterThan(1000);
+	expect(loserElo).toBeLessThan(1000);
 
-  // R2: leaderboard is sorted by ELO desc — rank 1 has higher ELO
-  expect(winnerElo).toBeGreaterThan(loserElo);
+	// R2: leaderboard is sorted by ELO desc — rank 1 has higher ELO
+	expect(winnerElo).toBeGreaterThan(loserElo);
 });
 ```
 
@@ -70,25 +70,25 @@ test('VP mode: winner ELO increases, loser decreases, winner ranks first', async
 
 ```typescript
 test('position mode: winner ELO increases, loser decreases', async ({ page }) => {
-  const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
+	const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
 
-  // Switch to position ELO mode
-  await page.goto(`/rooms/${slug}`);
-  await page.selectOption('select[name="eloMode"]', 'position');
-  await page.locator('form[action="?/updateEloMode"] button[type="submit"]').click();
-  await expect(page.locator('.success-msg')).toContainText('ELO mode updated');
+	// Switch to position ELO mode
+	await page.goto(`/rooms/${slug}`);
+	await page.selectOption('select[name="eloMode"]', 'position');
+	await page.locator('form[action="?/updateEloMode"] button[type="submit"]').click();
+	await expect(page.locator('.success-msg')).toContainText('ELO mode updated');
 
-  // Log a game (Alice wins)
-  await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
+	// Log a game (Alice wins)
+	await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
 
-  await waitForEloCounters(page);
+	await waitForEloCounters(page);
 
-  const rows = page.locator('.lb-row');
-  const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
-  const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
+	const rows = page.locator('.lb-row');
+	const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
+	const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
 
-  expect(winnerElo).toBeGreaterThan(1000);
-  expect(loserElo).toBeLessThan(1000);
+	expect(winnerElo).toBeGreaterThan(1000);
+	expect(loserElo).toBeLessThan(1000);
 });
 ```
 

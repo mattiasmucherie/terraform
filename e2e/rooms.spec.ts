@@ -3,7 +3,6 @@ import { test, expect } from '@playwright/test';
 // Each test gets unique room names via timestamp suffix
 const uid = () => Math.random().toString(36).slice(2, 7);
 
-
 // Helper: create a room from the hero landing (fresh context, no cookies)
 async function createRoom(page: import('@playwright/test').Page, name: string, password: string) {
 	await page.goto('/');
