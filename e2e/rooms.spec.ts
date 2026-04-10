@@ -402,3 +402,42 @@ test.describe('form badge', () => {
 		await expect(aliceSlots.nth(4)).toHaveText('W');
 	});
 });
+
+test.describe('elo updates', () => {
+	test('VP mode: winner ELO increases, loser decreases, winner ranks first', async ({ page }) => {
+		const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
+		// Alice (index 0 in form) wins with higher VP
+		await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
+
+		const rows = page.locator('.lb-row');
+		// Poll until GSAP counter animation completes (1.2s duration, starts from 0)
+		await expect(async () => {
+			const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
+			const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
+			expect(winnerElo).toBeGreaterThan(1000); // R1
+			expect(loserElo).toBeLessThan(1000); // R1
+			expect(winnerElo).toBeGreaterThan(loserElo); // R2
+		}).toPass({ timeout: 3000 });
+	});
+
+	test('position mode: winner ELO increases, loser decreases', async ({ page }) => {
+		const slug = await createRoomWithMembers(page, ['Alice', 'Bob']);
+
+		// Switch to position ELO mode
+		await page.goto(`/rooms/${slug}`);
+		await page.selectOption('select[name="eloMode"]', 'position');
+		await page.locator('form[action="?/updateEloMode"] button[type="submit"]').click();
+		await expect(page.locator('.success-msg')).toContainText('ELO mode updated');
+
+		// Log a game (Alice wins)
+		await logGame(page, slug, [{ vp: 85 }, { vp: 60 }]);
+
+		const rows = page.locator('.lb-row');
+		await expect(async () => {
+			const winnerElo = parseInt((await rows.nth(0).locator('.lb-elo').textContent()) ?? '0');
+			const loserElo = parseInt((await rows.nth(1).locator('.lb-elo').textContent()) ?? '0');
+			expect(winnerElo).toBeGreaterThan(1000);
+			expect(loserElo).toBeLessThan(1000);
+		}).toPass({ timeout: 3000 });
+	});
+});
