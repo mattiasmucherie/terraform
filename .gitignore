@@ -29,3 +29,6 @@ test-results/
 
 # Backups
 backups/
+# SQLite database now lives in data/ (mounted as a Docker volume)
+data/
+local.db*
